@@ -1,0 +1,60 @@
+# Phase 2.4 — Withdrawal Production Alignment
+
+## Scope and safety
+This branch is isolated from `main`. No Production database, balances, ledger rows, secrets, Cloudflare configuration, or payment rails are changed by this work.
+
+Real-money deposits and payouts remain disabled. A withdrawal request is a reservation/request only; it must never initiate a MonCash, NatCash, bank, card, or cash-agent payout.
+
+## Production facts supplied by the project owner
+The read-only Production inventory reports:
+
+- `withdrawal_requests.requested_by_user_id` exists; `requested_by` does not.
+- Allowed withdrawal statuses are `pending`, `approved`, `rejected`, `processing`, `paid`, `failed`, and `cancelled`.
+- `withdrawal_requests` has a unique constraint on `(requested_by_user_id, idempotency_key)`.
+- `withdrawal_requests.wallet_id` references `wallets(id)`.
+- `wallet_balances` is keyed by `wallet_id` and contains `balance`, `owner_user_id`, `merchant_id`, and `currency`.
+- `ledger_entries` contains `transaction_id` and `account_id`; it does not contain `wallet_id`.
+- `ledger_accounts` contains `wallet_id`.
+- The Production function inventory did not contain `create_withdrawal_request` or `record_withdrawal_approval`.
+
+## Confirmed source/schema incompatibilities
+The existing `202611150001_backend_completion.sql` withdrawal implementation must not be applied to Production as-is. It:
+- inserts into `withdrawal_requests.requested_by` instead of `requested_by_user_id`;
+- inserts status `submitted`, which violates the Production status check;
+- refers to `ledger_entries.wallet_id`, which is absent in Production;
+- depends on `idempotency_keys`, whose existence was not confirmed in Production;
+- fingerprints the request without the encrypted destination reference.
+
+The same migration's `post_wallet_transfer` implementation uses schema names that do not match the reported Production ledger schema. Do not deploy that function replacement.
+
+The deployed `post_wallet_transfer` function references `withdrawal_requests` and subtracts reservations with statuses `submitted`, `awaiting_second_approval`, `approved`, and `processing`. The Production status check does not permit the first two statuses. Its source also needs schema compatibility review before any use. The current transfer wrapper shown in Production calls `transfer_funds`, not `post_wallet_transfer`.
+
+## Required implementation contract
+Before adding a replacement migration, verify every outgoing-money path and the exact current function definitions. A correct implementation must:
+
+1. Use only the Production column names and allowed statuses.
+2. Verify the authenticated actor server-side, active profile, wallet ownership/membership, active wallet, and currency.
+3. Serialize reservation creation against every outgoing operation on the same wallet.
+4. Calculate available funds using the authoritative Production balance model and subtract only active reservations (`pending`, `approved`, `processing`); never reserve rejected, paid, failed, or cancelled requests.
+5. Make idempotency payload-bound, including wallet, amount, destination type, and a non-reversible digest of the destination reference. Do not store plaintext destination data.
+6. Record approvals append-only, enforce eligible roles, prevent self-approval, and define whether one or two distinct approvers are required before implementation.
+7. Keep `paid` unavailable to Admin approval actions. Only a future verified provider callback/reconciliation process may mark a payout paid.
+8. Write audit records in the same database transaction as the state change.
+9. Keep provider payout execution and all real-money rails disabled.
+
+## Blocking verification before SQL implementation
+The Production `transfer_funds` function must be checked for how it reads and updates `wallet_balances`, whether it subtracts withdrawal reservations, and which row locks it takes. Merchant QR settlement and Personal Receive outgoing paths must be checked as well. A reservation function alone is insufficient if another outgoing path can spend the same balance without subtracting reservations.
+
+## Test requirements
+Run only in a disposable Supabase test project:
+- same idempotency key + same payload returns the same request;
+- same key + changed wallet, amount, destination type, or destination digest is rejected;
+- concurrent requests cannot reserve more than available balance;
+- concurrent transfer/QR/Personal Receive cannot spend reserved funds;
+- insufficient funds, inactive wallet/profile, wrong owner, wrong currency, invalid status, and self-approval leave balances and ledger unchanged;
+- approval decisions are immutable and duplicate decisions are rejected;
+- no request or approval can mark a payout paid;
+- rollback leaves no partial request, reservation, ledger, idempotency, or audit record.
+
+## Status
+Planning and schema-alignment stage. No replacement migration or Production mutation is authorized by this document.
