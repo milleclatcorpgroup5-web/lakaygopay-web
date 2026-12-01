@@ -117,3 +117,15 @@ Implementation must coordinate wallet row locking and reservation calculation ac
 ## transfer_funds lock scan
 
 A compact Production source scan returned advisory transaction locking, `FOR UPDATE` clauses, reads from `wallet_balances`, and updates to `wallet_balances`. This confirms the function already uses transaction-scoped locking and balance-row locking. The scan did not return the predicates or lock keys, so it is not yet possible to confirm that withdrawal creation can take the same lock in the same order. Preserve existing locks; next inspect only the relevant wallet/balance predicates and lock key expression.
+
+
+## Merchant QR payer-balance lock confirmation
+
+A compact Production boolean check returned true for all three:
+- the QR function contains a predicate matching `WHERE wb.wallet_id`;
+- it uses the `v_payer_balance` row variable;
+- it references the payer wallet parameter.
+
+Together with the earlier scan showing `FOR UPDATE` and reads/updates of `wallet_balances`, this is consistent with the QR path locking the payer's wallet-balance row. The boolean checks do not prove the exact statement order or lock scope; inspect the short SQL fragment around the payer-balance SELECT before implementation.
+
+The intended safe design is now clearer: withdrawal creation must lock the same authoritative `wallet_balances` row for the requested wallet before summing active reservations and inserting the request. Existing outgoing paths must continue locking that same row before checking spendable funds. The withdrawal path must not introduce a separate advisory key that fails to coordinate with existing balance-row locks. Confirm lock order and transaction boundaries in the actual deployed definitions, then test races (withdrawal vs transfer; withdrawal vs merchant QR) in a disposable Supabase project.
