@@ -112,3 +112,8 @@ The project owner extracted call-like lines from the three Production RPC defini
 No withdrawal-reservation helper call appeared in these extracted lines. The scan is pattern-based and may miss dynamic calls or helper names without the matched syntax, but the known call chains do not show a shared reservation guard. The Personal Receive pay path inherits the same missing reservation guard as `transfer_funds`; merchant QR performs its own settlement path and needs a matching guard of its own or a shared, correctly locked availability primitive.
 
 Implementation must coordinate wallet row locking and reservation calculation across withdrawal creation, `transfer_funds`, and merchant QR settlement. Do not simply subtract a sum without ensuring all paths lock the same authoritative wallet/balance row in a consistent order. Personal Receive should inherit the corrected `transfer_funds` behavior. Before code changes, inspect the exact withdrawal table indexes/constraints and wallet/balance row lock order, then implement and concurrency-test only in a disposable Supabase project.
+
+
+## transfer_funds lock scan
+
+A compact Production source scan returned advisory transaction locking, `FOR UPDATE` clauses, reads from `wallet_balances`, and updates to `wallet_balances`. This confirms the function already uses transaction-scoped locking and balance-row locking. The scan did not return the predicates or lock keys, so it is not yet possible to confirm that withdrawal creation can take the same lock in the same order. Preserve existing locks; next inspect only the relevant wallet/balance predicates and lock key expression.
