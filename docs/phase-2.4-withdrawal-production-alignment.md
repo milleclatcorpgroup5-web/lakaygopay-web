@@ -77,3 +77,18 @@ Important limitation: this scan uses boolean text matching only. It does not pro
 
 ## Next blocking check
 Inspect the exact deployed definitions of the three current outgoing functions and identify every RPC/helper they call. Confirm whether any called helper reads active withdrawal requests. Also verify whether `post_wallet_transfer` is called by any deployed API/Worker route. Until this is known, do not write or deploy a withdrawal reservation migration.
+
+
+## Confirmatory checks — current outgoing RPCs
+
+The project owner separately checked each current outgoing RPC with compact read-only boolean queries:
+
+| Function | References `withdrawal_requests` | References balance logic | Contains `FOR UPDATE` |
+|---|---:|---:|---:|
+| `transfer_funds` | false | true | true |
+| `pay_merchant_qr_request` | false | true | true |
+| `pay_personal_receive_request` | false | true | true |
+
+This confirms that none of these three function bodies directly references `withdrawal_requests`. Each does contain balance-related logic and row locking. This still does not rule out a reservation check in a helper they call; the next step is a compact call-graph/helper inspection, not a full function dump.
+
+Do not patch all three independently until their shared balance/ledger helpers and lock order are identified. Prefer a single consistent wallet-availability primitive or a carefully coordinated shared check, with concurrency tests in a disposable database. Production remains untouched.
