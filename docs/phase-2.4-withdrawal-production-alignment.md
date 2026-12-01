@@ -92,3 +92,10 @@ The project owner separately checked each current outgoing RPC with compact read
 This confirms that none of these three function bodies directly references `withdrawal_requests`. Each does contain balance-related logic and row locking. This still does not rule out a reservation check in a helper they call; the next step is a compact call-graph/helper inspection, not a full function dump.
 
 Do not patch all three independently until their shared balance/ledger helpers and lock order are identified. Prefer a single consistent wallet-availability primitive or a carefully coordinated shared check, with concurrency tests in a disposable database. Production remains untouched.
+
+
+## Search for a dedicated reservation helper
+
+A further read-only catalog query searched public function names for `withdraw`, `reserve`, or `available`. Production returned “Success. No rows returned.”
+
+This means no public function with those name patterns was found. It does not prove that no generically named helper checks reservations internally. Combined with the three direct-function scans, there is currently no evidence of an integrated withdrawal-reservation check in the active outgoing paths. Next inspect only the function-call lines from the three RPC definitions and trace any helper calls; avoid another full-definition dump.
