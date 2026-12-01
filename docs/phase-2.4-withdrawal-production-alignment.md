@@ -58,3 +58,22 @@ Run only in a disposable Supabase test project:
 
 ## Status
 Planning and schema-alignment stage. No replacement migration or Production mutation is authorized by this document.
+
+
+## Follow-up read-only outgoing-path scan
+
+The project owner ran a read-only catalog scan against Production. It returned:
+
+| Function | Mentions withdrawal requests | Uses wallet_balances | Uses FOR UPDATE | Uses ledger_accounts |
+|---|---:|---:|---:|---:|
+| `pay_merchant_qr_request` | false | true | true | true |
+| `pay_personal_receive_request` | false | true | true | true |
+| `post_wallet_transfer` | true | false | true | false |
+| `transfer_funds` | false | true | true | true |
+
+Interpretation: the three current outgoing functions `transfer_funds`, `pay_merchant_qr_request`, and `pay_personal_receive_request` do not even reference `withdrawal_requests` by name. The legacy-looking `post_wallet_transfer` is the only function that does, but it does not use the reported Production `wallet_balances` / `ledger_accounts` model. This is a strong indicator that the existing withdrawal reservation check is not integrated into the current outgoing paths.
+
+Important limitation: this scan uses boolean text matching only. It does not prove whether a helper function called by one of these functions performs a reservation check, nor does it prove that `post_wallet_transfer` is reachable from a live API route. Before implementation, inspect the exact call graph and relevant function bodies. Do not infer safety from the presence of `FOR UPDATE`; row locking alone does not subtract reserved funds.
+
+## Next blocking check
+Inspect the exact deployed definitions of the three current outgoing functions and identify every RPC/helper they call. Confirm whether any called helper reads active withdrawal requests. Also verify whether `post_wallet_transfer` is called by any deployed API/Worker route. Until this is known, do not write or deploy a withdrawal reservation migration.
