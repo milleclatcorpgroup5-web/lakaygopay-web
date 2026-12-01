@@ -99,3 +99,16 @@ Do not patch all three independently until their shared balance/ledger helpers a
 A further read-only catalog query searched public function names for `withdraw`, `reserve`, or `available`. Production returned “Success. No rows returned.”
 
 This means no public function with those name patterns was found. It does not prove that no generically named helper checks reservations internally. Combined with the three direct-function scans, there is currently no evidence of an integrated withdrawal-reservation check in the active outgoing paths. Next inspect only the function-call lines from the three RPC definitions and trace any helper calls; avoid another full-definition dump.
+
+
+## Outgoing function call-chain scan
+
+The project owner extracted call-like lines from the three Production RPC definitions. Relevant calls:
+
+- `transfer_funds` calls `post_ledger_transaction`; it writes ledger entries, ledger transactions, and transfers.
+- `pay_merchant_qr_request` calls `post_ledger_transaction`; it writes ledger entries, ledger transactions, merchant QR idempotency, and audit logs.
+- `pay_personal_receive_request` calls `transfer_funds`, then updates the Personal Receive request and audit log.
+
+No withdrawal-reservation helper call appeared in these extracted lines. The scan is pattern-based and may miss dynamic calls or helper names without the matched syntax, but the known call chains do not show a shared reservation guard. The Personal Receive pay path inherits the same missing reservation guard as `transfer_funds`; merchant QR performs its own settlement path and needs a matching guard of its own or a shared, correctly locked availability primitive.
+
+Implementation must coordinate wallet row locking and reservation calculation across withdrawal creation, `transfer_funds`, and merchant QR settlement. Do not simply subtract a sum without ensuring all paths lock the same authoritative wallet/balance row in a consistent order. Personal Receive should inherit the corrected `transfer_funds` behavior. Before code changes, inspect the exact withdrawal table indexes/constraints and wallet/balance row lock order, then implement and concurrency-test only in a disposable Supabase project.
