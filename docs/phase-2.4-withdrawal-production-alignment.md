@@ -129,3 +129,18 @@ A compact Production boolean check returned true for all three:
 Together with the earlier scan showing `FOR UPDATE` and reads/updates of `wallet_balances`, this is consistent with the QR path locking the payer's wallet-balance row. The boolean checks do not prove the exact statement order or lock scope; inspect the short SQL fragment around the payer-balance SELECT before implementation.
 
 The intended safe design is now clearer: withdrawal creation must lock the same authoritative `wallet_balances` row for the requested wallet before summing active reservations and inserting the request. Existing outgoing paths must continue locking that same row before checking spendable funds. The withdrawal path must not introduce a separate advisory key that fails to coordinate with existing balance-row locks. Confirm lock order and transaction boundaries in the actual deployed definitions, then test races (withdrawal vs transfer; withdrawal vs merchant QR) in a disposable Supabase project.
+
+
+## Exact Merchant QR balance-lock fragment
+
+The owner extracted the relevant Production SQL fragment:
+
+```sql
+perform wb.wallet_id
+from public.wallet_balances wb
+where wb.wallet_id in (v_payer_wallet.id, v_merchant_wallet.id)
+order by wb.wallet_id
+for update;
+```
+
+This shows Merchant QR locks both payer and merchant balance rows in deterministic `wallet_id` order before proceeding to read the payer balance. A withdrawal reservation transaction should lock its one target `wallet_balances` row using the same row-lock mechanism. This is only safe if the outgoing P2P path takes compatible locks on the same balance rows and uses a compatible lock order. Inspect the exact `transfer_funds` balance-lock fragment next; do not write the migration yet.
