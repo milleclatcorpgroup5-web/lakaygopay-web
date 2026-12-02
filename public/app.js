@@ -1933,6 +1933,12 @@ function wireActions() {
   });
   $("#settingsButton").addEventListener("click", function () {
     const panel = $("#settingsPanel");
+    if (panel.hidden) {
+      // Settings lives inside the Profile screen in the redesigned customer workspace.
+      // Activate that screen first; otherwise the panel is visible only inside a hidden ancestor.
+      const profileTab = $('[data-lgp-screen="profile"]');
+      if (profileTab && panel.closest("[data-lgp-screen-panel]")?.hidden) profileTab.click();
+    }
     panel.hidden = !panel.hidden;
     $("#settingsButton").setAttribute("aria-expanded", String(!panel.hidden));
     $("#settingsButton").textContent = panel.hidden ? "Paramèt" : "Fèmen paramèt";
