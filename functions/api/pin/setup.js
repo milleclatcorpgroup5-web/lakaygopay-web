@@ -1,6 +1,6 @@
 import { json, requireUser, config, callRpc, readJson } from "../../_shared/superbase.js";
 
-const PIN_PATTERN = /^\d{4}$/;
+const PIN_PATTERN = /^\\d{4}$/;
 const ITERATIONS = 600000;
 
 function toHex(bytes) {
@@ -38,20 +38,26 @@ async function getSecurityRecord(env, userId) {
 }
 
 export async function onRequestPost({ request, env }) {
+  let stage = "authenticate_user";
   try {
     const auth = await requireUser(request, env);
     if (auth.error) return auth.error;
 
+    stage = "validate_request";
     const body = await readJson(request, 2000);
     if (!PIN_PATTERN.test(body?.pin || "")) {
       return json({ error: "PIN_MUST_BE_4_DIGITS" }, 400);
     }
 
+    stage = "read_security_record";
     const existing = await getSecurityRecord(env, auth.user.id);
     if (existing?.pin_hash) return json({ error: "PIN_ALREADY_SET" }, 409);
 
+    stage = "derive_pin_hash";
     const saltHex = toHex(crypto.getRandomValues(new Uint8Array(16)));
     const pinHash = await derivePinHash(body.pin, saltHex);
+
+    stage = "persist_pin_hash";
     const saved = await callRpc(env, "store_user_pin_hash", {
       p_user_id: auth.user.id,
       p_pin_hash: pinHash,
@@ -60,9 +66,28 @@ export async function onRequestPost({ request, env }) {
       p_expected_current_hash: null,
     });
 
-    if (saved !== true) return json({ error: "PIN_SETUP_FAILED" }, 409);
+    if (saved !== true) {
+      console.warn("[PIN_SETUP_DIAGNOSTIC]", {
+        stage,
+        outcome: "RPC_RETURNED_FALSE",
+      });
+      return json({ error: "PIN_SETUP_FAILED" }, 409);
+    }
     return json({ ok: true, pin_configured: true });
-  } catch {
+  } catch (error) {
+    const rawCode = typeof error?.message === "string" ? error.message : "";
+    const safeCode = /^[A-Z][A-Z0-9_]{2,63}$/.test(rawCode)
+      ? rawCode
+      : "UNCLASSIFIED_ERROR";
+    const status = Number.isInteger(error?.status) ? error.status : null;
+
+    // Never log the PIN, its hash/salt, access tokens, user IDs, or request body.
+    console.error("[PIN_SETUP_DIAGNOSTIC]", {
+      stage,
+      error_code: safeCode,
+      error_type: typeof error?.name === "string" ? error.name.slice(0, 40) : "Error",
+      status,
+    });
     return json({ error: "PIN_SETUP_UNAVAILABLE" }, 503);
   }
 }
