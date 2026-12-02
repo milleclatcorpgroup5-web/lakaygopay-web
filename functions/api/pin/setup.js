@@ -1,6 +1,6 @@
 import { json, requireUser, config, callRpc, readJson } from "../../_shared/superbase.js";
 
-const PIN_PATTERN = /^\\d{4}$/;
+const PIN_PATTERN = /^\d{4}$/;
 const ITERATIONS = 600000;
 
 function toHex(bytes) {
