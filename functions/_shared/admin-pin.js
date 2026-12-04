@@ -2,13 +2,13 @@
 import { config, json, readJson, callRpc } from "./superbase.js";
 import { requireAdmin } from "./admin-auth.js";
 
-const PIN_PATTERN = /^\d{6}$/;
+const PIN_PATTERN = /^\d{8}$/;
 const ITERATIONS = 600000;
 const SETUP_CHALLENGE_TTL_MS = 5 * 60 * 1000;
 const VERIFY_CHALLENGE_TTL_MS = 90 * 1000;
 const WEAK_PINS = new Set([
-  "000000","111111","222222","333333","444444","555555","666666","777777","888888","999999",
-  "123456","234567","345678","456789","654321","543210","432109","987654","121212","112233","123123"
+  "00000000","11111111","22222222","33333333","44444444","55555555","66666666","77777777","88888888","99999999",
+  "12345678","23456789","34567890","87654321","76543210","65432109","98765432","12121212","11223344","12341234"
 ]);
 
 function error(code, status, extra = {}) {
@@ -226,7 +226,7 @@ export async function setupAdminPin(request, env) {
     const pin = typeof body?.pin === "string" ? body.pin : "";
     const pinHash = typeof body?.pin_hash === "string" ? body.pin_hash : "";
     const challengeToken = typeof body?.challenge === "string" ? body.challenge : "";
-    if (!PIN_PATTERN.test(pin)) return error("ADMIN_PIN_MUST_BE_6_DIGITS", 400);
+    if (!PIN_PATTERN.test(pin)) return error("ADMIN_PIN_MUST_BE_8_DIGITS", 400);
     if (WEAK_PINS.has(pin) || /^([0-9])\1{5}$/.test(pin)) return error("ADMIN_PIN_TOO_WEAK", 400);
     if (!/^[a-f0-9]{64}$/.test(pinHash)) return error("ADMIN_PIN_HASH_INVALID", 400);
 
