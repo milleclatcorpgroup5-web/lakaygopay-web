@@ -468,6 +468,19 @@
         <span id="merchantStatus" class="status-pill pending">Ap tann</span>
       </div>
       <div id="merchantDetails" class="field-hint">Verifikasyon enfòmasyon biznis la anvan peman komèsyal yo aktive.</div>
+      <div id="merchantPinPanel" class="surface-card" hidden>
+        <h3>Sekirite machann · PIN 6 chif</h3>
+        <p id="merchantPinStatus" class="field-hint">Ap verifye PIN machann ou…</p>
+        <form id="merchantPinSetupForm" class="form-stack" hidden>
+          <label>Kreye PIN machann 6 chif
+            <input id="merchantPinNew" type="password" inputmode="numeric" pattern="[0-9]{6}" minlength="6" maxlength="6" autocomplete="new-password" required>
+          </label>
+          <label>Konfime PIN machann lan
+            <input id="merchantPinConfirm" type="password" inputmode="numeric" pattern="[0-9]{6}" minlength="6" maxlength="6" autocomplete="new-password" required>
+          </label>
+          <button id="merchantPinSetupButton" class="button button-secondary full" type="submit">Anrejistre PIN machann</button>
+        </form>
+      </div>
       <div id="merchantQrPanel" class="merchant-qr-panel">
         <div class="section-heading compact-heading">
           <div><p class="eyebrow">KOLEKSYON KOMÈSYAL</p><h3>QR pou resevwa peman</h3></div>
