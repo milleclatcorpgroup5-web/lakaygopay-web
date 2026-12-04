@@ -93,21 +93,21 @@
       <div class="card-symbol">L</div>
       <p class="eyebrow">DEZYÈM ETAP SEKIRITE · ADMIN</p>
       <h1 id="pinTitle">Verifye PIN sekrè ou</h1>
-      <p id="pinDescription" class="muted">Apre imèl ak modpas, antre PIN Admin 6 chif ou pou ouvri Sant Kontwòl la.</p>
+      <p id="pinDescription" class="muted">Apre imèl ak modpas, antre PIN Admin 8 chif ou pou ouvri Sant Kontwòl la.</p>
 
       <form id="adminPinVerifyForm" class="form-stack" hidden>
-        <label>PIN sekrè Admin · 6 chif
-          <input id="adminPinInput" type="password" inputmode="numeric" pattern="[0-9]{6}" minlength="6" maxlength="6" autocomplete="one-time-code" required>
+        <label>PIN sekrè Admin · 8 chif
+          <input id="adminPinInput" type="password" inputmode="numeric" pattern="[0-9]{8}" minlength="8" maxlength="8" autocomplete="one-time-code" required>
         </label>
         <button id="adminPinVerifyButton" class="button button-primary full" type="submit">Verifye PIN la <span>→</span></button>
       </form>
 
       <form id="adminPinSetupForm" class="form-stack" hidden>
-        <label>Kreye PIN sekrè Admin · 6 chif
-          <input id="adminPinNew" type="password" inputmode="numeric" pattern="[0-9]{6}" minlength="6" maxlength="6" autocomplete="new-password" required>
+        <label>Kreye PIN sekrè Admin · 8 chif
+          <input id="adminPinNew" type="password" inputmode="numeric" pattern="[0-9]{8}" minlength="8" maxlength="8" autocomplete="new-password" required>
         </label>
         <label>Konfime PIN sekrè Admin
-          <input id="adminPinConfirm" type="password" inputmode="numeric" pattern="[0-9]{6}" minlength="6" maxlength="6" autocomplete="new-password" required>
+          <input id="adminPinConfirm" type="password" inputmode="numeric" pattern="[0-9]{8}" minlength="8" maxlength="8" autocomplete="new-password" required>
         </label>
         <button id="adminPinSetupButton" class="button button-primary full" type="submit">Anrejistre PIN Admin <span>→</span></button>
       </form>
@@ -119,13 +119,13 @@
           <select id="adminPinRecoveryFactor" required></select>
         </label>
         <label>Kòd authenticator · 6 chif
-          <input id="adminPinRecoveryCode" type="password" inputmode="numeric" pattern="[0-9]{6}" minlength="6" maxlength="6" autocomplete="one-time-code" required>
+          <input id="adminPinRecoveryCode" type="password" inputmode="numeric" pattern="[0-9]{8}" minlength="8" maxlength="8" autocomplete="one-time-code" required>
         </label>
         <label>Nouvo PIN Admin · 6 chif
-          <input id="adminPinRecoveryNew" type="password" inputmode="numeric" pattern="[0-9]{6}" minlength="6" maxlength="6" autocomplete="new-password" required>
+          <input id="adminPinRecoveryNew" type="password" inputmode="numeric" pattern="[0-9]{8}" minlength="8" maxlength="8" autocomplete="new-password" required>
         </label>
         <label>Konfime nouvo PIN lan
-          <input id="adminPinRecoveryConfirm" type="password" inputmode="numeric" pattern="[0-9]{6}" minlength="6" maxlength="6" autocomplete="new-password" required>
+          <input id="adminPinRecoveryConfirm" type="password" inputmode="numeric" pattern="[0-9]{8}" minlength="8" maxlength="8" autocomplete="new-password" required>
         </label>
         <button id="adminPinRecoverySubmit" class="button button-primary full" type="submit">Verifye MFA epi reset PIN</button>
       </form>
