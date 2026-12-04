@@ -99,10 +99,11 @@
     const placements = {
       home:["walletSection"],
       send:["transferSection"],
-      receive:["personalReceiveSection"],
+      receive:["personalReceiveSection","personalReceiveLookupSection"],
       scan:["qrPaymentSection"],
+      family:["familyWalletSection","familySendSection"],
       history:["activitySection"],
-      profile:["profileSection","settingsPanel","cardProgramSection","exchangeQuoteSection","withdrawalSection","connectPayoutsSection","agentSection"]
+      profile:["profileSection","settingsPanel","cardProgramSection","exchangeQuoteSection","withdrawalSection","connectPayoutsSection","savingsSection","agentSection","partnerCenterSection"]
     };
     Object.entries(placements).forEach(([screenId,ids]) => ids.forEach(id => {
       const node = document.getElementById(id);
