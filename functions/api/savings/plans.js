@@ -38,9 +38,13 @@ export async function onRequestGet({ request, env }) {
   try {
     const auth = await requireUser(request, env);
     if (auth.error) return auth.error;
-    const rows = await db(request, env, "GET",
-      `lg_savings_plans?select=${FIELDS}&user_id=eq.${encodeURIComponent(auth.user.id)}&order=created_at.desc`);
-    return json({ ok: true, plans: rows || [] });
+    const [rows, entries] = await Promise.all([
+      db(request, env, "GET", `lg_savings_plans?select=${FIELDS}&user_id=eq.${encodeURIComponent(auth.user.id)}&order=created_at.desc`),
+      db(request, env, "GET", `lg_savings_contributions?select=plan_id,amount,currency&user_id=eq.${encodeURIComponent(auth.user.id)}`)
+    ]);
+    const totals = new Map();
+    (entries || []).forEach(entry => totals.set(entry.plan_id, (totals.get(entry.plan_id) || 0) + Number(entry.amount || 0)));
+    return json({ ok: true, plans: (rows || []).map(plan => ({ ...plan, reported_total: Number((totals.get(plan.id) || 0).toFixed(2)) })) });
   } catch (error) { return fail(error); }
 }
 
@@ -51,7 +55,8 @@ export async function onRequestPost({ request, env }) {
     const body = await readJson(request, 8000);
     const title = typeof body.title === "string" ? body.title.trim() : "";
     const description = typeof body.description === "string" ? body.description.trim() : null;
-    const savingsKind = String(body.savings_kind || "goal");\n    const goal = savingsKind === "free" ? null : validAmount(body.goal_amount);
+    const savingsKind = String(body.savings_kind || "goal");
+    const goal = savingsKind === "free" ? null : validAmount(body.goal_amount);
     const contribution = body.planned_contribution == null || body.planned_contribution === ""
       ? null : validAmount(body.planned_contribution);
     const currency = String(body.currency || "");
@@ -72,7 +77,7 @@ export async function onRequestPost({ request, env }) {
 
     const rows = await db(request, env, "POST", "lg_savings_plans", {
       user_id: auth.user.id, title, description: description || null,
-      currency, goal_amount: goal, planned_contribution: contribution,
+      currency, savings_kind: savingsKind, goal_amount: goal, planned_contribution: contribution,
       frequency, target_date: targetDate, status: "active"
     });
     return json({ ok: true, plan: rows?.[0] || null }, 201);
