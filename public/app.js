@@ -648,6 +648,27 @@ async function loadMerchantPinStatus() {
   }
 }
 
+async function loadAgentPinStatus() {
+  const panel = $("#agentPinPanel");
+  const form = $("#agentPinSetupForm");
+  if (!panel || !form) return;
+  try {
+    const status = await api("/api/merchant/pin/status");
+    panel.hidden = false;
+    if (status.pin_configured) {
+      $("#agentPinStatus").textContent = "PIN ajan 6 chif ou deja aktive. Ou bezwen li pou konfime demann retrè kliyan yo.";
+      form.hidden = true;
+    } else {
+      $("#agentPinStatus").textContent = "Kreye PIN ajan 6 chif ou pou konfime retrè kliyan yo.";
+      form.hidden = false;
+    }
+  } catch {
+    panel.hidden = false;
+    $("#agentPinStatus").textContent = "Nou pa kapab verifye eta PIN ajan an kounye a. Eseye ankò pita.";
+    form.hidden = true;
+  }
+}
+
 function renderMerchants(session) {
   const isMerchant = session.user.user_metadata?.account_type === "merchant" || currentMerchants.length > 0;
   const section = $("#merchantSection");
@@ -689,6 +710,7 @@ function renderAgentStatus(data) {
 
   history.replaceChildren();
   if (!data || data.unavailable) {
+    $("#agentPinPanel").hidden = true;
     form.hidden = true;
     message("#agentStatusBanner", "Nou pa kapab verifye estati aplikasyon ajan ou kounye a. Rafrechi paj la; fòm lan rete fèmen jiskaske verifikasyon an reyisi.", "error");
     return;
@@ -696,6 +718,8 @@ function renderAgentStatus(data) {
 
   const agent = data.agent || null;
   if (agent) {
+    $("#agentPinPanel").hidden = agent.status !== "active";
+    if (agent.status === "active") loadAgentPinStatus();
     form.hidden = true;
     const state = statusText(agent.status);
     const code = agent.public_agent_id ? " · ID ajan 8 chif: " + agent.public_agent_id : (agent.agent_code ? " · Kòd ajan: " + agent.agent_code : "");
@@ -708,6 +732,7 @@ function renderAgentStatus(data) {
       agent.status === "active" ? "success" : "error"
     );
   } else {
+    $("#agentPinPanel").hidden = true;
     const applications = Array.isArray(data.applications) ? data.applications : [];
     const openApplication = applications.find((item) => ["submitted", "under_review"].includes(item.status));
     form.hidden = Boolean(openApplication);
@@ -2075,6 +2100,35 @@ function wireActions() {
   const entryDate=$("#savingsEntryDate"); if(entryDate) entryDate.value=new Date().toISOString().slice(0,10);
   const entryForm=$("#savingsContributionForm");
   if(entryForm) $("#savingsContributionForm").addEventListener("submit",async function(event){event.preventDefault();const button=$("#savingsEntrySubmit");button.disabled=true;message("#savingsEntryNotice","Ap anrejistre montan ou deklare a…","");try{await api("/api/savings/contributions",{method:"POST",body:{plan_id:$("#savingsEntryPlan").value,amount:$("#savingsEntryAmount").value,contribution_date:$("#savingsEntryDate").value,note:$("#savingsEntryNote").value.trim()||null}});entryForm.reset();$("#savingsEntryDate").value=new Date().toISOString().slice(0,10);const result=await api("/api/savings/plans");currentSavingsPlans=result.plans||[];currentSavingsEntries=result.contributions||[];renderSavingsPlans();message("#savingsEntryNotice","Kontribisyon an ajoute nan rejis pèsonèl ou; li pa chanje balans bous la.","success");}catch(error){message("#savingsEntryNotice",translateError(error.code||error.message),"error");}finally{button.disabled=false;}});
+  $("#agentPinSetupForm").addEventListener("submit", async function (event) {
+    event.preventDefault();
+    const pin = $("#agentPinNew").value;
+    const confirmation = $("#agentPinConfirm").value;
+    const button = $("#agentPinSetupButton");
+    if (!/^\d{6}$/.test(pin)) {
+      $("#agentPinStatus").textContent = "PIN ajan an dwe gen 6 chif.";
+      return;
+    }
+    if (pin !== confirmation) {
+      $("#agentPinStatus").textContent = "De PIN yo pa koresponn.";
+      return;
+    }
+    button.disabled = true;
+    try {
+      await api("/api/merchant/pin/setup", { method: "POST", body: { pin } });
+      $("#agentPinNew").value = "";
+      $("#agentPinConfirm").value = "";
+      $("#agentPinStatus").textContent = "PIN ajan an anrejistre avèk siksè.";
+      $("#agentPinSetupForm").hidden = true;
+    } catch (error) {
+      $("#agentPinStatus").textContent = error.code === "MERCHANT_PIN_ALREADY_SET"
+        ? "PIN ajan deja konfigire."
+        : "PIN ajan an pa t kapab anrejistre. Verifye kont ou epi eseye ankò.";
+    } finally {
+      button.disabled = false;
+    }
+  });
+
   $("#merchantPinSetupForm").addEventListener("submit", async function (event) {
     event.preventDefault();
     const pin = $("#merchantPinNew").value;
