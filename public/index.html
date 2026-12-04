@@ -126,7 +126,7 @@
     <nav class="app-quick-nav" aria-label="Aksyon prensipal LakayGoPay">
       <a href="#walletSection">Bous</a>
       <a href="#transferSection">Transfè</a>
-      <a href="#familySendSection">Fanmi</a>
+      <a href="#familyWalletSection">Wallet Fanmi</a><a href="#familySendSection">Voye pou fanmi</a>
       <a href="#personalReceiveSection">Resevwa</a>
       <a href="#qrPaymentSection">Peye ak QR</a>
       <a href="#exchangeQuoteSection">Echanj</a>
@@ -150,6 +150,34 @@
       </div>
       <div class="partner-center-footer"><div><strong>Ou vle eksplore yon patenarya?</strong><p>Kontakte ekip la pou prezante enstitisyon ou, sèvis ou ak kalite kolaborasyon ou pwopoze.</p></div><a class="button button-secondary" href="mailto:milleclatcorp@gmail.com?subject=Demann%20patenarya%20LakayGoPay">Kontakte ekip patenarya</a></div>
       <p class="partner-safety-note">Nòt sekirite: tout koneksyon sa yo rete fèmen. Pa gen lajan reyèl, kat, bank, MonCash, NatCash, POS, Tap-to-Phone, offline payment oswa API patnè ki aktive. Aktivasyon ap mande kontra, verifikasyon patnè, otorizasyon regilasyon, tès sekirite ak apwobasyon apa.</p>
+    </section>
+
+    <section id="familyWalletSection" class="surface-card">
+      <div class="section-heading"><div><p class="eyebrow">LAKAYGOPAY · FANMI</p><h2>Wallet Fanmi</h2></div><span class="subtle-tag">KONTWÒL FANMI</span></div>
+      <p class="field-hint">Kreye yon espas fanmi, envite manm, epi jere otorizasyon ak plafon. Envite a dwe konekte sou kont ki gen menm imèl la pou aksepte.</p>
+      <form id="familyCreateForm" class="profile-form">
+        <label>Non fanmi an<input id="familyName" maxlength="80" required placeholder="Fanmi mwen"></label>
+        <label>Lajan<select id="familyCurrency"><option>HTG</option><option>USD</option><option>EUR</option></select></label>
+        <label>Limit fanmi chak mwa<input id="familyMonthlyLimit" type="number" min="0" step="0.01" value="0" required></label>
+        <button class="button button-primary" type="submit">Kreye espas</button>
+      </form>
+      <div id="familyInviteFormWrap" hidden>
+        <form id="familyInviteForm" class="profile-form">
+          <label>Chwazi espas fanmi<select id="familyInviteSpace" required></select></label>
+          <label>Imèl manm lan<input id="familyInviteEmail" type="email" required></label>
+          <label>Wòl<select id="familyInviteRole"><option value="member">Manm</option><option value="teen">Jèn</option><option value="guardian">Responsab</option></select></label>
+          <label>Limit chak jou<input id="familyInviteDaily" type="number" min="0" step="0.01" value="0" required></label>
+          <label>Limit chak mwa<input id="familyInviteMonthly" type="number" min="0" step="0.01" value="0" required></label>
+          <button class="button button-secondary" type="submit">Voye envitasyon</button>
+        </form>
+      </div>
+      <form id="familyAcceptForm" class="profile-form">
+        <label>Kòd envitasyon<input id="familyAcceptToken" minlength="64" maxlength="64" required placeholder="Kole kòd envitasyon an"></label>
+        <button class="button button-secondary" type="submit">Aksepte envitasyon</button>
+      </form>
+      <div id="familySpacesList" class="activity-list"><div class="empty-state">Ap chaje espas fanmi yo…</div></div>
+      <div id="familyWalletNotice" class="notice" role="status" aria-live="polite"></div>
+      <p class="field-hint">Sekirite: pa gen transfè oswa debi otomatik nan Wallet Fanmi an nan etap sa a. Limit yo poko konekte ak yon bous fanmi espesifik; yo pa bloke transfè pèsonèl jiskaske lyen bous la ak règ tranzaksyon yo fin valide.</p>
     </section>
 
     <section id="walletSection" class="section-block">
