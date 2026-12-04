@@ -28,15 +28,16 @@ export async function onRequestPost({request,env}) {
    const name=String(body.name||"").trim(), currency=String(body.currency||"");
    const limit=validAmount(body.monthly_limit);
    if(!name||!["HTG","USD","EUR"].includes(currency)||!limit)return json({error:"INVALID_FAMILY_DATA"},400);
-   const id=await rpc(env,auth.accessToken,"lg_family_create",{p_name:name,p_currency:currency,p_monthly_limit:Number(body.monthly_limit)});
+   const id=await rpc(env,auth.accessToken,"lg_family_create",{p_name:name,p_currency:currency,p_monthly_limit:limit});
    return json({ok:true,family_space_id:id},201);
   }
   if(action==="invite"){
    if(!validUuid(body.family_space_id))return json({error:"INVALID_FAMILY_ID"},400);
    const email=String(body.email||"").trim().toLowerCase();
    const role=String(body.role||"member");
-   const daily=Number(body.daily_limit), monthly=Number(body.monthly_limit);
-   if(!email||!["member","guardian","teen"].includes(role)||!Number.isFinite(daily)||daily<0||!Number.isFinite(monthly)||monthly<0)return json({error:"INVALID_INVITATION"},400);
+   const daily=String(body.daily_limit??"0"), monthly=String(body.monthly_limit??"0");
+   const nonNegative=/^(?:0|[1-9]\\d{0,17})(?:\\.\\d{1,2})?$/;
+   if(!email||!["member","guardian","teen"].includes(role)||!nonNegative.test(daily)||!nonNegative.test(monthly))return json({error:"INVALID_INVITATION"},400);
    const raw=token(), tokenHash=await digest(raw);
    const id=await rpc(env,auth.accessToken,"lg_family_invite",{p_family_space_id:body.family_space_id,p_email:email,p_role:role,p_daily_limit:daily,p_monthly_limit:monthly,p_token_hash:tokenHash});
    const base=new URL(request.url).origin;
@@ -57,7 +58,7 @@ export async function onRequestPost({request,env}) {
   }
   if(action==="permissions"){
    if(!validUuid(body.family_space_id)||!validUuid(body.member_user_id))return json({error:"INVALID_MEMBER"},400);
-   for(const n of ["daily_limit","monthly_limit"])if(!Number.isFinite(Number(body[n]))||Number(body[n])<0)return json({error:"INVALID_LIMIT"},400);
+   const daily=String(body.daily_limit??"0"), monthly=String(body.monthly_limit??"0");\n   const nonNegative=/^(?:0|[1-9]\\d{0,17})(?:\\.\\d{1,2})?$/;\n   if(!nonNegative.test(daily)||!nonNegative.test(monthly))return json({error:"INVALID_LIMIT"},400);
    const result=await rpc(env,auth.accessToken,"lg_family_set_member_permissions",{
     p_family_space_id:body.family_space_id,p_member_user_id:body.member_user_id,
     p_can_view:body.can_view_activity===true,p_can_request:body.can_request_payment===true,
