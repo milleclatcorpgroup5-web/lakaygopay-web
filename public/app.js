@@ -265,7 +265,7 @@ async function loadDashboard(session) {
     Promise.resolve({ payouts: [] }),
     api("/api/agents/status"),
     api("/api/agent-cash-withdrawals"),
-    api("/api/savings/plans")
+    Promise.resolve({ plans: [], contributions: [] })
   ]);
   if (results[0].status === "rejected") throw results[0].reason;
   if (results[1].status === "rejected") throw results[1].reason;
@@ -2097,6 +2097,32 @@ function wireFamilyWallet() {
 }
 
 function wireActions() {
+  $("#savingsUnlockForm").addEventListener("submit", async function (event) {
+    event.preventDefault();
+    const pin = $("#savingsUnlockPin").value;
+    const button = $("#savingsUnlockButton");
+    if (!/^\d{4}$/.test(pin)) {
+      message("#savingsUnlockNotice", "PIN kliyan an dwe gen 4 chif.", "error");
+      return;
+    }
+    button.disabled = true;
+    try {
+      await api("/api/pin/verify", { method: "POST", body: { pin } });
+      const result = await api("/api/savings/plans");
+      currentSavingsPlans = result.plans || [];
+      currentSavingsEntries = result.contributions || [];
+      renderSavingsPlans();
+      $("#savingsLockedContent").hidden = false;
+      $("#savingsUnlockForm").hidden = true;
+      $("#savingsUnlockPin").value = "";
+    } catch (error) {
+      message("#savingsUnlockNotice", translateError(error.code || error.message), "error");
+      $("#savingsUnlockPin").value = "";
+    } finally {
+      button.disabled = false;
+    }
+  });
+
   const entryDate=$("#savingsEntryDate"); if(entryDate) entryDate.value=new Date().toISOString().slice(0,10);
   const entryForm=$("#savingsContributionForm");
   if(entryForm) $("#savingsContributionForm").addEventListener("submit",async function(event){event.preventDefault();const button=$("#savingsEntrySubmit");button.disabled=true;message("#savingsEntryNotice","Ap anrejistre montan ou deklare a…","");try{await api("/api/savings/contributions",{method:"POST",body:{plan_id:$("#savingsEntryPlan").value,amount:$("#savingsEntryAmount").value,contribution_date:$("#savingsEntryDate").value,note:$("#savingsEntryNote").value.trim()||null}});entryForm.reset();$("#savingsEntryDate").value=new Date().toISOString().slice(0,10);const result=await api("/api/savings/plans");currentSavingsPlans=result.plans||[];currentSavingsEntries=result.contributions||[];renderSavingsPlans();message("#savingsEntryNotice","Kontribisyon an ajoute nan rejis pèsonèl ou; li pa chanje balans bous la.","success");}catch(error){message("#savingsEntryNotice",translateError(error.code||error.message),"error");}finally{button.disabled=false;}});
