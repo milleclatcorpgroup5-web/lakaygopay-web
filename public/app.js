@@ -1489,6 +1489,7 @@ function wireForms() {
     }
   });
 
+  $("#savingsKind")?.addEventListener("change", function(){ const free=this.value==="free"; const wrap=$("#savingsGoalAmountWrap"); const input=$("#savingsGoalAmount"); if(wrap)wrap.hidden=free; input.required=!free; input.disabled=free; if(free)input.value=""; });
   $("#savingsPlanForm").addEventListener("submit", async function (event) {
     event.preventDefault();
     const button = event.submitter || $("#savingsCreateButton");
@@ -1496,7 +1497,8 @@ function wireForms() {
       title: $("#savingsTitle").value.trim(),
       description: $("#savingsDescription").value.trim() || null,
       currency: $("#savingsCurrency").value,
-      goal_amount: $("#savingsGoalAmount").value,
+      savings_kind: $("#savingsKind").value,
+      goal_amount: $("#savingsKind").value === "free" ? null : $("#savingsGoalAmount").value,
       planned_contribution: $("#savingsContribution").value || null,
       frequency: $("#savingsFrequency").value,
       target_date: $("#savingsTargetDate").value || null
