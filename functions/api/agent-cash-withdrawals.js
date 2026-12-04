@@ -1,5 +1,6 @@
 import { json, requireUser, config, callRpc, readJson, validUuid, validAmount, idempotencyKey } from "../_shared/superbase.js";
 import { assertTransactionPin } from "../_shared/pin.js";
+import { assertMerchantPin } from "../_shared/merchant-pin.js";
 import { financialFail } from "../_shared/financial-errors.js";
 
 async function rows(env, query) {
@@ -46,7 +47,8 @@ export async function onRequestPost({ request, env }) {
       if (!validUuid(body.request_id) || !["confirmed", "rejected"].includes(body.decision)) {
         return json({ error: "INVALID_AGENT_DECISION" }, 400);
       }
-      await assertTransactionPin(env, auth.user.id, body.pin);
+      // The cash-agent confirms the payout with the separate 6-digit role PIN.
+      await assertMerchantPin(env, auth.user.id, body.pin);
       const result = await callRpc(env, "decide_agent_cash_withdrawal_test", {
         p_agent_user_id: auth.user.id,
         p_request_id: body.request_id,

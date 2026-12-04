@@ -1,8 +1,9 @@
 import {
-  json, requireUser, callRpc, readJson, validUuid, validAmount, idempotencyKey
+  json, requireUser, callRpc, readJson, validUuid, validAmount, idempotencyKey, config
 } from "../_shared/superbase.js";
 import { financialFail } from "../_shared/financial-errors.js";
 import { assertTransactionPin } from "../_shared/pin.js";
+import { assertMerchantPin } from "../_shared/merchant-pin.js";
 
 export async function onRequestPost({ request, env }) {
   try {
@@ -29,9 +30,21 @@ export async function onRequestPost({ request, env }) {
       return json({ error: "NOTE_TOO_LONG" }, 400);
     }
 
-    // PIN verification remains server-side. Only after it succeeds do we use
-    // the service-role wrapper; the browser never receives the service key.
-    await assertTransactionPin(env, userId, body?.pin);
+    // Merchant-owned wallets require the separate 6-digit merchant PIN.
+    // Personal and family wallets continue to use the customer's 4-digit PIN.
+    const db = config(env);
+    const walletResponse = await fetch(
+      db.url + "/rest/v1/wallets?id=eq." + encodeURIComponent(body.sender_wallet_id) +
+        "&select=merchant_id&limit=1",
+      { headers: { apikey: db.secretKey, authorization: "Bearer " + db.secretKey, accept: "application/json" } }
+    );
+    if (!walletResponse.ok) throw Object.assign(new Error("SENDER_WALLET_SECURITY_CHECK_FAILED"), { status: 503 });
+    const senderWallets = await walletResponse.json();
+    if (senderWallets?.[0]?.merchant_id) {
+      await assertMerchantPin(env, userId, body?.pin);
+    } else {
+      await assertTransactionPin(env, userId, body?.pin);
+    }
 
     const rpcResult = await callRpc(env, "transfer_funds_server_authorized", {
       p_actor_user_id: userId,

@@ -1,6 +1,7 @@
-import { json, requireUser, callRpc, callUserRest, readJson, validUuid, validAmount, idempotencyKey } from "../_shared/superbase.js";
+import { json, requireUser, callRpc, callUserRest, readJson, validUuid, validAmount, idempotencyKey, config } from "../_shared/superbase.js";
 import { financialFail } from "../_shared/financial-errors.js";
 import { assertTransactionPin } from "../_shared/pin.js";
+import { assertMerchantPin } from "../_shared/merchant-pin.js";
 
 const destinations = new Set(["moncash", "natcash", "bank", "cash_agent", "other"]);
 
@@ -40,7 +41,20 @@ export async function onRequestPost({ request, env }) {
     const auth = await requireUser(request, env);
     if (auth.error) return auth.error;
     const body = await readJson(request);
-    await assertTransactionPin(env, auth.user.id, body?.pin);
+    if (!validUuid(body?.wallet_id)) return json({ error: "INVALID_WALLET_ID" }, 400);
+    const db = config(env);
+    const walletResponse = await fetch(
+      db.url + "/rest/v1/wallets?id=eq." + encodeURIComponent(body.wallet_id) +
+        "&select=merchant_id&limit=1",
+      { headers: { apikey: db.secretKey, authorization: "Bearer " + db.secretKey, accept: "application/json" } }
+    );
+    if (!walletResponse.ok) throw Object.assign(new Error("WITHDRAWAL_WALLET_SECURITY_CHECK_FAILED"), { status: 503 });
+    const walletRows = await walletResponse.json();
+    if (walletRows?.[0]?.merchant_id) {
+      await assertMerchantPin(env, auth.user.id, body?.pin);
+    } else {
+      await assertTransactionPin(env, auth.user.id, body?.pin);
+    }
     const key = idempotencyKey(request);
     if (!key) return json({ error: "IDEMPOTENCY_KEY_REQUIRED" }, 400);
     if (!validUuid(body?.wallet_id)) return json({ error: "INVALID_WALLET_ID" }, 400);

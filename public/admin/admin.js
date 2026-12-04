@@ -92,9 +92,9 @@ function explainError(code) {
     INVALID_USER_ID: "ID itilizatè a pa valab.",
     ADMIN_ROLE_SYSTEM_NOT_READY: "Sistèm wòl administratè a poko disponib nan bazdone a.",
     ADMIN_ACCESS_CHECK_FAILED: "Nou pa kapab verifye dwa aksè administratè a kounye a.",
-    ADMIN_PIN_MUST_BE_6_DIGITS: "PIN Admin lan dwe gen egzakteman 6 chif.",
+    ADMIN_PIN_MUST_BE_8_DIGITS: "PIN Admin lan dwe gen egzakteman 8 chif.",
     ADMIN_PIN_CONFIRMATION_MISMATCH: "De PIN yo pa menm.",
-    ADMIN_PIN_TOO_WEAK: "PIN sa a twò fasil pou devine. Chwazi yon lòt 6 chif.",
+    ADMIN_PIN_TOO_WEAK: "PIN sa a twò fasil pou devine. Chwazi yon lòt 8 chif.",
     ADMIN_PIN_ALREADY_SET: "PIN Admin lan deja anrejistre pou kont sa a.",
     ADMIN_PIN_NOT_SET: "PIN Admin lan poko kreye. Rekonekte pou konfigire li.",
     ADMIN_PIN_INVALID: "PIN Admin lan pa kòrèk.",
@@ -112,7 +112,7 @@ function explainError(code) {
     PIN_HASH_ALGORITHM_UNSUPPORTED: "Navigatè a pa sipòte algoritm sekirite PIN lan.",
     PIN_HASH_DERIVATION_RUNTIME_ERROR: "Kalkil hash PIN lan echwe nan navigatè a. Dyagnostik teknik la montre etap ki echwe a.",
     ADMIN_SYSTEM_HEALTH_UNAVAILABLE: "Siveyans sistèm nan pa disponib kounye a.",
-    ADMIN_PIN_REQUIRED: "Pou pwoteje sesyon an, antre PIN Admin 6 chif ou ankò.",
+    ADMIN_PIN_REQUIRED: "Pou pwoteje sesyon an, antre PIN Admin 8 chif ou ankò.",
     AUTH_REQUIRED: "Konekte pou kontinye.",
     INVALID_OR_EXPIRED_SESSION: "Sesyon an ekspire. Konekte ankò.",
     INVALID_CREDENTIALS: "Imèl oswa modpas la pa kòrèk.",
@@ -229,7 +229,7 @@ async function showPinGate(session) {
     const status = await adminRequest("/api/admin/pin/status", session);
     if (status.pin_configured) {
       $("#pinTitle").textContent = "Antre PIN sekrè Admin ou";
-      $("#pinDescription").textContent = "Koneksyon imèl ak modpas la reyisi. Antre PIN 6 chif ou pou ouvri Sant Kontwòl la.";
+      $("#pinDescription").textContent = "Koneksyon imèl ak modpas la reyisi. Antre PIN 8 chif ou pou ouvri Sant Kontwòl la.";
       $("#adminPinVerifyForm").hidden = false;
       $("#showPinRecoveryButton").hidden = false;
       if (status.locked_until && Date.parse(status.locked_until) > Date.now()) {
@@ -240,9 +240,9 @@ async function showPinGate(session) {
       $("#adminPinInput").focus();
     } else {
       $("#pinTitle").textContent = "Kreye PIN sekrè Admin ou";
-      $("#pinDescription").textContent = "Se premye koneksyon Admin lan. Kreye yon PIN pèsonèl 6 chif, epi konfime li.";
+      $("#pinDescription").textContent = "Se premye koneksyon Admin lan. Kreye yon PIN pèsonèl 8 chif, epi konfime li.";
       $("#adminPinSetupForm").hidden = false;
-      setNotice("#pinNotice", "Chwazi 6 chif ki pa fasil pou devine. Evite dat nesans ak sekans senp.", "");
+      setNotice("#pinNotice", "Chwazi 8 chif ki pa fasil pou devine. Evite dat nesans ak sekans senp.", "");
       $("#adminPinNew").focus();
     }
   } catch (error) {
@@ -557,7 +557,7 @@ function pinBytesToHex(bytes) {
 }
 async function deriveAdminPinHashBytes(pin, saltHex, iterations) {
   if (
-    !/^\d{6}$/.test(pin) ||
+    !/^\d{8}$/.test(pin) ||
     !/^[a-f0-9]{32}$/.test(saltHex) ||
     Number(iterations) !== 600000
   ) throw new Error("ADMIN_PIN_CONFIGURATION_INVALID");
@@ -2162,11 +2162,11 @@ async function submitAdminPinRecovery(event) {
   const confirm = $("#adminPinRecoveryConfirm").value;
   const button = $("#adminPinRecoverySubmit");
   const weakPins = new Set([
-    "000000","111111","222222","333333","444444","555555","666666","777777","888888","999999",
-    "123456","234567","345678","456789","654321","543210","432109","987654","121212","112233","123123"
+    "00000000","11111111","22222222","33333333","44444444","55555555","66666666","77777777","88888888","99999999",
+    "12345678","23456789","34567890","87654321","76543210","65432109","98765432","12121212","11223344","12341234"
   ]);
-  if (!/^\d{6}$/.test(pin) || weakPins.has(pin)) {
-    setNotice("#pinNotice", "Nouvo PIN lan dwe gen 6 chif epi li pa dwe yon sekans fasil pou devine.", "error");
+  if (!/^\d{8}$/.test(pin) || weakPins.has(pin)) {
+    setNotice("#pinNotice", "Nouvo PIN lan dwe gen 8 chif epi li pa dwe yon sekans fasil pou devine.", "error");
     return;
   }
   if (pin !== confirm) {
@@ -2358,8 +2358,8 @@ async function boot() {
     event.preventDefault();
     const pin = $("#adminPinInput").value;
     const button = $("#adminPinVerifyButton");
-    if (!/^\d{6}$/.test(pin)) {
-      setNotice("#pinNotice", explainError("ADMIN_PIN_MUST_BE_6_DIGITS"), "error");
+    if (!/^\d{8}$/.test(pin)) {
+      setNotice("#pinNotice", explainError("ADMIN_PIN_MUST_BE_8_DIGITS"), "error");
       return;
     }
     button.disabled = true;
@@ -2381,8 +2381,8 @@ async function boot() {
     const pin = $("#adminPinNew").value;
     const confirmation = $("#adminPinConfirm").value;
     const button = $("#adminPinSetupButton");
-    if (!/^\d{6}$/.test(pin)) {
-      setNotice("#pinNotice", explainError("ADMIN_PIN_MUST_BE_6_DIGITS"), "error");
+    if (!/^\d{8}$/.test(pin)) {
+      setNotice("#pinNotice", explainError("ADMIN_PIN_MUST_BE_8_DIGITS"), "error");
       return;
     }
     if (pin !== confirmation) {

@@ -468,6 +468,19 @@
         <span id="merchantStatus" class="status-pill pending">Ap tann</span>
       </div>
       <div id="merchantDetails" class="field-hint">Verifikasyon enfòmasyon biznis la anvan peman komèsyal yo aktive.</div>
+      <div id="merchantPinPanel" class="surface-card" hidden>
+        <h3>Sekirite machann · PIN 6 chif</h3>
+        <p id="merchantPinStatus" class="field-hint">Ap verifye PIN machann ou…</p>
+        <form id="merchantPinSetupForm" class="form-stack" hidden>
+          <label>Kreye PIN machann 6 chif
+            <input id="merchantPinNew" type="password" inputmode="numeric" pattern="[0-9]{6}" minlength="6" maxlength="6" autocomplete="new-password" required>
+          </label>
+          <label>Konfime PIN machann lan
+            <input id="merchantPinConfirm" type="password" inputmode="numeric" pattern="[0-9]{6}" minlength="6" maxlength="6" autocomplete="new-password" required>
+          </label>
+          <button id="merchantPinSetupButton" class="button button-secondary full" type="submit">Anrejistre PIN machann</button>
+        </form>
+      </div>
       <div id="merchantQrPanel" class="merchant-qr-panel">
         <div class="section-heading compact-heading">
           <div><p class="eyebrow">KOLEKSYON KOMÈSYAL</p><h3>QR pou resevwa peman</h3></div>
@@ -503,6 +516,15 @@
 
     <section id="savingsSection" class="surface-card">
       <div class="section-heading"><div><p class="eyebrow">KANÈ SA · EKONOMI PÈSONÈL</p><h2>Objektif ekonomi mwen</h2></div><span class="subtle-tag">MODIL LAKAYGOPAY</span></div>
+      <form id="savingsUnlockForm" class="form-stack">
+        <p class="field-hint">Pou pwoteje objektif ak ekonomi pèsonèl ou, antre PIN kliyan 4 chif ou pou ouvri espas sa a.</p>
+        <label>PIN kliyan · 4 chif
+          <input id="savingsUnlockPin" type="password" inputmode="numeric" pattern="[0-9]{4}" minlength="4" maxlength="4" autocomplete="one-time-code" required>
+        </label>
+        <button id="savingsUnlockButton" class="button button-secondary full" type="submit">Debloke espas ekonomi</button>
+        <div id="savingsUnlockNotice" class="notice" role="status" aria-live="polite"></div>
+      </form>
+      <div id="savingsLockedContent" hidden>
       <p class="field-hint">Kreye yon objektif presi oswa yon kès épargne lib pou mete lajan de kote. Kalandriye a montre dat prevwa. Montan ou anrejistre se deklarasyon pèsonèl, li pa depo verifye ni mouvman bous.</p>
       <label>Kalite ekonomi<select id="savingsKind"><option value="goal">Ekonomi pou yon objektif</option><option value="free">Épargne lib</option></select></label>
       <form id="savingsPlanForm" class="form-stack">
@@ -527,6 +549,7 @@
       </form>
       <div id="savingsEntryNotice" class="notice" role="status" aria-live="polite"></div>
       <div id="savingsPlanList" class="compact-list"><div class="empty-state">Ap chaje ekonomi yo…</div></div>
+      </div>
     </section>
 
     <section id="activitySection" class="surface-card">
@@ -544,6 +567,19 @@
       </div>
       <p class="field-hint">Moun ki vle sèvi kòm ajan kapab soumèt enfòmasyon yo isit la. Administrasyon LakayGoPay ap verifye aplikasyon an anvan li bay aksè.</p>
       <div id="agentStatusBanner" class="notice" role="status" aria-live="polite">Ap verifye estati aplikasyon ajan ou…</div>
+      <div id="agentPinPanel" class="surface-card" hidden>
+        <h3>Sekirite ajan · PIN 6 chif</h3>
+        <p id="agentPinStatus" class="field-hint">Ap verifye PIN ajan ou…</p>
+        <form id="agentPinSetupForm" class="form-stack" hidden>
+          <label>Kreye PIN ajan 6 chif
+            <input id="agentPinNew" type="password" inputmode="numeric" pattern="[0-9]{6}" minlength="6" maxlength="6" autocomplete="new-password" required>
+          </label>
+          <label>Konfime PIN ajan lan
+            <input id="agentPinConfirm" type="password" inputmode="numeric" pattern="[0-9]{6}" minlength="6" maxlength="6" autocomplete="new-password" required>
+          </label>
+          <button id="agentPinSetupButton" class="button button-secondary full" type="submit">Anrejistre PIN ajan</button>
+        </form>
+      </div>
       <form id="agentApplicationForm" class="form-stack" hidden>
         <label>Nimewo telefòn kontak
           <input id="agentContactPhone" type="tel" minlength="8" maxlength="24" autocomplete="tel" placeholder="+509 ..." required>
@@ -576,7 +612,7 @@
   </main>
 
   <script src="/observability.js?v=20261122-logs-02"></script>
-  <script type="module" src="/app.js?v=20261204-savings-plan-actions-01"></script>
+  <script type="module" src="/app.js?v=20261204-role-pin-01"></script>
   <script type="module" src="/workspace-ui.js?v=20261126-reference-layout-04"></script>
   <script src="/accessibility.js?v=20261204-voice-offline-status-01"></script>
 </body>
