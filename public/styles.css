@@ -1,0 +1,306 @@
+:root{color-scheme:light;--navy:#082f49;--navy2:#0c4562;--teal:#087f82;--mint:#e8f5f3;--ink:#173348;--muted:#687e8d;--line:#dce7ec;--paper:#f3f7f9;--white:#fff;--danger:#a83d48;--success:#176b4c;--shadow:0 16px 40px rgba(9,43,62,.08)}
+*{box-sizing:border-box}
+html{min-width:320px;scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+[hidden]{display:none!important}
+.topbar{height:72px;padding:0 clamp(16px,4vw,52px);background:var(--white);border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between}
+.brand{display:inline-flex;align-items:center;gap:11px;text-decoration:none;color:var(--navy);font-weight:850;font-size:21px;letter-spacing:-.6px}
+.brand-mark{width:36px;height:36px;display:grid;place-items:center;border-radius:12px;background:var(--navy);color:white;font-size:21px}
+.brand-accent{color:var(--teal)}
+.topbar-right{display:flex;align-items:center;gap:12px}
+.secure-pill,.status-pill,.subtle-tag{display:inline-flex;align-items:center;gap:7px;border-radius:999px;padding:8px 12px;background:#edf5f7;color:#3c6374;font-size:12px;font-weight:700}
+.secure-pill i{width:7px;height:7px;background:#20a36e;border-radius:50%}
+.button{border:0;border-radius:11px;padding:12px 16px;font-weight:750;transition:transform .15s,opacity .15s}
+.button:active{transform:scale(.98)}
+.button:disabled{opacity:.5;cursor:wait}
+.button-primary{background:var(--navy);color:white}
+.button-secondary{background:var(--mint);color:var(--navy)}
+.button-quiet{background:#eef3f5;color:#325568}
+.button.full{width:100%}
+.link-button{border:0;background:transparent;color:var(--teal);font-weight:750;padding:5px 0;text-align:left}
+.auth-layout{width:min(1100px,calc(100% - 32px));min-height:calc(100vh - 72px);margin:0 auto;padding:clamp(28px,7vw,84px) 0;display:grid;grid-template-columns:1.05fr .95fr;align-items:center;gap:clamp(24px,6vw,78px)}
+.hero-copy{max-width:520px}
+.eyebrow{margin:0 0 10px;color:var(--teal);font-size:11px;font-weight:850;letter-spacing:1.7px;text-transform:uppercase}
+.hero-copy h1{margin:0;color:var(--navy);font-size:clamp(42px,6vw,68px);line-height:1.03;letter-spacing:-2.6px}
+.hero-copy h1 span{color:var(--teal)}
+.hero-text{max-width:450px;margin:22px 0;color:#5c7484;font-size:17px;line-height:1.7}
+.hero-note{margin-top:38px;padding:19px 20px;border-left:3px solid var(--teal);border-radius:0 13px 13px 0;background:#eaf3f5}
+.hero-note strong{color:var(--navy);font-size:14px}
+.hero-note p{margin:7px 0 0;color:#587180;font-size:13px;line-height:1.6}
+.auth-card{width:100%;max-width:480px;margin-left:auto;padding:clamp(20px,4vw,34px);background:var(--white);border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow)}
+.auth-card-head h2{margin:0;color:var(--navy);font-size:28px;letter-spacing:-.8px}
+.auth-card-head>p:last-child{margin:7px 0 20px;color:var(--muted);font-size:14px}
+.auth-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;padding:5px;margin-bottom:20px;border-radius:12px;background:#f0f5f7}
+.auth-tab{border:0;border-radius:9px;padding:10px 5px;background:transparent;color:#627b89;font-size:13px;font-weight:750}
+.auth-tab.active{background:var(--white);color:var(--navy);box-shadow:0 2px 8px rgba(0,30,45,.08)}
+.form-stack{display:grid;gap:13px}
+.form-stack label,.profile-form label{display:grid;gap:6px;color:#365466;font-size:12px;font-weight:750}
+input,select,textarea{width:100%;min-width:0;border:1px solid #cfdee5;border-radius:10px;padding:12px 13px;background:#fff;color:var(--ink);font-size:14px;outline:none}
+textarea{min-height:96px;resize:vertical;line-height:1.5}
+textarea:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(8,127,130,.1)}
+input:focus,select:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(8,127,130,.1)}
+input[readonly]{background:#f3f7f8;color:#718593}
+.field-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.field-hint{margin:0;color:#718491;font-size:11px;line-height:1.55}
+.notice{min-height:0;margin-top:13px;padding:0;border-radius:10px;color:#3e6875;font-size:13px;line-height:1.5;white-space:pre-wrap}
+.notice:not(:empty){padding:10px 12px;background:#edf6f7}
+.notice.error{background:#fff0ef;color:var(--danger)}
+.notice.success{background:#eaf6ef;color:var(--success)}
+.app-layout{width:min(1120px,calc(100% - 32px));margin:0 auto;padding:34px 0 46px;display:grid;gap:22px}
+.welcome-row{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.welcome-row h1{margin:0;color:var(--navy);font-size:clamp(26px,4vw,36px);letter-spacing:-1px}
+.welcome-row .muted{margin:7px 0 0;color:var(--muted);font-size:13px}
+.status-pill{background:#e8f6ef;color:var(--success)}
+.status-pill.pending{background:#fff5df;color:#85611b}
+.section-block{display:grid;gap:13px}
+.section-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:13px}
+.section-heading h2{margin:0;color:var(--navy);font-size:20px;letter-spacing:-.5px}
+.section-heading .eyebrow{margin-bottom:5px}
+.subtle-tag{background:#edf3f5;color:#5d7785;font-size:10px}
+.wallet-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.wallet-card,.surface-card,.loading-card{background:var(--white);border:1px solid var(--line);border-radius:16px;box-shadow:0 5px 18px rgba(6,38,55,.035)}
+.wallet-card{padding:17px;min-width:0}
+.wallet-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.currency-name{color:#6d8290;font-size:11px;font-weight:750}
+.wallet-currency{color:var(--teal);font-size:12px;font-weight:900;letter-spacing:.6px}
+.wallet-balance{margin:15px 0 9px;color:var(--navy);font-size:28px;font-weight:850;letter-spacing:-1px;overflow-wrap:anywhere}
+.wallet-status{color:#718491;font-size:10px}
+.wallet-id{margin-top:13px;padding-top:11px;border-top:1px solid #edf1f3;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.wallet-id code{min-width:0;overflow:hidden;text-overflow:ellipsis;color:#80909a;font-size:9px}
+.copy-button{border:0;border-radius:7px;padding:6px 8px;background:#edf5f6;color:#276275;font-size:10px;font-weight:800}
+.main-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.surface-card{padding:clamp(17px,3vw,24px);min-width:0}
+.icon-badge{width:36px;height:36px;display:grid;place-items:center;border-radius:11px;background:var(--mint);color:var(--teal);font-size:20px}
+.security-state{padding:13px;border-radius:10px;background:#edf6f3;color:#28674e;font-size:13px;line-height:1.6}
+.profile-card .section-heading{margin-bottom:16px}
+.profile-form{display:grid;grid-template-columns:1.2fr 1fr 1fr auto;align-items:end;gap:12px}
+.activity-list{display:grid;gap:0}
+.activity-row{display:grid;grid-template-columns:1fr auto;gap:5px 12px;align-items:center;padding:13px 0;border-bottom:1px solid #edf1f3}
+.activity-row:last-child{border-bottom:0}
+.activity-title{color:var(--ink);font-size:13px;font-weight:750}
+.activity-meta{color:#83929b;font-size:10px}
+.activity-amount{color:var(--navy);font-size:13px;font-weight:850;text-align:right}
+.activity-state{color:#6d8592;font-size:10px;text-align:right}
+.loading-card{padding:18px;color:#82929d;font-size:12px}
+.empty-state{padding:23px 12px;text-align:center;color:#82929d;font-size:12px}
+.app-footer{padding:17px 3px 0;border-top:1px solid var(--line);color:#80909a;font-size:10px;line-height:1.65}
+.app-footer p{margin:4px 0}
+.app-footer strong{color:#446375}
+@media(max-width:800px){.auth-layout{grid-template-columns:1fr;max-width:560px;padding-top:28px;gap:25px}.hero-copy{max-width:none}.hero-copy h1{font-size:45px}.hero-text{margin:13px 0;font-size:14px}.hero-note{margin-top:18px;padding:14px}.auth-card{margin:0 auto}.profile-form{grid-template-columns:1fr 1fr}.profile-form button{grid-column:1/-1}.main-grid{grid-template-columns:1fr}}
+@media(max-width:560px){.topbar{height:62px;padding:0 14px}.brand{font-size:19px}.brand-mark{width:32px;height:32px}.secure-pill{font-size:0;padding:9px}.secure-pill i{width:8px;height:8px}.auth-layout,.app-layout{width:calc(100% - 22px)}.auth-layout{min-height:calc(100vh - 62px);padding:20px 0 30px}.hero-copy h1{font-size:40px}.hero-text{font-size:13px}.auth-card{padding:18px;border-radius:17px}.auth-tabs{margin-bottom:16px}.auth-tab{font-size:12px;padding:9px 2px}.field-row{grid-template-columns:1fr 1fr;gap:8px}.app-layout{padding:22px 0 32px;gap:15px}.welcome-row{align-items:flex-start}.welcome-row h1{font-size:25px}.welcome-row .status-pill{font-size:10px;padding:7px 9px}.wallet-grid{grid-template-columns:1fr;gap:9px}.wallet-card{padding:15px}.wallet-balance{margin:10px 0 4px;font-size:25px}.profile-form{grid-template-columns:1fr}.profile-form button{grid-column:auto}.section-heading h2{font-size:18px}.surface-card{padding:16px}.activity-row{grid-template-columns:1fr auto}.topbar-right{gap:6px}.button{padding:11px 13px}}
+
+
+/* Public beta and install controls */
+.beta-chip{display:inline-flex;align-items:center;gap:8px;margin:0 0 13px;padding:7px 11px;border:1px solid #cfe5e3;border-radius:999px;background:#e8f5f3;color:#176b68;font-size:10px;font-weight:850;letter-spacing:1px}
+.beta-chip:before{content:"";width:7px;height:7px;border-radius:50%;background:#169b78}
+.tester-note{margin-top:14px;padding:16px 18px;border:1px solid #dce7ec;border-radius:14px;background:#fff}
+.tester-note>strong{color:var(--navy);font-size:11px;letter-spacing:1px}
+.tester-note ol{margin:10px 0 9px;padding-left:19px;color:#466274;font-size:12px;line-height:1.75}
+.tester-note p{margin:0;color:#8a5c22;font-size:11px;line-height:1.6}
+.install-button{white-space:nowrap}
+.install-help{width:min(1100px,calc(100% - 32px));margin:10px auto 0;padding:11px 14px;border:1px solid #cfe5e3;border-radius:11px;background:#e8f5f3;color:#245d60;font-size:12px;line-height:1.55}
+@media(max-width:560px){.install-button{padding:9px 10px;font-size:11px}.install-help{width:calc(100% - 22px);font-size:11px}.tester-note{padding:14px}}
+
+/* Wallet transfer and account settings layout */
+.transfer-layout{grid-template-columns:1fr}
+.settings-panel{scroll-margin-top:18px;border-color:#cfe2e6}
+.settings-panel .form-stack{max-width:520px}
+
+
+/* Customer QR payment, merchant QR collection, and withdrawal requests. */
+.action-card{display:grid;gap:12px}
+.qr-tools-row{display:flex;flex-wrap:wrap;gap:9px}
+.qr-scanner-video{display:block;width:min(100%,480px);max-height:340px;object-fit:cover;background:#071b2a;border-radius:13px}
+.qr-details{display:grid;gap:8px;padding:15px;border:1px solid #d8e8ec;border-radius:12px;background:#f5fafb;color:#35566a;font-size:12px;line-height:1.6}
+.qr-details strong{font-size:15px;color:var(--navy)}
+.qr-detail-amount{font-size:20px;font-weight:850;color:#147d78}
+.compact-list{display:grid;gap:0;margin-top:15px;border-top:1px solid #edf1f3}
+.compact-row{display:grid;gap:4px;padding:11px 2px;border-bottom:1px solid #edf1f3}
+.compact-row strong{font-size:12px;color:var(--navy)}
+.compact-row span{font-size:10px;line-height:1.5;color:#758995}
+.merchant-qr-panel{margin-top:17px;padding:16px;border:1px solid #e0eaee;border-radius:13px;background:#f9fcfd}
+.compact-heading{margin-bottom:10px}
+.compact-heading h3,.merchant-history-title{margin:0;color:var(--navy);font-size:15px}
+.merchant-qr-result{display:grid;justify-items:start;gap:10px;margin-top:14px;padding:14px;border-radius:12px;background:#f1f8f8}
+.merchant-qr-result img{width:220px;height:220px;max-width:100%;object-fit:contain;border-radius:8px;background:#fff}
+.merchant-qr-result a{max-width:100%;overflow-wrap:anywhere;color:#176f83;font-size:11px}
+.merchant-history-title{margin-top:18px}
+@media(max-width:560px){.qr-tools-row .button{flex:1}.qr-scanner-video{max-height:260px}.merchant-qr-panel{padding:13px}.merchant-qr-result img{width:190px;height:190px}}
+
+
+/* FX quote calculator — estimate only, no money movement. */
+.exchange-quote-card{display:grid;gap:13px}
+.exchange-quote-form{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-items:end}
+.exchange-quote-form label{display:grid;gap:7px;color:#35566a;font-size:11px;font-weight:750}
+.exchange-quote-form input,.exchange-quote-form select{width:100%;min-width:0;border:1px solid #d6e2e8;border-radius:10px;background:#fff;color:#173b50;padding:12px 13px;font:inherit}
+.exchange-quote-form input:focus,.exchange-quote-form select:focus{outline:2px solid rgba(36,153,168,.18);border-color:#2499a8}
+.exchange-quote-form button{grid-column:1/-1;margin-top:2px}
+.exchange-quote-result{padding:16px;border:1px solid #dce9e9;border-radius:13px;background:linear-gradient(140deg,#f4fbfa,#f6f9fc)}
+.exchange-receive{display:grid;gap:5px;padding-bottom:13px;border-bottom:1px solid #dbe8e9}
+.exchange-receive span,.exchange-detail-grid span{font-size:10px;color:#6d8290}
+.exchange-receive strong{font-size:clamp(25px,4vw,34px);line-height:1.15;color:#107a73;overflow-wrap:anywhere}
+.exchange-detail-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding-top:13px}
+.exchange-detail-grid>div{display:grid;gap:4px;min-width:0}
+.exchange-detail-grid strong{font-size:12px;color:#23485d;overflow-wrap:anywhere}
+.exchange-quote-result .field-hint{margin-top:12px;font-size:10px;line-height:1.6}
+@media(max-width:700px){.exchange-quote-form{grid-template-columns:1fr 1fr}.exchange-quote-form label:nth-child(3){grid-column:1/-1}}
+@media(max-width:480px){.exchange-quote-form{grid-template-columns:1fr}.exchange-quote-form label:nth-child(3){grid-column:auto}.exchange-detail-grid{grid-template-columns:1fr 1fr}.exchange-quote-result{padding:13px}}
+
+
+/* Role-specific email confirmation screens. */
+.verification-pending{padding:16px 0 4px}
+.verification-pending h3{margin:0;color:var(--navy);font-size:21px;letter-spacing:-.4px}
+.verification-pending p{margin:0;color:var(--muted);font-size:13px;line-height:1.6}
+.verification-icon{width:48px;height:48px;display:grid;place-items:center;border-radius:14px;background:#e8f4f5;color:var(--navy);font-size:23px}
+.verification-email{display:block;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:#f6fafb;color:var(--navy);font-size:13px;overflow-wrap:anywhere}
+#merchantOtpCode{font-size:22px;letter-spacing:8px;text-align:center;font-weight:800}
+#merchantOtpCode::placeholder{letter-spacing:5px}
+
+
+/* LakayGo Card program — tier showcase and pre-issuance interest registration. */
+.card-program{display:grid;gap:16px;overflow:hidden}
+.card-program-intro{max-width:760px;margin:-4px 0 0;color:var(--muted);font-size:13px;line-height:1.65}
+.card-tier-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px}
+.card-tier-card{display:grid;align-content:start;gap:11px;min-width:0;padding:13px;border:1px solid var(--line);border-radius:17px;background:#fff}
+.card-visual{position:relative;display:grid;align-content:space-between;min-height:154px;aspect-ratio:1.586;padding:15px;border-radius:14px;overflow:hidden;color:#fff;box-shadow:0 10px 24px rgba(4,28,45,.16)}
+.card-visual:after{content:"";position:absolute;width:150px;height:150px;right:-54px;bottom:-76px;border:1px solid rgba(255,255,255,.2);border-radius:50%;box-shadow:0 0 0 18px rgba(255,255,255,.035),0 0 0 38px rgba(255,255,255,.025)}
+.tier-basic .card-visual{background:linear-gradient(135deg,#082f49,#12617a 58%,#0d344c)}
+.tier-standard .card-visual{color:#183849;background:linear-gradient(135deg,#eef2f4,#c7d2da 52%,#f8fafb);border:1px solid #cbd5dc}
+.tier-gold .card-visual{background:linear-gradient(135deg,#101820,#36332b 48%,#9a7532)}
+.card-visual-brand{font-size:11px;font-weight:900;letter-spacing:2px}
+.card-chip{width:27px;height:21px;border:1px solid rgba(255,255,255,.55);border-radius:5px;background:linear-gradient(135deg,rgba(255,255,255,.48),rgba(255,255,255,.1))}
+.tier-standard .card-chip{border-color:#8d9ca5;background:linear-gradient(135deg,#dfe5e8,#aebcc4)}
+.card-visual-level{font-size:17px;font-weight:900;letter-spacing:1.5px}
+.card-visual-mark{position:absolute;right:15px;bottom:12px;font-size:34px;font-weight:900;opacity:.18}
+.card-tier-card h3{margin:0;color:var(--navy);font-size:17px}
+.card-tier-description{min-height:38px;margin:0;color:var(--muted);font-size:11px;line-height:1.55}
+.card-tier-card ul{display:grid;gap:7px;margin:0;padding:0 0 0 17px;color:#3e596a;font-size:11px;line-height:1.5}
+.card-tier-choose{width:100%;margin-top:auto}
+.card-interest-form{display:grid;grid-template-columns:1fr 1fr auto;gap:12px;align-items:end;padding-top:3px}
+.card-interest-form label{display:grid;gap:7px;color:#35566a;font-size:11px;font-weight:750}
+.card-interest-form select{width:100%;min-width:0;border:1px solid #d6e2e8;border-radius:10px;background:#fff;color:#173b50;padding:12px 13px;font:inherit}
+.card-interest-form .button{min-width:190px}
+.card-application-status{padding:12px 14px;border:1px solid #c9e4df;border-radius:12px;background:#f2faf7;color:#165b4c;font-size:12px;font-weight:700;line-height:1.6}
+.card-program-disclaimer{margin:0;font-size:10px;line-height:1.65}
+@media(max-width:760px){.card-tier-grid{grid-template-columns:1fr}.card-tier-card{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);align-items:start}.card-tier-card .card-visual{grid-row:span 4;min-height:135px}.card-tier-card h3{align-self:end}.card-tier-card ul{padding-left:15px}.card-tier-choose{grid-column:2}.card-interest-form{grid-template-columns:1fr 1fr}.card-interest-form .button{grid-column:1/-1;width:100%}}
+@media(max-width:460px){.card-tier-card{grid-template-columns:1fr}.card-tier-card .card-visual{grid-row:auto;min-height:160px}.card-tier-card h3{align-self:auto}.card-tier-choose{grid-column:auto}.card-interest-form{grid-template-columns:1fr}.card-interest-form .button{grid-column:auto}}
+
+
+/* LakayGo Card: automatic HTG ceiling assignment and star sub-levels. */
+.card-assignment-banner{padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:#f5f9fb;color:#35566a;font-size:12px;line-height:1.65;font-weight:750}
+.card-assignment-banner.pending{border-color:#eadbb2;background:#fffaf0;color:#775a19}
+.card-assignment-banner.assigned{border-color:#b9ded5;background:#effaf6;color:#145b4e}
+.card-tier-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
+.card-tier-card{display:grid;align-content:start;gap:10px;min-width:0;padding:14px;border:1px solid var(--line);border-radius:17px;background:#fff}
+.card-tier-card.is-assigned{border:2px solid #229b87;box-shadow:0 0 0 3px rgba(34,155,135,.10)}
+.card-tier-card h3{margin:0;color:var(--navy);font-size:17px}
+.card-tier-range{color:#147f78;font-size:11px;font-weight:850;line-height:1.5}
+.card-tier-assigned-badge{justify-self:start;padding:5px 8px;border-radius:99px;background:#dff6ef;color:#126454;font-size:9px;font-weight:900;letter-spacing:.6px}
+.card-tier-assigned-badge[hidden]{display:none}
+.card-star-levels{display:grid;gap:7px;padding:10px;border:1px solid #e4edf0;border-radius:11px;background:#f7fafb}
+.card-star-row{display:grid;gap:3px}
+.card-star-row span{color:#294e62;font-size:10px;font-weight:800}
+.card-star-row small{color:#708694;font-size:9px;line-height:1.5}
+.card-tier-card ul{display:grid;gap:6px;margin:0;padding-left:17px;color:#526a78;font-size:10px;line-height:1.5}
+.card-interest-form{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:end}
+.card-interest-form label{display:grid;gap:7px;color:#35566a;font-size:11px;font-weight:750}
+.card-interest-form select{width:100%;min-width:0;border:1px solid #d6e2e8;border-radius:10px;background:#fff;color:#173b50;padding:12px 13px;font:inherit}
+.card-interest-form .button{min-width:190px}
+.card-application-status{padding:12px 14px;border:1px solid #c9e4df;border-radius:12px;background:#f2faf7;color:#165b4c;font-size:11px;font-weight:700;line-height:1.6}
+@media(max-width:780px){.card-tier-grid{grid-template-columns:1fr}}
+@media(max-width:460px){.card-interest-form{grid-template-columns:1fr}.card-interest-form .button{width:100%}}
+
+
+/* Merchant QR shortcut in the dashboard header. */
+.welcome-actions{display:flex;align-items:center;justify-content:flex-end;gap:9px;flex-wrap:wrap}
+@media(max-width:560px){.welcome-actions{align-items:flex-end;flex-direction:column;gap:7px}.welcome-actions .button{font-size:11px;padding:9px 11px}}
+
+
+/* Simplified navigation and compact dashboard — presentation only. */
+.app-quick-nav{position:sticky;top:0;z-index:20;display:flex;gap:7px;align-items:center;overflow-x:auto;padding:10px 0;background:rgba(247,250,251,.94);backdrop-filter:blur(12px);scrollbar-width:thin}
+.app-quick-nav a{flex:0 0 auto;padding:9px 13px;border:1px solid #dce7eb;border-radius:999px;background:#fff;color:#31566a;text-decoration:none;font-size:11px;font-weight:800;white-space:nowrap}
+.app-quick-nav a:hover,.app-quick-nav a:focus-visible{border-color:#158b8b;background:#eaf7f5;color:#087f82;outline:none}
+.app-layout{gap:16px;padding-top:24px}
+.app-layout>.surface-card,.app-layout>.section-block{scroll-margin-top:64px}
+.app-layout .section-heading{margin-bottom:10px}
+.app-layout .field-hint{line-height:1.5}
+.wallet-card,.surface-card{box-shadow:0 3px 12px rgba(6,38,55,.035)}
+.welcome-row{padding:4px 0}
+@media(max-width:560px){.app-quick-nav{margin:0 -2px;padding:8px 0}.app-quick-nav a{padding:8px 11px;font-size:10px}.app-layout{gap:13px;padding-top:16px}}
+
+
+/* Distinct customer and merchant workspaces; preserve existing form and API hooks. */
+.role-workspace{display:grid;gap:20px;min-width:0}
+.client-workspace{gap:18px}
+.merchant-workspace{padding:clamp(16px,3vw,24px);border:1px solid var(--line);border-radius:20px;background:linear-gradient(145deg,#fff,#f3f8fa);box-shadow:var(--shadow);scroll-margin-top:18px}
+.merchant-workspace-heading{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:4px 2px 14px;border-bottom:1px solid var(--line)}
+.merchant-workspace-heading h2{margin:0;color:var(--navy);font-size:clamp(22px,3vw,29px);letter-spacing:-.7px}
+.merchant-workspace-heading .muted{margin:6px 0 0;color:var(--muted);font-size:13px}
+.merchant-workspace>#merchantSection{box-shadow:none;border:0;padding:8px 0 0;background:transparent}
+.app-quick-nav{position:sticky;top:0;z-index:20;display:flex;gap:8px;overflow-x:auto;overscroll-behavior-x:contain;padding:10px 0;background:rgba(243,247,249,.94);backdrop-filter:blur(12px);scrollbar-width:thin}
+.app-quick-nav a{flex:0 0 auto;padding:10px 13px;border:1px solid var(--line);border-radius:999px;background:#fff;color:var(--navy);text-decoration:none;font-size:12px;font-weight:800;white-space:nowrap}
+.app-quick-nav a:hover,.app-quick-nav a:focus-visible{border-color:var(--teal);background:var(--mint);outline:none}
+#clientWorkspace[hidden],#merchantWorkspace[hidden]{display:none!important}
+@media(max-width:600px){
+ .merchant-workspace{padding:14px;border-radius:15px}
+ .merchant-workspace-heading{align-items:flex-start;flex-direction:column}
+ .merchant-workspace-heading .button{width:100%}
+ .app-quick-nav{margin:0 -2px;padding:8px 2px}
+ .app-quick-nav a{padding:9px 11px;font-size:11px}
+}
+
+
+/* Simplified P2P transfer flow — presentation only; existing API contract unchanged. */
+.transfer-card{display:grid;gap:18px;padding:clamp(17px,3vw,27px);border:1px solid #dce8ec;border-radius:20px;background:linear-gradient(145deg,#fff,#f7fbfc);box-shadow:0 8px 28px rgba(6,38,55,.055);scroll-margin-top:70px}
+.transfer-card-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:15px}
+.transfer-card-heading h2{margin:3px 0 0;color:var(--navy);font-size:clamp(23px,3vw,30px);letter-spacing:-.7px}
+.transfer-intro{margin:7px 0 0;color:var(--muted);font-size:13px;line-height:1.55}
+.transfer-icon{display:grid;place-items:center;flex:0 0 44px;width:44px;height:44px;border-radius:14px;background:#e8f5f3;color:#087f78;font-size:23px;font-weight:850}
+.transfer-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.transfer-steps span{display:flex;align-items:center;gap:7px;min-width:0;padding:10px;border:1px solid #e2ebef;border-radius:11px;background:#fff;color:#547080;font-size:10px;font-weight:750;line-height:1.35}
+.transfer-steps b{display:grid;place-items:center;flex:0 0 22px;width:22px;height:22px;border-radius:50%;background:#e5f4f1;color:#087d75;font-size:11px}
+.transfer-form{display:grid;gap:15px;max-width:650px}
+.transfer-field{display:grid;gap:7px;color:#284c60;font-size:12px;font-weight:750}
+.transfer-field-title{font-size:13px;color:var(--navy);font-weight:850}
+.transfer-field input,.transfer-field select,.transfer-optional input{width:100%;min-width:0;min-height:47px;padding:12px 14px;border:1px solid #d3e1e7;border-radius:11px;background:#fff;color:#173b50;font:inherit;font-size:14px}
+.transfer-field input:focus,.transfer-field select:focus,.transfer-optional input:focus{outline:2px solid rgba(36,153,168,.2);border-color:#2499a8}
+.transfer-field small{color:#718692;font-size:11px;font-weight:450;line-height:1.55}
+.transfer-amount-field input{min-height:58px;font-size:23px;font-weight:850;letter-spacing:.2px}
+.transfer-optional{padding:12px 14px;border:1px solid #e2ebef;border-radius:11px;background:#fff}
+.transfer-optional summary{color:#31586b;font-size:12px;font-weight:750;cursor:pointer}
+.transfer-optional label{display:block;margin:12px 0 6px;color:#526c7a;font-size:11px;font-weight:700}
+.transfer-pin-field input{max-width:220px;letter-spacing:7px;font-size:20px;text-align:center}
+.transfer-submit{min-height:49px;font-size:14px}
+.transfer-safety-note{margin:0;color:#718692;font-size:10px;line-height:1.6}
+@media(max-width:560px){
+ .transfer-card{gap:15px;padding:16px;border-radius:16px}
+ .transfer-steps{grid-template-columns:1fr;gap:6px}
+ .transfer-steps span{padding:8px 10px;font-size:11px}
+ .transfer-form{gap:13px}
+ .transfer-field input,.transfer-field select{min-height:48px}
+ .transfer-amount-field input{min-height:56px;font-size:22px}
+ .transfer-pin-field input{max-width:100%}
+}
+
+/* Unified product and services hub */
+.services-hub{display:grid;gap:14px}
+.services-hub-intro{margin:-4px 0 2px;color:#647d8b;font-size:13px;line-height:1.65}
+.services-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.service-tile{display:flex;flex-direction:column;align-items:flex-start;gap:9px;min-width:0;padding:16px;border:1px solid var(--line);border-radius:14px;background:#fbfdfe}
+.service-tile-top{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.service-icon{width:34px;height:34px;display:grid;place-items:center;border-radius:10px;background:var(--mint);color:var(--teal);font-size:19px;font-weight:850}
+.service-state{display:inline-flex;align-items:center;border-radius:999px;padding:6px 8px;font-size:9px;line-height:1.2;font-weight:850;text-align:center}
+.service-state-review{background:#fff3df;color:#855e16}
+.service-state-beta{background:#e9f4ff;color:#285e8b}
+.service-state-locked{background:#f0f2f4;color:#667783}
+.service-tile h3{margin:2px 0 0;color:var(--navy);font-size:14px;line-height:1.35}
+.service-tile p{flex:1;margin:0;color:#6b808c;font-size:11px;line-height:1.6}
+.service-link{display:inline-flex;align-items:center;margin-top:3px;color:var(--teal);font-size:11px;font-weight:850;text-decoration:none}
+.service-link:hover{text-decoration:underline}
+.service-link-disabled{color:#8797a0;cursor:not-allowed}
+.services-security-note{padding:13px 15px;border:1px solid #f0dfb9;border-radius:11px;background:#fff9ed;color:#785d2b;font-size:11px;line-height:1.6}
+.services-security-note strong{color:#614817}
+@media(max-width:850px){.services-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.services-grid{grid-template-columns:1fr}.service-tile{padding:14px}.service-tile p{font-size:12px}}

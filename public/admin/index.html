@@ -1,0 +1,840 @@
+<!doctype html>
+<html lang="ht">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex,nofollow,noarchive">
+  <meta name="theme-color" content="#071421">
+  <title>LakayGoPay — Executive Control Center</title>
+  <link rel="icon" href="/assets/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/admin/admin.css?v=20261125-role-workspaces-02">
+  <link rel="stylesheet" href="/workspace-ui.css?v=20261126-reference-layout-04">
+</head>
+<body>
+  <div class="ambient ambient-one"></div>
+  <div class="ambient ambient-two"></div>
+
+  <header class="topbar">
+    <a class="brand" href="/admin/" aria-label="LakayGoPay Admin">
+      <span class="brand-mark">L</span>
+      <span><strong>LakayGoPay</strong><small>SANT KONTWÒL</small></span>
+    </a>
+    <div class="top-actions">
+      <span class="secure-label"><i></i> Aksè prive</span>
+      <button id="refreshButton" class="button button-quiet" type="button" hidden>Rafrechi</button>
+      <button id="logoutButton" class="button button-quiet" type="button" hidden>Dekonekte</button>
+    </div>
+  </header>
+
+  <main id="loginView" class="login-wrap">
+    <section class="login-intro">
+      <p class="eyebrow">ADMINISTRASYON · LAKAYGOPAY</p>
+      <h1>Yon sèl sant.<br><span>Tout kontwòl.</span></h1>
+      <p class="intro-copy">Zòn prive pou ekip administrasyon LakayGoPay. Li separe ak aplikasyon kliyan ak machann yo.</p>
+      <div class="security-note">
+        <span class="shield">✓</span>
+        <div><strong>Verifikasyon wòl sou sèvè</strong><p>Se sèlman kont ki gen wòl administratè otorize ki kapab antre. Adrès paj la poukont li pa bay okenn dwa aksè.</p></div>
+      </div>
+      <div class="internal-note">
+        <span class="live-dot"></span>
+        <div><strong>Rejim aktyèl: Ledger entèn sèlman</strong><p>Pa gen depo, retrè reyèl, MonCash, NatCash oswa peman kat ki aktive.</p></div>
+      </div>
+    </section>
+
+    <section class="login-card">
+      <div class="card-symbol">L</div>
+      <p class="eyebrow">ZÒN ADMINISTRATÈ</p>
+      <h2>Konekte nan kontwòl la</h2>
+      <p class="muted">Sèvi ak kont LakayGoPay ou ekip la deja otorize kòm administratè.</p>
+      <form id="loginForm" class="form-stack">
+        <label>Imèl administratè
+          <input id="emailInput" type="email" autocomplete="username" required>
+        </label>
+        <label>Modpas
+          <input id="passwordInput" type="password" autocomplete="current-password" minlength="8" required>
+        </label>
+        <button id="loginButton" class="button button-primary full" type="submit">Antre nan sant kontwòl la <span>→</span></button>
+      </form>
+      <button id="forgotPasswordButton" class="button button-quiet full" type="button">Bliye modpas ou?</button>
+      <form id="passwordRecoveryRequestForm" class="form-stack recovery-form" hidden>
+        <p class="muted small">N ap voye yon lyen rekiperasyon sou imèl kont lan. Nou pap revele si yon adrès egziste oswa non.</p>
+        <label>Imèl administratè
+          <input id="passwordRecoveryEmail" type="email" autocomplete="email" required>
+        </label>
+        <button id="passwordRecoveryRequestButton" class="button button-primary full" type="submit">Voye lyen rekiperasyon</button>
+      </form>
+      <div id="loginNotice" class="notice" role="status" aria-live="polite"></div>
+      <p class="login-foot">Pa gen enskripsyon piblik pou kont admin. Super Admin ka bay oswa retire wòl dirèkteman nan sit sa a pou kont ki deja anrejistre.</p>
+    </section>
+  </main>
+
+
+  <main id="passwordRecoveryView" class="admin-pin-wrap" hidden>
+    <section class="admin-pin-card">
+      <div class="card-symbol">L</div>
+      <p class="eyebrow">REKIPERASYON KONT ADMIN</p>
+      <h1>Chanje modpas ou</h1>
+      <p class="muted">Chwazi yon nouvo modpas. Apre sa, w ap toujou bezwen PIN Admin ak MFA TOTP pou antre nan modil pwoteje yo.</p>
+      <form id="passwordRecoveryForm" class="form-stack">
+        <label>Nouvo modpas
+          <input id="recoveryPassword" type="password" autocomplete="new-password" minlength="12" required>
+        </label>
+        <label>Konfime nouvo modpas la
+          <input id="recoveryPasswordConfirm" type="password" autocomplete="new-password" minlength="12" required>
+        </label>
+        <button id="passwordRecoverySaveButton" class="button button-primary full" type="submit">Sove nouvo modpas</button>
+      </form>
+      <div id="passwordRecoveryNotice" class="notice" role="status" aria-live="polite"></div>
+    </section>
+  </main>
+
+  <main id="pinView" class="admin-pin-wrap" hidden>
+    <section class="admin-pin-card">
+      <div class="card-symbol">L</div>
+      <p class="eyebrow">DEZYÈM ETAP SEKIRITE · ADMIN</p>
+      <h1 id="pinTitle">Verifye PIN sekrè ou</h1>
+      <p id="pinDescription" class="muted">Apre imèl ak modpas, antre PIN Admin 6 chif ou pou ouvri Sant Kontwòl la.</p>
+
+      <form id="adminPinVerifyForm" class="form-stack" hidden>
+        <label>PIN sekrè Admin · 6 chif
+          <input id="adminPinInput" type="password" inputmode="numeric" pattern="[0-9]{6}" minlength="6" maxlength="6" autocomplete="one-time-code" required>
+        </label>
+        <button id="adminPinVerifyButton" class="button button-primary full" type="submit">Verifye PIN la <span>→</span></button>
+      </form>
+
+      <form id="adminPinSetupForm" class="form-stack" hidden>
+        <label>Kreye PIN sekrè Admin · 6 chif
+          <input id="adminPinNew" type="password" inputmode="numeric" pattern="[0-9]{6}" minlength="6" maxlength="6" autocomplete="new-password" required>
+        </label>
+        <label>Konfime PIN sekrè Admin
+          <input id="adminPinConfirm" type="password" inputmode="numeric" pattern="[0-9]{6}" minlength="6" maxlength="6" autocomplete="new-password" required>
+        </label>
+        <button id="adminPinSetupButton" class="button button-primary full" type="submit">Anrejistre PIN Admin <span>→</span></button>
+      </form>
+
+      <button id="showPinRecoveryButton" class="button button-quiet full" type="button" hidden>Mwen bliye PIN Admin mwen</button>
+      <form id="adminPinRecoveryForm" class="form-stack recovery-form" hidden>
+        <p id="adminPinRecoveryHelp" class="muted small">Pou reset PIN lan, ou dwe konfime idantite ou ak yon authenticator TOTP verifye. Pa gen okenn chemen ki sote MFA.</p>
+        <label>Chwazi authenticator sekou
+          <select id="adminPinRecoveryFactor" required></select>
+        </label>
+        <label>Kòd authenticator · 6 chif
+          <input id="adminPinRecoveryCode" type="password" inputmode="numeric" pattern="[0-9]{6}" minlength="6" maxlength="6" autocomplete="one-time-code" required>
+        </label>
+        <label>Nouvo PIN Admin · 6 chif
+          <input id="adminPinRecoveryNew" type="password" inputmode="numeric" pattern="[0-9]{6}" minlength="6" maxlength="6" autocomplete="new-password" required>
+        </label>
+        <label>Konfime nouvo PIN lan
+          <input id="adminPinRecoveryConfirm" type="password" inputmode="numeric" pattern="[0-9]{6}" minlength="6" maxlength="6" autocomplete="new-password" required>
+        </label>
+        <button id="adminPinRecoverySubmit" class="button button-primary full" type="submit">Verifye MFA epi reset PIN</button>
+      </form>
+      <div id="pinNotice" class="notice" role="status" aria-live="polite"></div>
+      <p class="login-foot">PIN lan estoke kòm hash PBKDF2 ak salt. 5 move tantativ youn apre lòt bloke verifikasyon pandan 15 minit. Pa pataje PIN lan.</p>
+    </section>
+  </main>
+
+  <main id="adminView" class="admin-layout" aria-label="Sant Kontwòl Egzekitif LakayGoPay" hidden>
+    <section class="welcome-row">
+      <div>
+        <p class="eyebrow">LAKAYGOPAY · KONTWÒL EGZEKITIF</p>
+        <h1>Bon retou, <span id="adminName">Administratè</span></h1>
+        <p id="adminMeta" class="muted">Wòl admin verifye.</p>
+      </div>
+      <div class="status-pill"><i></i> Aksè otorize</div>
+    </section>
+
+    <div id="dashboardNotice" class="notice" role="status" aria-live="polite"></div>
+
+    <nav class="admin-quick-nav" aria-label="Kategori Sant Kontwòl">
+      <a href="#adminGroupOverview">Apèsi</a>
+      <a href="#adminGroupOperations">Operasyon</a>
+      <a href="#adminGroupFinance">Finans</a>
+      <a href="#adminGroupSecurity">Sekirite</a>
+      <a href="#adminGroupTeam">Ekip</a>
+    </nav>
+    <span id="liveLogsNav" hidden></span>
+
+    <section class="security-banner">
+      <div class="banner-icon">!</div>
+      <div>
+        <strong>Pwoteksyon finansye aktif</strong>
+        <p>LakayGoPay rete sou rejis tranzaksyon entèn. Peman reyèl ak retrè ekstèn rete dezaktive pandan faz tès la.</p>
+      </div>
+      <span class="banner-status">TEST MODE</span>
+    </section>
+
+
+    <section class="surface-card system-health-panel" id="systemHealthPanel" aria-labelledby="systemHealthHeading" hidden>
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">DYAGNOSTIK AK SIVEYANS</p>
+          <h2 id="systemHealthHeading">System Health · Sante sistèm</h2>
+          <p class="muted">Idantifye sèvis ki mache, sèvis ki echwe, etap la ak kòd dyagnostik la. Tès sa yo pa kreye tranzaksyon ni pa manyen balans.</p>
+        </div>
+        <button id="systemHealthRefresh" class="button button-quiet" type="button">Teste sèvis yo</button>
+      </div>
+      <div id="systemHealthNotice" class="notice" role="status" aria-live="polite">Siveyans lan ap kòmanse apre verifikasyon Admin.</div>
+      <strong id="systemHealthSummary" class="health-summary">Ap tann verifikasyon…</strong>
+      <div id="systemHealthList" class="system-health-list" aria-live="polite"></div>
+      <p id="systemHealthTimestamp" class="muted small"></p>
+    </section>
+
+    <section class="surface-card live-logs-panel" id="liveLogsPanel" aria-labelledby="liveLogsHeading" hidden>
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">SIVEYANS TEKNIK · RAFRECHISMAN OTOMATIK 15 SEGON</p>
+          <h2 id="liveLogsHeading">Logs Live · Jounal pwoblèm</h2>
+          <p class="muted">Erè API, pwoblèm koneksyon ak erè JavaScript parèt isit la. Modpas, PIN, token ak done finansye pa antre nan jounal la.</p>
+        </div>
+        <button id="liveLogsRefresh" class="button button-quiet" type="button">Rafrechi logs</button>
+      </div>
+      <div id="liveLogsNotice" class="notice" role="status" aria-live="polite">Ap prepare siveyans lan…</div>
+      <div id="liveLogsSummary" class="live-log-summary" aria-live="polite"></div>
+      <div class="admin-record-table-wrap live-logs-table-wrap">
+        <table class="admin-record-table live-logs-table">
+          <thead><tr><th>Dat / lè</th><th>Nivo</th><th>Modil</th><th>Evènman</th><th>Route</th><th>HTTP</th><th>Referans</th></tr></thead>
+          <tbody id="liveLogsBody"><tr><td colspan="7" class="muted">Pa gen evènman chaje.</td></tr></tbody>
+        </table>
+      </div>
+      <p id="liveLogsUpdatedAt" class="muted small"></p>
+    </section>
+
+
+
+    <section class="surface-card daily-flow-panel" id="dailyFlowPanel" aria-labelledby="dailyFlowHeading">
+      <div class="section-head">
+        <div><p class="eyebrow">DYAGRAM OPERASYONÈL CHAK JOU</p><h2 id="dailyFlowHeading">Flux travay LakayGoPay</h2></div>
+        <span class="read-only-tag">GID · PA OTOMATIK</span>
+      </div>
+      <p class="muted small">Dyagram sa a se pwosedi chak jou pou ekip la. Li pa lanse travay otomatik ni li pa deplase lajan.</p>
+      <div class="daily-flow-grid">
+        <article class="daily-flow-lane">
+          <span class="flow-time">08:00 · OUVÈTI</span>
+          <div class="flow-node"><b>1. Sante sistèm</b><small>Auth · bazdone · API · sekirite</small></div>
+          <span class="flow-arrow">↓</span>
+          <div class="flow-node"><b>2. Rekonsilyasyon</b><small>Ledger · balans · tranzaksyon an atant</small></div>
+          <span class="flow-arrow">↓</span>
+          <div class="flow-node"><b>3. Apwobasyon</b><small>Machann · dosye · travay ekip la</small></div>
+        </article>
+        <article class="daily-flow-lane">
+          <span class="flow-time">PANDAN JOUNEN AN</span>
+          <div class="flow-node"><b>4. Operasyon kliyan</b><small>Transfè · QR · sèvis ki otorize</small></div>
+          <span class="flow-arrow">↓</span>
+          <div class="flow-node"><b>5. Ledger double-antre</b><small>Debit = kredi · idempotency</small></div>
+          <span class="flow-arrow">↓</span>
+          <div class="flow-node"><b>6. Frè ak audit</b><small>Frè sèlman lè motè a aktive; tras tout aksyon</small></div>
+        </article>
+        <article class="daily-flow-lane">
+          <span class="flow-time">17:00 · FÈMEN JOUNEN AN</span>
+          <div class="flow-node"><b>7. Rekonsilye ankò</b><small>Kontwole diferans ak balans negatif</small></div>
+          <span class="flow-arrow">↓</span>
+          <div class="flow-node"><b>8. Kontablite</b><small>Revni · depans · rapò pa HTG/USD/EUR</small></div>
+          <span class="flow-arrow">↓</span>
+          <div class="flow-node"><b>9. Rapò ak siyati</b><small>Responsab finans → Super Admin</small></div>
+        </article>
+      </div>
+    </section>
+
+    <section class="surface-card control-rules-panel" id="adminControlRulesPanel">
+      <div class="section-head">
+        <div><p class="eyebrow">6 RÈG OBLIGATWA</p><h2>Règ Sant Kontwòl la</h2></div>
+        <span class="read-only-tag">APLIKE NAN BACKEND</span>
+      </div>
+      <div class="control-rules-grid">
+        <article><b>01 · Tras audit</b><p>Chak aksyon enpòtan dwe anrejistre ak aktè, dat, rezilta ak resous la.</p></article>
+        <article><b>02 · Balans pa manyèl</b><p>Pa gen administratè ki modifye balans dirèk. Ledger la se sèl sous verite a.</p></article>
+        <article><b>03 · Tarif ak istorik</b><p>Tarif gen vèsyon, dat aplikasyon ak apwobasyon. Finans ka pwopoze; Super Admin deside.</p></article>
+        <article><b>04 · MFA pou sansib</b><p>PIN Admin + MFA AAL2 obligatwa pou operasyon privilejye.</p></article>
+        <article><b>05 · Apwobasyon final</b><p>Gwo chanjman finansye ak tarif mande validasyon Super Administratè.</p></article>
+        <article><b>06 · Dwa selon wòl</b><p>Chak moun jwenn sèlman modil backend li gen otorizasyon pou itilize.</p></article>
+      </div>
+    </section>
+
+
+    <section class="surface-card card-limit-admin-panel" id="adminCardProgramPanel" hidden>
+      <div class="section-head">
+        <div><p class="eyebrow">RISK REVIEW · LAKAYGO CARD</p><h2>Plafon ak klasman otomatik</h2></div>
+        <span class="read-only-tag">SUPER ADMIN / RISK · MFA</span>
+      </div>
+      <p class="muted small">Admin otorize a antre plafon HTG ki fin verifye pou kliyan an. Bazdone a klase kliyan an otomatikman nan Basic, Mwayèn, Gold oswa Elite Gold epi li ba li 1, 2 oswa 3 etwal. Chak chanjman antre nan istwa audit.</p>
+      <div class="card-band-summary">
+        <article><b>Basic</b><span>0 — 999,999.99 HTG</span><small>1★ / 2★ / 3★</small></article>
+        <article><b>Mwayèn</b><span>1,000,000 — 29,999,999.99 HTG</span><small>1★ / 2★ / 3★</small></article>
+        <article><b>Gold</b><span>30,000,000 — 100,000,000 HTG</span><small>1★ / 2★ / 3★</small></article>
+        <article><b>Elite Gold</b><span>Plis pase 100,000,000 HTG</span><small>1★ / 2★ / 3★</small></article>
+      </div>
+      <form id="cardLimitAssignmentForm" class="card-limit-form">
+        <label>ID kont kliyan an<input id="cardLimitUserId" required autocomplete="off" placeholder="UUID kont kliyan an"></label>
+        <label>Plafon HTG apwouve<input id="cardLimitAmount" type="number" min="0" max="999999999999999999.99" step="0.01" inputmode="decimal" required placeholder="Egzanp: 30000000"></label>
+        <label class="card-limit-reason">Rezon ak baz verifikasyon<input id="cardLimitReason" maxlength="300" minlength="10" required placeholder="Egzanp: Revizyon KYC ak sous fon valide"></label>
+        <button id="cardLimitSubmit" class="button button-primary" type="submit">Apwouve plafon epi klase kliyan</button>
+      </form>
+      <div id="cardLimitNotice" class="notice" role="status" aria-live="polite">Done plafon kliyan yo ap chaje apre MFA.</div>
+      <div class="section-head card-limit-list-head">
+        <div><h3>Plafon ki deja apwouve</h3><p class="muted small">Dènye evalyasyon yo. Chwazi yon liy pou mete UUID kont lan nan fòm ki anlè a.</p></div>
+        <button id="cardLimitRefresh" class="button button-quiet" type="button">Rafrechi lis la</button>
+      </div>
+      <div class="admin-record-table-wrap"><table class="admin-record-table">
+        <thead><tr><th>Kliyan</th><th>ID kont</th><th>Plafon valide</th><th>Klasman</th><th>Etwal</th><th>Dènye revizyon</th><th>Aksyon</th></tr></thead>
+        <tbody id="cardLimitAssignmentsBody"><tr><td colspan="7" class="muted">Ap tann bazdone a…</td></tr></tbody>
+      </table></div>
+      <p class="muted small card-limit-safety">Plafon sa a se yon limit pwodwi ki apwouve apre evalyasyon; li pa balans aktyèl kliyan an. Faz 1 lan klase an HTG sèlman. Pa konvèti USD/EUR otomatikman pandan FX pa valide.</p>
+    </section>
+
+    <section class="surface-card finance-control-panel" id="adminFinancePanel" hidden>
+      <div class="section-head">
+        <div><p class="eyebrow">FINANCIAL CONTROL CENTER</p><h2>Kontwòl finans ak bous revni</h2></div>
+        <span class="read-only-tag">LEKTI SÈLMAN · LEDGER</span>
+      </div>
+      <p class="muted small">Bous revni antrepriz yo separe ak bous kliyan yo epi yo kòmanse a zewo. Nan beta sa a, mouvman ledger yo rete HTG sèlman; bous USD/EUR yo se kont preparasyon, pa sèvis FX oswa peman deviz reyèl. Pa gen frè k ap antre otomatikman.</p>
+      <div class="treasury-grid">
+        <article class="treasury-card"><span>Revni HTG</span><strong id="treasuryHtg">—</strong><small>Goud · bous sistèm</small></article>
+        <article class="treasury-card"><span>Revni USD</span><strong id="treasuryUsd">—</strong><small>Dola · bous sistèm</small></article>
+        <article class="treasury-card"><span>Revni EUR</span><strong id="treasuryEur">—</strong><small>Ewo · bous sistèm</small></article>
+      </div>
+      <div id="financeNotice" class="notice" role="status" aria-live="polite">Ap tann rezilta finansye yo…</div>
+      <div class="accounting-readiness">
+        <b>Espas kontablite · sous done</b>
+        <p id="accountingReadiness">Ledger imitab la ap sèvi kòm baz rapò. Liv kontab otomatik ak motè frè yo poko aktive.</p>
+      </div>
+
+      <div class="fee-policy-panel">
+        <div class="section-head">
+          <div><p class="eyebrow">TARIF · VÈSYON AK APWOBASYON</p><h3>Pwopozisyon frè sèvis</h3></div>
+          <span class="read-only-tag">MOTÈ FRÈ DEZAKTIVE</span>
+        </div>
+        <p class="muted small">Responsab finans kapab pwopoze yon tarif. Se sèlman Super Administratè ki kapab apwouve oswa rejte li. Apwobasyon an pa aktive koleksyon frè; li anrejistre yon vèsyon politik pou yon entegrasyon ki pral vini apre.</p>
+        <form id="feeProposalForm" class="admin-action-grid team-role-form" hidden>
+          <label>Sèvis<select id="feeServiceCode">
+            <option value="internal_transfer">Transfè entèn</option>
+            <option value="merchant_qr">Peman machann QR</option>
+            <option value="fx_conversion">Konvèsyon lajan</option>
+            <option value="cash_in">Depo / Cash In</option>
+            <option value="cash_out">Retrè / Cash Out</option>
+            <option value="bill_payment">Peman fakti / rechaj</option>
+          </select></label>
+          <label>Deviz<select id="feeCurrency"><option>HTG</option><option>USD</option><option>EUR</option></select></label>
+          <label>Kalite frè<select id="feeKind"><option value="percentage">Pousantaj (%)</option><option value="fixed">Montan fiks</option></select></label>
+          <label>Valè frè<input id="feeValue" type="number" min="0.000001" max="1000000000" step="0.000001" required></label>
+          <label>Frè minimòm<input id="feeMinimum" type="number" min="0" step="0.000001" value="0"></label>
+          <label>Frè maksimòm (opsyonèl)<input id="feeMaximum" type="number" min="0" step="0.000001"></label>
+          <label>Dat aplikasyon pwopoze<input id="feeEffectiveAt" type="datetime-local" required></label>
+          <label class="field-span">Rezon / nòt<input id="feeProposalNote" maxlength="500" placeholder="Poukisa w ap pwopoze tarif sa a?"></label>
+          <button class="button button-primary full" type="submit">Soumèt pwopozisyon tarif</button>
+        </form>
+        <div id="feeProposalsNotice" class="notice" role="status" aria-live="polite">Ap tann vèsyon tarif yo…</div>
+        <div id="feeProposalsList" class="fee-proposals-list"><div class="empty-state">Pa gen pwopozisyon tarif chaje.</div></div>
+      </div>
+
+      <div class="daily-accounting-panel">
+        <div class="section-head">
+          <div><p class="eyebrow">KONTABLITE · RAPÒ CHAK JOU</p><h3>Mouvman ledger pa jou</h3></div>
+          <div class="daily-accounting-actions">
+            <select id="dailySummaryDays" aria-label="Peryòd rapò">
+              <option value="7">7 jou</option>
+              <option value="30" selected>30 jou</option>
+              <option value="90">90 jou</option>
+            </select>
+            <button id="dailySummaryRefresh" class="button button-quiet" type="button">Rafrechi rapò</button>
+          </div>
+        </div>
+        <p class="muted small">Rapò sa a li antre debit/kredi nan ledger ki pa ka modifye. Li pa reprezante pwofi nèt, lajan bank disponib, ni frè ki poko antre nan ledger.</p>
+        <div id="dailySummaryNotice" class="notice" role="status" aria-live="polite">Ap tann rapò kontab la…</div>
+        <div class="admin-record-table-wrap">
+          <table class="admin-record-table daily-summary-table">
+            <thead><tr><th>Dat</th><th>Deviz</th><th>Tranzaksyon</th><th>Tès</th><th>Nòmal</th><th>Total debi</th><th>Total kredi</th><th>Revni platfòm kredi</th></tr></thead>
+            <tbody id="dailySummaryBody"><tr><td colspan="8" class="muted">Pa gen rapò chaje.</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="surface-card team-control-panel" id="adminTeamPanel" hidden>
+      <div class="section-head">
+        <div><p class="eyebrow">JESTYON EKIP · SUPER ADMIN SÈLMAN</p><h2>Bay oswa retire wòl</h2></div>
+        <span class="read-only-tag">APWOBASYON SUPER ADMIN</span>
+      </div>
+      <p class="muted small">Moun nan dwe deja kreye yon kont LakayGoPay sou aplikasyon an. Chèche kont li nan lis la, peze “Chwazi wòl”, epi bay oswa retire wòl la isit la. Se Super Admin sèlman ki ka fè sa; wòl Super Admin pa ka bay nan meni sa a.</p>
+      <form id="teamRoleForm" class="admin-action-grid team-role-form">
+        <label>ID kont itilizatè<input id="teamTargetUserId" required placeholder="Chwazi yon kont nan lis la"></label>
+        <label>Wòl<select id="teamRoleSelect">
+          <option value="admin">Administratè operasyon</option>
+          <option value="finance_admin">Responsab finans</option>
+          <option value="accountant">Kontab</option>
+          <option value="risk_admin">Responsab sekirite & risk</option>
+          <option value="support_agent">Sipò kliyan</option>
+          <option value="auditor">Oditè</option>
+          <option value="secretary">Sekretè pèsonèl</option>
+        </select></label>
+        <label>Aksyon<select id="teamRoleAction"><option value="grant">Bay wòl</option><option value="revoke">Retire wòl</option></select></label>
+        <button class="button button-primary full" type="submit">Aplike chanjman wòl</button>
+      </form>
+      <div id="teamRolesNotice" class="notice" role="status" aria-live="polite">Lis ekip la poko chaje.</div>
+      <label class="team-user-search">Chèche kont pa non oswa ID<input id="teamUserSearch" type="search" placeholder="Tape non oswa ID kont..."></label>
+      <div class="admin-record-table-wrap">
+        <table class="admin-record-table">
+          <thead><tr><th>Non</th><th>ID kont</th><th>Wòl</th><th>Estati</th><th>Chwazi</th></tr></thead>
+          <tbody id="teamUsersBody"><tr><td colspan="5" class="muted">Ap tann done yo…</td></tr></tbody>
+        </table>
+      </div>
+      <form id="secretariatAccessForm" class="team-role-form">
+        <h3>Otorize sekretè pou espas pèsonèl</h3>
+        <label>ID kont sekretè<input id="secretaryAssistantUserId" required placeholder="ID kont ki gen wòl Sekretè"></label>
+        <label>Aksyon aksè<select id="secretariatAccessAction"><option value="grant">Bay / aktive aksè</option><option value="revoke">Retire aksè</option></select></label>
+        <button class="button button-quiet" type="submit">Sove otorizasyon sekretè</button>
+        <p id="secretariatAccessNotice" class="muted small">Aksè sa a se sèlman pou ajanda, nòt, travay ak dokiman pèsonèl.</p>
+      </form>
+    </section>
+
+    <section class="surface-card secretariat-panel" id="adminSecretariatPanel" hidden>
+      <div class="section-head">
+        <div><p class="eyebrow">PERSONAL SECRETARIAT</p><h2>Sekretarya pèsonèl</h2></div>
+        <button id="secretariatRefresh" class="button button-quiet" type="button">Rafrechi</button>
+      </div>
+      <p class="muted small">Ajanda, rapèl, travay, kontak, nòt ak referans dokiman. Sekretè a pa jwenn aksè nan finans oswa nan bous kliyan yo.</p>
+      <form id="secretariatForm" class="admin-action-grid team-role-form">
+        <label>Kalite<select id="secretariatType">
+          <option value="task">Travay</option><option value="meeting">Reyinyon</option><option value="reminder">Rapèl</option>
+          <option value="note">Nòt prive</option><option value="contact">Kontak</option><option value="document">Dokiman / referans</option>
+        </select></label>
+        <label>Tit<input id="secretariatTitle" maxlength="160" required placeholder="Tit travay oswa randevou"></label>
+        <label>Dat / lè<input id="secretariatDueAt" type="datetime-local"></label>
+        <label>Priyorite<select id="secretariatPriority"><option value="normal">Nòmal</option><option value="low">Ba</option><option value="high">Wo</option><option value="urgent">Ijan</option></select></label>
+        <label class="field-span">Detay<textarea id="secretariatDetails" rows="3" maxlength="5000" placeholder="Detay, nòt, moun pou kontakte oswa referans dokiman"></textarea></label>
+        <button class="button button-primary full" type="submit">Anrejistre nan sekretarya</button>
+      </form>
+      <div id="secretariatNotice" class="notice" role="status" aria-live="polite">Ap tann done sekretarya yo…</div>
+      <div id="secretariatItemsList" class="secretariat-items-list"><div class="empty-state">Pa gen travay oswa rapèl chaje.</div></div>
+    </section>
+
+    <section class="section-head" id="adminOverviewHeading">
+      <div><p class="eyebrow">VIZIBILITE PLATFÒM LAN</p><h2>Apèsi operasyonèl</h2></div>
+      <span id="generatedAt" class="muted small"></span>
+    </section>
+
+    <section class="metric-grid" id="adminDashboardMetrics">
+      <article class="metric-card"><div class="metric-top"><span class="metric-icon">U</span><span class="metric-label">Kont itilizatè</span></div><strong id="countUsers">—</strong><small>Kont ki anrejistre</small></article>
+      <article class="metric-card"><div class="metric-top"><span class="metric-icon">M</span><span class="metric-label">Machann</span></div><strong id="countMerchants">—</strong><small>Pwofil komèsyal</small></article>
+      <article class="metric-card"><div class="metric-top"><span class="metric-icon">W</span><span class="metric-label">Bous</span></div><strong id="countWallets">—</strong><small>Bous nan sistèm nan</small></article>
+      <article class="metric-card"><div class="metric-top"><span class="metric-icon">T</span><span class="metric-label">Tranzaksyon</span></div><strong id="countTransactions">—</strong><small>Antre nan ledger la</small></article>
+      <article class="metric-card"><div class="metric-top"><span class="metric-icon">R</span><span class="metric-label">Demann retrè</span></div><strong id="countWithdrawals">—</strong><small>Demann ki anrejistre</small></article>
+      <article class="metric-card"><div class="metric-top"><span class="metric-icon">A</span><span class="metric-label">Jounal audit</span></div><strong id="countAudit">—</strong><small>Evènman ki anrejistre</small></article>
+    </section>
+
+    <section class="surface-card admin-analytics-panel" id="adminAnalyticsPanel" aria-labelledby="adminAnalyticsHeading">
+      <div class="section-head">
+        <div><p class="eyebrow">EVOLISYON PLATFÒM LAN</p><h2 id="adminAnalyticsHeading">Kwasans itilizatè & itilizasyon sèvis</h2></div>
+        <div class="analytics-actions">
+          <select id="analyticsDays" aria-label="Peryòd analiz"><option value="7">7 jou</option><option value="30" selected>30 jou</option><option value="90">90 jou</option></select>
+          <button id="analyticsRefresh" class="button button-quiet" type="button">Rafrechi analiz</button>
+        </div>
+      </div>
+      <p class="muted small">Done yo soti nan kont ki anrejistre ak tranzaksyon ki deja poste. Grafik la montre kantite nouvo kont ak tranzaksyon pa jou. Kantite itilizatè inik ki fè tranzaksyon parèt N/D jiskaske Production anrejistre aktè verifye sou chak antre ledger. Tout dat itilize lè Ayiti.</p>
+      <div id="analyticsNotice" class="notice" role="status" aria-live="polite">Analiz la ap tann verifikasyon MFA.</div>
+      <div class="analytics-metric-grid">
+        <article><span>Total kont anrejistre</span><strong id="analyticsRegistered">—</strong></article>
+        <article><span>Nouvo enskripsyon nan peryòd la</span><strong id="analyticsNewUsers">—</strong></article>
+        <article><span>Kont aktif</span><strong id="analyticsActiveAccounts">—</strong></article>
+        <article><span>Kont limite / sispann / fèmen</span><strong id="analyticsInactiveAccounts">—</strong></article>
+        <article><span>Itilizatè inik ki itilize sèvis</span><strong id="analyticsServiceUsers">N/D</strong></article>
+        <article><span>Tranzaksyon sèvis poste</span><strong id="analyticsServiceTransactions">—</strong></article>
+        <article><span>Total machann</span><strong id="analyticsMerchants">—</strong></article>
+        <article><span>Machann aktif</span><strong id="analyticsActiveMerchants">—</strong></article>
+      </div>
+      <div class="analytics-chart-wrap">
+        <div class="analytics-chart-heading"><h3>Grafik pa jou</h3><div class="analytics-legend"><span><i class="legend-registrations"></i>Nouvo kont</span><span><i class="legend-active"></i>Tranzaksyon sèvis poste</span></div></div>
+        <svg id="adminGrowthChart" viewBox="0 0 900 280" role="img" aria-label="Grafik evolisyon enskripsyon ak tranzaksyon sèvis poste"></svg>
+      </div>
+      <div class="analytics-lower-grid">
+        <div><h3>Estati kont aktyèl yo</h3><div id="analyticsAccountStatuses" class="analytics-breakdown"></div></div>
+        <div><h3>Sèvis ki itilize nan peryòd la</h3><div id="analyticsServiceBreakdown" class="analytics-breakdown"></div></div>
+      </div>
+      <p id="analyticsGeneratedAt" class="muted small"></p>
+    </section>
+
+    <section class="section-head modules-heading">
+      <div><p class="eyebrow">MODIL ADMINISTRASYON</p><h2>Zòn siveyans ak kontwòl</h2></div>
+      <span class="read-only-tag">FAZ 1 · LEKTI</span>
+    </section>
+
+    <section class="module-grid">
+      <article class="module-card"><div class="module-symbol">01</div><div><h3>Itilizatè</h3><p>Siveyans kantite kont ak eta sistèm idantite.</p><span class="module-state">Apèsi sèlman</span></div></article>
+      <article class="module-card"><div class="module-symbol">02</div><div><h3>Machann</h3><p>Vizibilite sou pwofil machann ak kantite enskripsyon.</p><span class="module-state">Apèsi sèlman</span></div></article>
+      <article class="module-card"><div class="module-symbol">03</div><div><h3>Bous & Ledger</h3><p>Swivi estrikti bous ak antre finansye yo.</p><span class="module-state">San modifikasyon balans</span></div></article>
+      <article class="module-card"><div class="module-symbol">04</div><div><h3>Retrè</h3><p>Siveyans demann retrè; okenn peman ekstèn pa egzekite.</p><span class="module-state">Aksyon dezaktive</span></div></article>
+      <article class="module-card"><div class="module-symbol">05</div><div><h3>Sekirite & Risk</h3><p>Espas pou kontwòl aksè ak siveyans evènman sekirite.</p><span class="module-state">Kantite evènman sèlman</span></div></article>
+      <article class="module-card"><div class="module-symbol">06</div><div><h3>Jounal audit</h3><p>Vizibilite sou kantite tras administrasyon ki anrejistre.</p><span class="module-state">Apèsi sèlman</span></div></article>
+    </section>
+
+
+    <section class="admin-workspace">
+      <section class="surface-card admin-mfa-panel" id="adminMfaPanel" aria-labelledby="adminMfaHeading">
+        <div class="section-head">
+          <div><p class="eyebrow">PWOTEKSYON KONT · AKSYON SANSIB</p><h2 id="adminMfaHeading">Authenticator Admin</h2></div>
+          <span id="adminMfaBadge" class="read-only-tag">MFA obligatwa</span>
+        </div>
+        <p id="adminMfaStatus" class="muted admin-mfa-copy" role="status" aria-live="polite">Pou pwoteje kont la, mete Authenticator an plas epi verifye yon kòd 6 chif.</p>
+        <div class="mfa-step-grid" aria-label="Etap konfigirasyon MFA">
+          <article class="mfa-step"><span>ETAP 1</span><b>Kreye aparèy la</b><small>Jenere yon kle prive pou kont Admin ou.</small></article>
+          <article class="mfa-step"><span>ETAP 2</span><b>Konekte aplikasyon an</b><small>Eskane QR la oswa antre kle manyèl la.</small></article>
+          <article class="mfa-step"><span>ETAP 3</span><b>Konfime kòd la</b><small>Antre kòd 6 chif aplikasyon an bay.</small></article>
+        </div>
+        <div class="admin-mfa-actions">
+          <button id="adminMfaEnrollButton" class="button button-primary" type="button">Kreye nouvo authenticator</button>
+          <button id="adminMfaBackupEnrollButton" class="button button-quiet" type="button" hidden>Ajoute authenticator sekou</button>
+          <label id="adminMfaFactorLabel" for="adminMfaFactorSelect" hidden>Chwazi aparèy authenticator
+            <select id="adminMfaFactorSelect"></select>
+          </label>
+          <form id="adminMfaVerifyForm" class="admin-mfa-verify-form">
+            <label for="adminMfaCode">Kòd authenticator · 6 chif
+              <input id="adminMfaCode" type="password" inputmode="numeric" pattern="[0-9]{6}" minlength="6" maxlength="6" autocomplete="one-time-code" placeholder="000000" aria-label="Kòd authenticator 6 chif">
+            </label>
+            <button id="adminMfaVerifyButton" class="button button-primary" type="submit" disabled>Verifye MFA</button>
+          </form>
+        </div>
+        <div id="adminMfaQrWrap" class="mfa-setup-card" hidden>
+          <div class="mfa-qr-frame"><img id="adminMfaQrImage" alt="QR code pou ajoute LakayGoPay Admin nan aplikasyon Authenticator" hidden></div>
+          <div class="mfa-setup-copy">
+            <strong>Ajoute LakayGoPay Admin nan Authenticator</strong>
+            <p class="small muted">Nan Google Authenticator: peze +, chwazi “Eskane yon QR code”. Si sa pa mache, antre kle manyèl la anba a epi chwazi “Time based”.</p>
+            <details class="mfa-manual-key">
+              <summary>Montre kle konfigirasyon manyèl</summary>
+              <p id="adminMfaSecret" class="small" aria-live="polite"></p>
+              <button id="adminMfaCopySecret" class="button button-quiet" type="button">Kopye kle manyèl la</button>
+            </details>
+            <p class="mfa-secret-warning">Kle a se yon sekrè. Pa voye l bay pèsonn ni pa pran screenshot li.</p>
+          </div>
+        </div>
+        <details class="mfa-diagnostics">
+          <summary>Dyagnostik teknik (pa chanje done)</summary>
+          <p class="muted small">Li sèlman pwojè Supabase, idantite sesyon an ak kantite faktè Authenticator yo.</p>
+          <button id="adminMfaDiagnosticsButton" class="button button-quiet" type="button">Tcheke koneksyon MFA</button>
+          <pre id="adminMfaDiagnostics" class="muted small" aria-live="polite">Pa gen dyagnostik kouri.</pre>
+        </details>
+      </section>
+
+      <section class="surface-card admin-records-panel" id="adminRecordsPanel">
+        <div class="section-head">
+          <div><p class="eyebrow">MODIL OPERASYONÈL</p><h2>Dosye ak aktivite platfòm lan</h2></div>
+          <button id="adminRecordsRefresh" class="button button-quiet" type="button">Rafrechi lis la</button>
+        </div>
+        <nav class="admin-record-tabs" aria-label="Modil administrasyon">
+          <button type="button" data-record-type="users" class="active">Itilizatè</button>
+          <button type="button" data-record-type="merchants">Machann</button>
+          <button type="button" data-record-type="wallets">Bous</button>
+          <button type="button" data-record-type="ledger">Ledger</button>
+          <button type="button" data-record-type="withdrawals">Retrè</button>
+          <button type="button" data-record-type="agents">Ajan</button>
+          <button type="button" data-record-type="audit">Audit</button>
+        </nav>
+        <div id="adminRecordsNotice" class="notice" role="status" aria-live="polite">Chwazi yon modil pou chaje dosye yo.</div>
+        <div class="admin-record-table-wrap">
+          <table class="admin-record-table">
+            <thead id="adminRecordsHead"><tr><th>Enfòmasyon</th></tr></thead>
+            <tbody id="adminRecordsBody"><tr><td class="muted">Pa gen lis chaje.</td></tr></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="surface-card admin-actions-panel" id="adminActionsPanel">
+        <div class="section-head">
+          <div><p class="eyebrow">AKSYON ADMINISTRATÈ</p><h2>Revizyon ak desizyon</h2></div>
+          <span class="read-only-tag">PIN + MFA obligatwa</span>
+        </div>
+        <p class="muted admin-mfa-copy">Aksyon ki anba yo mande PIN Admin verifye, MFA TOTP (AAL2), ak tras audit. Pa gen aksyon ki voye lajan deyò.</p>
+        <div class="admin-action-grid">
+          <form id="adminUserStatusForm" class="admin-action-card" hidden>
+            <h3>Estati kont kliyan oswa machann</h3>
+            <label>ID itilizatè<input id="adminUserId" required readonly></label>
+            <label>Nouvo estati<select id="adminUserStatus"><option value="active">Aktif</option><option value="suspended">Sispann</option></select></label>
+            <label>Rezon / nòt audit<input id="adminUserReason" maxlength="500" placeholder="Ekri rezon desizyon an"></label>
+            <button class="button button-primary full" type="submit">Sove estati kont lan</button>
+          </form>
+          <form id="adminMerchantReviewForm" class="admin-action-card" hidden>
+            <h3>Revize machann</h3>
+            <label>ID machann<input id="adminMerchantId" required></label>
+            <label>Desizyon<select id="adminMerchantStatus"><option value="under_review">An revizyon</option><option value="active">Apwouve / Aktif</option><option value="rejected">Rejte</option><option value="suspended">Sispann</option></select></label>
+            <label>Nòt (opsyonèl)<input id="adminMerchantComment" maxlength="500"></label>
+            <button class="button button-primary full" type="submit">Anrejistre desizyon</button>
+          </form>
+          <form id="adminWithdrawalReviewForm" class="admin-action-card" hidden>
+            <h3>Revize demann retrè</h3>
+            <label>ID demann retrè<input id="adminWithdrawalId" required></label>
+            <label>Desizyon<select id="adminWithdrawalDecision"><option value="approved">Apwouve</option><option value="rejected">Rejte</option></select></label>
+            <label>Kòmantè (opsyonèl)<input id="adminWithdrawalComment" maxlength="500"></label>
+            <button class="button button-primary full" type="submit">Anrejistre desizyon</button>
+          </form>
+          <form id="adminAgentReviewForm" class="admin-action-card" hidden>
+            <h3>Revize aplikasyon ajan</h3>
+            <label>ID aplikasyon ajan<input id="adminAgentApplicationId" required></label>
+            <label>Desizyon<select id="adminAgentDecision"><option value="approved">Apwouve</option><option value="rejected">Rejte</option></select></label>
+            <label>Nòt admin<input id="adminAgentNote" maxlength="1000"></label>
+            <button class="button button-primary full" type="submit">Anrejistre desizyon</button>
+          </form>
+          <article class="admin-action-card">
+            <h3>Odit entegrite ledger</h3>
+            <p class="muted">Kontwòl sa a verifye balans antre debit/kredi yo. Li pa chanje ni repare balans.</p>
+            <button id="adminLedgerAuditButton" class="button button-quiet full" type="button">Kouri odit ledger</button>
+            <pre id="adminLedgerAuditResult" class="admin-audit-result">Pa gen odit lanse.</pre>
+          </article>
+        </div>
+        <div id="adminActionNotice" class="notice" role="status" aria-live="polite"></div>
+      </section>
+    </section>
+
+
+    <section class="surface-card" id="adminConnectPanel" hidden>
+      <div class="section-head">
+        <div><p class="eyebrow">LAKAYGOPAY CONNECT · PARTNER REVIEW</p><h2>Aplikasyon patnè ak founisè peman</h2></div>
+        <button id="connectAppsRefresh" class="button button-quiet" type="button">Rafrechi aplikasyon yo</button>
+      </div>
+      <p class="muted small">Revize aplikasyon ki mande aksè Connect. Aplikasyon apwouve yo rete nan Sandbox sèlman; okenn peman ekstèn oswa lajan reyèl pa aktive.</p>
+      <div id="connectAppsNotice" class="notice" role="status" aria-live="polite">Aplikasyon patnè yo ap chaje apre verifikasyon MFA.</div>
+      <div id="connectAppsList" class="system-health-list" aria-live="polite"></div>
+    </section>
+
+    <section class="business-plan-section">
+      <div class="section-head business-plan-heading">
+        <div><p class="eyebrow">PLAN BIZNIS · BENCHMARK OFISYÈL MONCASH</p><h2>Griy tarif, sèvis ak limit</h2></div>
+        <span class="read-only-tag">REFERANS KONPAREZON · PA AKTIVE</span>
+      </div>
+
+      <div class="fee-block">
+        <div class="fee-block-heading">
+          <div><p class="eyebrow">PLAN REVNI LAKAYGOPAY</p><h3>Komisyon pa aktivite · kontwòl administratè</h3></div>
+          <span class="fee-unit">PWOPozisyon / BETA</span>
+        </div>
+        <div class="fee-table-wrap">
+          <table class="fee-table">
+            <thead><tr><th>Aktivite</th><th>Frè kliyan</th><th>Revni LakayGoPay</th><th>Estati</th></tr></thead>
+            <tbody>
+              <tr><td><strong>Transfè entèn ant bous</strong></td><td>0.00%</td><td>0.00%</td><td>Beta · pa gen frè aktive</td></tr>
+              <tr><td><strong>Peman machann pa QR</strong></td><td>0.00% pou tès</td><td>0.00% pou tès</td><td>Ledger entèn · tarif final poko fikse</td></tr>
+              <tr><td><strong>Konvèsyon HTG ↔ USD / EUR</strong></td><td>0.50% pwopoze</td><td>0.50% brit pwopoze</td><td>Estimasyon sèlman · pa poste nan ledger</td></tr>
+              <tr><td><strong>Depo / Cash In MonCash oswa NatCash</strong></td><td>Pa fikse</td><td>Pa fikse</td><td>Dezaktive · kontra/patnè nesesè</td></tr>
+              <tr><td><strong>Retrè / Cash Out MonCash oswa NatCash</strong></td><td>Pa fikse</td><td>Pa fikse</td><td>Dezaktive · kontra/patnè nesesè</td></tr>
+              <tr><td><strong>Peman fakti / rechaj</strong></td><td>Pa fikse</td><td>Pa fikse</td><td>Pa entegre nan beta</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="fee-footnote">Règ kontwòl: kolòn sa yo se politik pri planifikasyon, yo pa yon motè komisyon ki debite kliyan. Pa gen komisyon sou transfè oswa QR ki pran nan beta. 0.50% echanj lan se yon pwopozisyon sou estimasyon an sèlman. Frè patnè, revni platfòm, taks ak kantite lajan ki antre nan ledger dwe rete separe. Nenpòt tarif final dwe apwouve, afiche davans epi aplike sèlman apre validasyon legal/finansye.</p>
+      </div>
+
+      <div class="source-verification">
+        <span class="source-check">✓</span>
+        <div>
+          <strong>Verifikasyon fèt sou FAQ ofisyèl MonCash</strong>
+          <p>Tablo MonCash la pibliye kòm tarif ki aplikab depi 10 jen 2024. Paj ofisyèl la toujou disponib; mwen pa jwenn yon lòt dat tarif ki pi resan sou paj sa a. Se poutèt sa, trete li kòm dènye griy ki pibliye sou FAQ ofisyèl la, men konfime dirèkteman ak MonCash anvan nenpòt akò oswa aplikasyon komèsyal.</p>
+          <a href="https://moncashdfs.com/fr/faq" target="_blank" rel="noopener noreferrer">Konsilte FAQ ofisyèl MonCash ↗</a>
+        </div>
+      </div>
+
+      <div class="business-summary-grid">
+        <article class="business-summary-card"><span class="business-summary-label">Voye MonCash-a-MonCash</span><strong>0 – 130 HTG</strong><small>Gratis sou 20–249 HTG; apre sa frè fiks selon montan an.</small></article>
+        <article class="business-summary-card"><span class="business-summary-label">Retire lajan (Cash Out)</span><strong>6 – 1 600 HTG</strong><small>Tarif fiks dapre tranch montan an.</small></article>
+        <article class="business-summary-card"><span class="business-summary-label">Depo sou pwòp kont (Autodépôt)</span><strong class="state-on">Gratis</strong><small>FAQ ofisyèl la di depo sou pwòp kont lan gratis.</small></article>
+      </div>
+
+      <div class="fee-block">
+        <div class="fee-block-heading">
+          <div><p class="eyebrow">01 · TABLO KONPLÈ TARIF</p><h3>Tarif MonCash an HTG selon montan tranzaksyon an</h3></div>
+          <span class="fee-unit">HTG</span>
+        </div>
+        <p class="fee-explainer">Men tout kolòn ki parèt nan tablo ofisyèl la: depo sou pwòp kont, transfè MonCash-a-MonCash (P2P), tranzaksyon ajan-vè-kont, retrè ak Kont Bankè. “N/A” oswa “—” vle di FAQ la pa bay yon tarif pou tranch sa a; li pa vle di sèvis la gratis.</p>
+        <div class="fee-table-wrap">
+          <table class="fee-table fee-detail-table">
+            <thead><tr><th>Montan tranzaksyon</th><th>Depo sou kont ou</th><th>MonCash-a-MonCash</th><th>Ajan → Kont</th><th>Retire lajan</th><th>Kont Bankè</th></tr></thead>
+            <tbody><tr><td class="fee-range">20–99</td><td>Gratis</td><td>Gratis</td><td class="fee-amount">5 G</td><td class="fee-amount">6 G</td><td>—</td></tr>
+<tr><td class="fee-range">100–249</td><td>Gratis</td><td>Gratis</td><td class="fee-amount">5 G</td><td class="fee-amount">12 G</td><td>—</td></tr>
+<tr><td class="fee-range">250–499</td><td>Gratis</td><td class="fee-amount">5 G</td><td class="fee-amount">10 G</td><td class="fee-amount">15 G</td><td>—</td></tr>
+<tr><td class="fee-range">500–999</td><td>Gratis</td><td class="fee-amount">10 G</td><td class="fee-amount">20 G</td><td class="fee-amount">40 G</td><td>—</td></tr>
+<tr><td class="fee-range">1 000–1 999</td><td>Gratis</td><td class="fee-amount">25 G</td><td class="fee-amount">40 G</td><td class="fee-amount">65 G</td><td class="fee-amount">65 G</td></tr>
+<tr><td class="fee-range">2 000–3 999</td><td>Gratis</td><td class="fee-amount">35 G</td><td class="fee-amount">60 G</td><td class="fee-amount">115 G</td><td class="fee-amount">115 G</td></tr>
+<tr><td class="fee-range">4 000–7 999</td><td>Gratis</td><td class="fee-amount">50 G</td><td class="fee-amount">90 G</td><td class="fee-amount">185 G</td><td class="fee-amount">185 G</td></tr>
+<tr><td class="fee-range">8 000–11 999</td><td>Gratis</td><td class="fee-amount">60 G</td><td class="fee-amount">125 G</td><td class="fee-amount">275 G</td><td class="fee-amount">275 G</td></tr>
+<tr><td class="fee-range">12 000–19 999</td><td>Gratis</td><td class="fee-amount">70 G</td><td class="fee-amount">145 G</td><td class="fee-amount">380 G</td><td class="fee-amount">380 G</td></tr>
+<tr><td class="fee-range">20 000–39 999</td><td>Gratis</td><td class="fee-amount">75 G</td><td class="fee-amount">170 G</td><td class="fee-amount">640 G</td><td class="fee-amount">640 G</td></tr>
+<tr><td class="fee-range">40 000–59 999</td><td>Gratis</td><td class="fee-amount">100 G</td><td class="fee-amount">200 G</td><td class="fee-amount">1 050 G</td><td class="fee-amount">1 050 G</td></tr>
+<tr><td class="fee-range">60 000–75 000</td><td>Gratis</td><td class="fee-amount">120 G</td><td>N/A</td><td class="fee-amount">1 400 G</td><td class="fee-amount">1 400 G</td></tr>
+<tr><td class="fee-range">75 000–100 000</td><td>Gratis</td><td class="fee-amount">130 G</td><td>N/A</td><td class="fee-amount">1 600 G</td><td class="fee-amount">1 600 G</td></tr></tbody>
+          </table>
+        </div>
+        <p class="fee-footnote">Remak sou limit yo: FAQ la afiche tranch 60 000–75 000 HTG ak 75 000–100 000 HTG; 75 000 HTG parèt nan toude tranch yo. Nou konsève limit ofisyèl yo jan yo ekri a epi make pwen sa a pou konfimasyon ak MonCash.</p>
+      </div>
+
+      <div class="fee-block">
+        <div class="fee-block-heading">
+          <div><p class="eyebrow">02 · OPERASYON GRATIS</p><h3>Sa MonCash site kòm sèvis gratis</h3></div>
+          <span class="fee-unit">0 HTG</span>
+        </div>
+        <div class="free-service-grid">
+          <article><strong>Ouvèti oswa mizajou kont</strong><span>Gratis</span></article>
+          <article><strong>Depo sou pwòp kont (autodépôt)</strong><span>Gratis</span></article>
+          <article><strong>Rechaje yon nimewo Digicel</strong><span>Gratis</span></article>
+          <article><strong>Peye machann afilye</strong><span>Gratis</span></article>
+          <article><strong>Peye fakti</strong><span>Gratis</span></article>
+        </div>
+        <p class="fee-explainer">FAQ la di frè ka aplike pou transfè lajan atravè ajan (OTC) ak retrè/debousman. Frè “Ajan → Kont” nan tablo a se yon kategori apa ak P2P MonCash-a-MonCash.</p>
+      </div>
+
+      <div class="fee-block">
+        <div class="fee-block-heading">
+          <div><p class="eyebrow">03 · LIMIT ITILIZASYON</p><h3>Kantite operasyon ak plafon montan yo</h3></div>
+          <span class="fee-unit">FAQ MONCASH</span>
+        </div>
+        <div class="fee-table-wrap">
+          <table class="fee-table">
+            <thead><tr><th>Operasyon</th><th>Peryòd</th><th>Kantite tranzaksyon</th><th>Plafon total</th></tr></thead>
+            <tbody>
+              <tr><td><strong>P2P / MonCash-a-MonCash</strong></td><td>Chak jou</td><td>10</td><td>75 000 HTG</td></tr>
+              <tr><td><strong>P2P / MonCash-a-MonCash</strong></td><td>Chak semèn</td><td>30</td><td>300 000 HTG</td></tr>
+              <tr><td><strong>P2P / MonCash-a-MonCash</strong></td><td>Chak mwa</td><td>50</td><td>500 000 HTG</td></tr>
+              <tr><td><strong>Retrè / Cash Out</strong></td><td>Chak jou</td><td>10</td><td>75 000 HTG</td></tr>
+              <tr><td><strong>Retrè / Cash Out</strong></td><td>Chak semèn</td><td>25</td><td>300 000 HTG</td></tr>
+              <tr><td><strong>Retrè / Cash Out</strong></td><td>Chak mwa</td><td>40</td><td>500 000 HTG</td></tr>
+              <tr><td><strong>Depo / Cash In</strong></td><td>Chak jou</td><td>5</td><td>Pa presize nan FAQ la</td></tr>
+              <tr><td><strong>Depo / Cash In</strong></td><td>Chak semèn</td><td>Pa presize</td><td>Pa presize</td></tr>
+              <tr><td><strong>Depo / Cash In</strong></td><td>Chak mwa</td><td>Pa presize</td><td>Pa presize</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="fee-footnote">FAQ la dekri MonCash Plus kòm yon kont ki gen limit 100 000 HTG apre verifikasyon idantite. Limit sa a pa dwe konfonn ak plafon kimilatif P2P oswa Cash Out pa jou/semèn/mwa ki nan tablo anlè a.</p>
+      </div>
+
+      <div class="fee-block">
+        <div class="fee-block-heading">
+          <div><p class="eyebrow">04 · QR MONCASH</p><h3>Règ QR ak frè P2P</h3></div>
+          <span class="fee-unit">ATANSYON</span>
+        </div>
+        <p class="fee-explainer">FAQ MonCash la di itilizasyon QR pou voye lajan P2P pa gen frè siplemantè pandan yon peryòd limite, epi yon lòt pasaj di voye lajan bay lòt itilizatè atravè QR gratis. Men menm FAQ la montre yon griy P2P ak frè selon montan. Nou make sa kòm yon pwen pou klarifye dirèkteman ak MonCash: èske QR la retire frè P2P nòmal la oswa li sèlman evite yon frè anplis QR?</p>
+      </div>
+
+      <div class="business-formula">
+        <div>
+          <p class="eyebrow">05 · KIJAN LAKAYGOPAY KA ITILIZE BENCHMARK LA</p>
+          <h3>Voye lajan ak retire lajan se de evènman separe</h3>
+          <p>Menm lajan an ka pase nan yon transfè P2P epi pita nan yon retrè. Sa kapab reprezante de evènman ki gen tarif diferan. Revni LakayGoPay, sepandan, dwe defini nan pwòp kontra ak estrikti pri pa li; nou pa sipoze ke LakayGoPay ap touche frè MonCash yo.</p>
+        </div>
+        <div class="formula-note">
+          <strong>Separasyon ki obligatwa</strong>
+          <p>Benchmark MonCash = done konparatif. Tarif LakayGoPay = desizyon biznis apa. Frè patnè, frè kliyan, revni LakayGoPay ak taks dwe parèt separeman epi klèman anvan konfimasyon.</p>
+        </div>
+      </div>
+
+
+      <div class="fee-block fx-plan-block">
+        <div class="fee-block-heading">
+          <div><p class="eyebrow">06 · KONVÈSYON LAJAN · HTG ↔ USD / EUR</p><h3>Plan revni pou echanj ant goud, dola ak euro</h3></div>
+          <span class="fee-unit">PLAN PWOPÒZE · PA AKTIVE</span>
+        </div>
+        <div class="source-verification fx-source">
+          <span class="source-check">✓</span>
+          <div>
+            <strong>Taux sous ofisyèl yo verifye pou 16 novanm 2026</strong>
+            <p>USD: BUH afiche acha 129.5000 HTG ak vant 131.7500 HTG; BRH pibliye menm cotasyon BUH a nan tablo bank yo. Taux referans BRH pou USD se 130.7437 HTG. EUR: BRH/DAI afiche acha 144.5891 HTG ak vant 145.6264 HTG. Sa yo se yon foto taux pou dat sa a, yo pa garanti kòm taux demen.</p>
+            <a href="https://www.brh.ht/taux-affiches-par-les-banques-et-les-agents-de-change-2/" target="_blank" rel="noopener noreferrer">Taux bank yo sou BRH ↗</a>
+            <a href="https://www.brh.ht/" target="_blank" rel="noopener noreferrer">Taux ak lòt devis sou BRH ↗</a>
+            <a href="https://buh.ht/" target="_blank" rel="noopener noreferrer">Taux ofisyèl BUH ↗</a>
+          </div>
+        </div>
+        <div class="fee-table-wrap">
+          <table class="fee-table fx-rate-table">
+            <thead><tr><th>Deviz</th><th>Nou achte deviz la</th><th>Nou vann deviz la</th><th>Sous</th></tr></thead>
+            <tbody>
+              <tr><td class="fee-range">1 USD</td><td class="fee-amount">129.5000 HTG</td><td class="fee-amount">131.7500 HTG</td><td>BUH / tablo BRH</td></tr>
+              <tr><td class="fee-range">1 EUR</td><td class="fee-amount">144.5891 HTG</td><td class="fee-amount">145.6264 HTG</td><td>BRH / DAI</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="fee-footnote">Taux referans BRH USD pou 16/11/2026: 130.7437 HTG. Taux referans lan se yon endikatè, li pa menm bagay ak pri acha/vant bank lan. BUH presize sou paj pa li ke vant USD ki depase $500 ka mande apwobasyon Depatman Change; pa bay yon kotasyon otomatik pou montan sa yo san konfimasyon patnè a.</p>
+
+        <div class="fx-fee-banner">
+          <div><span class="eyebrow">KOMISYON LAKAYGOPAY · PWOPozisyon INISYAL</span><strong>0.50% pa konvèsyon</strong><p>Yon ti frè transparan, kalkile sou montan kliyan an voye, epi dedwi nan menm deviz li voye a. Pa ajoute yon lòt marge kache sou taux patnè a.</p></div>
+          <span class="fx-fee-chip">0.005 × montan voye</span>
+        </div>
+
+        <div class="business-formula fx-formula">
+          <div>
+            <p class="eyebrow">KIJAN KALKIL LA FÈT</p>
+            <h3>De sans konvèsyon yo</h3>
+            <p><strong>HTG → USD/EUR:</strong> sèvi ak taux VANT patnè a, paske platfòm nan ap bay kliyan an deviz etranje. Dedwi frè 0.50% sou HTG kliyan an voye, epi divize rès la pa taux vant lan.</p>
+            <p class="fx-formula-spacer"><strong>USD/EUR → HTG:</strong> sèvi ak taux ACHA patnè a, paske patnè a ap achte deviz kliyan an. Dedwi frè 0.50% nan deviz kliyan an voye, epi miltipliye rès la pa taux acha a.</p>
+          </div>
+          <div class="formula-note">
+            <strong>Egzanp ak taux 16/11/2026</strong>
+            <p>10 000 HTG → USD: frè 50 HTG; rès 9 950 ÷ 131.75 = anviwon <b>75.52 USD</b>.</p>
+            <p class="fx-formula-spacer">100 USD → HTG: frè 0.50 USD; rès 99.50 × 129.50 = <b>12 885.25 HTG</b>.</p>
+            <p class="fx-formula-spacer">Montan yo se egzanp kalkil sèlman, yo pa yon òf echanj aktif.</p>
+          </div>
+        </div>
+
+        <div class="fee-block fx-revenue-block">
+          <div class="fee-block-heading">
+            <div><p class="eyebrow">REVNI BRIT · SENARYO PLANIFIKASYON</p><h3>Konbyen 0.50% kapab rapòte</h3></div>
+            <span class="fee-unit">HTG / MWA</span>
+          </div>
+          <div class="fee-table-wrap">
+            <table class="fee-table">
+              <thead><tr><th>Volim echanj chak mwa (ekivalan HTG)</th><th>Frè 0.50% (revni brit)</th></tr></thead>
+              <tbody>
+                <tr><td>1 000 000 HTG</td><td class="fee-amount">5 000 HTG</td></tr>
+                <tr><td>5 000 000 HTG</td><td class="fee-amount">25 000 HTG</td></tr>
+                <tr><td>10 000 000 HTG</td><td class="fee-amount">50 000 HTG</td></tr>
+                <tr><td>50 000 000 HTG</td><td class="fee-amount">250 000 HTG</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="fee-footnote">Sa yo se revni brit anvan frè bank/patnè, depans likidite, sekirite, konfòmite, ranbousman ak taks. Pa konsidere yo kòm pwofi nèt.</p>
+        </div>
+
+        <div class="business-formula fx-guardrails">
+          <div>
+            <p class="eyebrow">RÈG OPERASYONÈL POU LÈ SÈVIS LA OTORIZE</p>
+            <h3>Kontwòl pou pwoteje kliyan ak LakayGoPay</h3>
+            <p>• Montre taux acha/vant, frè 0.50%, montan final, sous ak lè taux la mete ajou anvan kliyan konfime.</p>
+            <p>• Kenbe kotasyon an pandan 60 segonn; apre sa, kalkile yon nouvo kotasyon.</p>
+            <p>• Mete ajou taux yo chak jou ouvrab apati sous ofisyèl/patnè; bloke echanj la si taux la twò ansyen, sous la pa disponib oswa pa gen likidite nan deviz la.</p>
+            <p>• Fè yon sèl frè pou yon konvèsyon. Nan premye faz la, sèlman HTG↔USD ak HTG↔EUR; USD↔EUR rete pou yon faz apre.</p>
+          </div>
+          <div class="formula-note">
+            <strong>Tras ak rekonsilyasyon</strong>
+            <p>Chak resi dwe montre deviz ak montan voye, taux egzak, frè, montan resevwa, sous/timestamp, ID inik ak estati. Kontablite a dwe separe kantite kapital ki chanje men ak revni komisyon LakayGoPay.</p>
+          </div>
+        </div>
+
+        <div class="fx-compliance-note">
+          <strong>OBLIGASYON LEGAL — BLOKAJ ANVAN AKTIVASYON</strong>
+          <p>Sikilè BRH No. 119 defini yon operasyon change kòm konvèsyon yon deviz nan yon lòt. Li egzije, pou entèmedyè change ki tonbe anba li, idantifikasyon kliyan, resi tranzaksyon, afichaj taux acha/vant ak taux referans BRH, rapò chak jou sou pozisyon change; li endike tou tranzaksyon ki rive 350 000 HTG oswa ekivalan dwe fèt pa chèk oswa transfè labank. Pozisyon cambiste a dwe regle chak jou. LakayGoPay pa dwe egzekite echanj reyèl ni pran frè change anvan BRH/avoka konfime kad legal la epi gen yon kontra ak yon bank oswa entèmedyè change ki otorize. Responsablite egzak platfòm lan ak patnè a dwe ekri nan kontra a.</p>
+          <a href="https://www.brh.ht/wp-content/uploads/circulaire-119-portant-sur-les-operations-de-change.pdf" target="_blank" rel="noopener noreferrer">Li Sikilè BRH No. 119 ↗</a>
+        </div>
+      </div>
+
+      <p class="business-disclaimer">Sous: FAQ ofisyèl MonCash, seksyon “Quels sont les frais appliqués lors de l'utilisation de MonCash?” ak “Y a-t-il des limites…”. Griy tarif la make kòm aplikab depi 10 jen 2024 sou paj la. Done sa yo se benchmark pou plan biznis LakayGoPay; yo pa aktive okenn frè, yo pa chanje ledger/balans, epi yo pa aktive peman ni retrè reyèl. LakayGoPay dwe jwenn kondisyon ekri nan men MonCash/patnè a anvan entegrasyon oswa itilizasyon tarif sa yo.</p>
+    </section>
+
+    <section class="system-grid">
+      <article class="surface-card">
+        <p class="eyebrow">ETA SÈVIS</p><h2>Kontwòl platfòm</h2>
+        <div class="system-row"><span>Ledger entèn</span><b class="state-on">● Aktif</b></div>
+        <div class="system-row"><span>Peman reyèl</span><b class="state-off">● Dezaktive</b></div>
+        <div class="system-row"><span>Retrè MonCash / NatCash</span><b class="state-off">● Dezaktive</b></div>
+        <div class="system-row"><span>QR bout-an-bout</span><b class="state-warn">● Poko valide</b></div>
+      </article>
+      <article class="surface-card">
+        <p class="eyebrow">SEKIRITE ADMIN</p><h2>Sesyon aktyèl</h2>
+        <div class="system-row"><span>Kont administratè</span><b id="sessionEmail" class="session-value">—</b></div>
+        <div class="system-row"><span>Wòl verifye</span><b id="sessionRoles" class="session-value">—</b></div>
+        <div class="system-row"><span>Verifikasyon backend</span><b class="state-on">● Obligatwa</b></div>
+        <div class="system-row"><span>Sesyon navigatè</span><b class="state-on">● Separe ak app kliyan</b></div>
+      </article>
+    </section>
+
+    <footer class="admin-footer"><span>LakayGoPay · Sant Kontwòl</span><span>Entèfas administrasyon prive · Rejim tès</span></footer>
+  </main>
+
+  <script src="/observability.js?v=20261119-logs-01"></script>
+  <script type="module" src="/admin/admin.js?v=20261125-role-workspaces-02"></script>
+  <script type="module" src="/workspace-ui.js?v=20261126-reference-layout-04"></script>
+</body>
+</html>
