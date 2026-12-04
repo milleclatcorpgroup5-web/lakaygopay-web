@@ -1,4 +1,11 @@
-import { json, requireUser, readJson, validAmount, fail } from "../../_shared/superbase.js";
+import { json, requireUser, readJson, validAmount, fail, config } from "../../_shared/superbase.js";
+async function getGlobalSettings(env){
+ const {url,secretKey}=config(env);
+ const response=await fetch(url+"/rest/v1/lg_savings_admin_settings?select=savings_enabled,allow_self_reported_entries&singleton=eq.true&limit=1",{headers:{apikey:secretKey,authorization:"Bearer "+secretKey,accept:"application/json"}});
+ if(!response.ok)throw Object.assign(new Error("SAVINGS_SETTINGS_UNAVAILABLE"),{status:503});
+ const rows=await response.json();return rows?.[0]||{savings_enabled:true,allow_self_reported_entries:true};
+}
+
 
 const FIELDS = "id,title,description,currency,goal_amount,planned_contribution,frequency,target_date,status,savings_kind,created_at,updated_at";
 const CURRENCIES = new Set(["HTG", "USD", "EUR"]);
@@ -52,6 +59,8 @@ export async function onRequestPost({ request, env }) {
   try {
     const auth = await requireUser(request, env);
     if (auth.error) return auth.error;
+    const settings=await getGlobalSettings(env);
+    if(!settings.savings_enabled)return json({error:"SAVINGS_MODULE_PAUSED"},423);
     const body = await readJson(request, 8000);
     const title = typeof body.title === "string" ? body.title.trim() : "";
     const description = typeof body.description === "string" ? body.description.trim() : null;
