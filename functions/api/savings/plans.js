@@ -1,6 +1,6 @@
 import { json, requireUser, readJson, validAmount, fail } from "../../_shared/superbase.js";
 
-const FIELDS = "id,title,description,currency,goal_amount,planned_contribution,frequency,target_date,status,created_at,updated_at";
+const FIELDS = "id,title,description,currency,goal_amount,planned_contribution,frequency,target_date,status,savings_kind,created_at,updated_at";
 const CURRENCIES = new Set(["HTG", "USD", "EUR"]);
 const FREQUENCIES = new Set(["daily", "weekly", "monthly", "flexible"]);
 
@@ -51,7 +51,7 @@ export async function onRequestPost({ request, env }) {
     const body = await readJson(request, 8000);
     const title = typeof body.title === "string" ? body.title.trim() : "";
     const description = typeof body.description === "string" ? body.description.trim() : null;
-    const goal = validAmount(body.goal_amount);
+    const savingsKind = String(body.savings_kind || "goal");\n    const goal = savingsKind === "free" ? null : validAmount(body.goal_amount);
     const contribution = body.planned_contribution == null || body.planned_contribution === ""
       ? null : validAmount(body.planned_contribution);
     const currency = String(body.currency || "");
@@ -60,7 +60,7 @@ export async function onRequestPost({ request, env }) {
 
     if (title.length < 2 || title.length > 80) return json({ error: "INVALID_SAVINGS_TITLE" }, 400);
     if (description && description.length > 500) return json({ error: "INVALID_SAVINGS_DESCRIPTION" }, 400);
-    if (!goal || (body.planned_contribution != null && body.planned_contribution !== "" && !contribution)) {
+    if (!["goal","free"].includes(savingsKind) || (savingsKind === "goal" && !goal) || (savingsKind === "free" && body.goal_amount) || (body.planned_contribution != null && body.planned_contribution !== "" && !contribution)) {
       return json({ error: "INVALID_AMOUNT" }, 400);
     }
     if (!CURRENCIES.has(currency) || !FREQUENCIES.has(frequency)) {
