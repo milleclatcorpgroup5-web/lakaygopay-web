@@ -291,3 +291,12 @@ input[readonly]{background:#f3f7f8;color:#718593}
 
 /* Savings calendar */
 .savings-calendar{display:grid;gap:12px;padding:14px;border:1px solid #dce8eb;border-radius:14px;background:#fff}.savings-calendar>strong{text-transform:capitalize;color:#173b50}.savings-calendar-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}.savings-calendar-grid>span{display:grid;place-items:center;min-height:36px;border-radius:9px;font-size:12px}.calendar-label{color:#718692;font-weight:800}.calendar-blank{background:transparent}.calendar-day{border:1px solid #edf1f3;color:#31586b}.calendar-due{background:#e8f5f2;border-color:#b9ddd4;color:#087d75}.calendar-today{outline:2px solid #2499a8;outline-offset:1px}.calendar-day b{font-weight:750}
+
+
+/* Family transfer guidance: uses the existing authenticated P2P receive flow. */
+.family-send-card{border:1px solid #cfe3e8;background:linear-gradient(145deg,#fff 0%,#f2faf9 100%)}
+.family-send-steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin:16px 0}
+.family-send-steps article{display:flex;flex-direction:column;gap:6px;padding:14px;border:1px solid #dce9ec;border-radius:12px;background:#fff}
+.family-send-steps article strong{color:#082f49;font-size:13px}
+.family-send-steps article span{color:#687e8d;font-size:12px;line-height:1.5}
+.family-send-safety{padding:12px 14px;border-left:3px solid #c28a2c;border-radius:8px;background:#fff8e8;color:#70551e;font-size:12px;line-height:1.55}
