@@ -103,21 +103,26 @@ do $$
 declare v_def text; v_new text;
 begin
  v_def := pg_get_functiondef('public.transfer_funds(uuid,uuid,numeric,text,text)'::regprocedure);
- v_new := regexp_replace(v_def,
-  $re$IF v_sender_wallet\.owner_user_id IS DISTINCT FROM v_user_id\s+OR v_sender_wallet\.merchant_id IS NOT NULL THEN\s+RAISE EXCEPTION 'Sender does not own this customer wallet';\s+END IF;$re$,
-  $rep$IF v_sender_wallet.family_space_id IS NOT NULL THEN
+ if position('private.enforce_family_wallet_spend' in v_def)=0 then
+  v_new := regexp_replace(v_def,
+   $re$IF v_sender_wallet\.owner_user_id IS DISTINCT FROM v_user_id\s+OR v_sender_wallet\.merchant_id IS NOT NULL THEN\s+RAISE EXCEPTION 'Sender does not own this customer wallet';\s+END IF;$re$,
+   $rep$IF v_sender_wallet.family_space_id IS NOT NULL THEN
   PERFORM private.enforce_family_wallet_spend(v_sender_wallet.family_space_id,v_user_id,p_amount);
 ELSIF v_sender_wallet.owner_user_id IS DISTINCT FROM v_user_id OR v_sender_wallet.merchant_id IS NOT NULL THEN
   RAISE EXCEPTION 'Sender does not own this customer wallet';
 END IF;$rep$,'s');
- if v_new=v_def then raise exception 'FAMILY_SENDER_GUARD_REPLACEMENT_FAILED'; end if;
- v_def:=v_new;
- v_new:=regexp_replace(v_def,
-  $re$IF v_recipient_wallet\.owner_user_id IS NULL\s+OR v_recipient_wallet\.merchant_id IS NOT NULL THEN\s+RAISE EXCEPTION 'Recipient must have a customer wallet';\s+END IF;$re$,
-  $rep$IF (v_recipient_wallet.owner_user_id IS NULL AND v_recipient_wallet.family_space_id IS NULL)
+  if v_new=v_def then raise exception 'FAMILY_SENDER_GUARD_REPLACEMENT_FAILED'; end if;
+  v_def:=v_new;
+ end if;
+ if position('Recipient must have a customer or family wallet' in v_def)=0 then
+  v_new := regexp_replace(v_def,
+   $re$IF v_recipient_wallet\.owner_user_id IS NULL\s+OR v_recipient_wallet\.merchant_id IS NOT NULL THEN\s+RAISE EXCEPTION 'Recipient must have a customer wallet';\s+END IF;$re$,
+   $rep$IF (v_recipient_wallet.owner_user_id IS NULL AND v_recipient_wallet.family_space_id IS NULL)
   OR v_recipient_wallet.merchant_id IS NOT NULL THEN
   RAISE EXCEPTION 'Recipient must have a customer or family wallet';
 END IF;$rep$,'s');
- if v_new=v_def then raise exception 'FAMILY_RECIPIENT_GUARD_REPLACEMENT_FAILED'; end if;
- execute v_new;
+  if v_new=v_def then raise exception 'FAMILY_RECIPIENT_GUARD_REPLACEMENT_FAILED'; end if;
+  v_def:=v_new;
+ end if;
+ execute v_def;
 end $$;
