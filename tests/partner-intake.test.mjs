@@ -9,6 +9,8 @@ test("partner intake is validated server-side and same-origin only", () => {
   assert.match(api, /submit_partner_application/);
   assert.match(api, /PARTNER_RATE_LIMITED/);
   assert.match(api, /CATEGORIES/);
+  assert.ok(api.includes('replace(/\\s+/g, " ")'), "input normalization must collapse real whitespace");
+  assert.ok(api.includes('/^[^\\s@]+@[^\\s@]+\\.[^\\s@]{2,}$/'), "email validation must reject whitespace and require a domain");
 });
 test("partner review APIs enforce admin role, fresh MFA for decisions, and audit RPC", () => {
   const list = read("../functions/api/admin/partners/index.js");
