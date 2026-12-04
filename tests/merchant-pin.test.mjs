@@ -7,6 +7,7 @@ if (!globalThis.crypto) globalThis.crypto = webcrypto;
 
 const ENV = {
   SUPABASE_URL: "https://unit-test.supabase.co",
+  SUPABASE_PUBLISHABLE_KEY: "sb_publishable_unit_test",
   SUPABASE_SECRET_KEY: "sb_secret_unit_test",
 };
 const USER_ID = "11111111-1111-4111-8111-111111111111";
