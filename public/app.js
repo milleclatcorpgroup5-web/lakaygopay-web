@@ -29,6 +29,7 @@ let incomingQrLoadedForUser = null;
 let qrScannerStream = null;
 let qrScannerFrame = null;
 let pinConfigured = false;
+let pinStatusVerified = false;
 let pinSetupPendingAfterSignup = false;
 let recoveryMode = false;
 let deferredInstallPrompt = null;
@@ -271,7 +272,8 @@ async function loadDashboard(session) {
   paymentRecords.forEach(function (payment) {
     activity.push(Object.assign({ kind: "qr_payment", status: "paid" }, payment));
   });
-  pinConfigured = results[4].status === "fulfilled" && Boolean(results[4].value.pin_configured);
+  pinStatusVerified = results[4].status === "fulfilled";
+  pinConfigured = pinStatusVerified && Boolean(results[4].value.pin_configured);
   renderProfile(session);
   renderWallets();
   renderCardProgram();
@@ -871,7 +873,7 @@ async function lookupPersonalReceiveRequest(raw) {
     amountInput.readOnly = request.amount != null;
     amountInput.required = request.amount == null;
     $("#personalReceivePayForm").hidden = false;
-    $("#personalReceivePayForm button[type='submit']").disabled = !pinConfigured;
+    $("#personalReceivePayForm button[type='submit']").disabled = false;
     receiveLookupMessage("Verifye non ak telefòn lan. Transfè a ap fèt sèlman apre ou antre PIN ou.", "success");
   } catch (error) {
     receiveLookupMessage(translateError(error.code || error.message), "error");
@@ -1132,7 +1134,8 @@ function renderPinState(result) {
   $("#currentPinField").hidden = !pinConfigured;
   $("#currentPin").required = pinConfigured;
   $("#pinSubmitButton").textContent = pinConfigured ? "Chanje PIN sekirite" : "Kreye PIN sekirite";
-  $("#personalReceivePayForm button[type=\"submit\"]").disabled = !pinConfigured || cannotVerify;
+  // Keep the action responsive: the submit handler explains why a transfer is blocked.
+  $("#personalReceivePayForm button[type=\"submit\"]").disabled = false;
   $("#agentCashForm button[type=\"submit\"]").disabled = !pinConfigured || cannotVerify;
   $("#qrPayForm button[type=\"submit\"]").disabled = !pinConfigured || cannotVerify;
   if (cannotVerify) {
@@ -1603,6 +1606,14 @@ function wireForms() {
 
   $("#personalReceivePayForm").addEventListener("submit", async function (event) {
     event.preventDefault();
+    if (!pinStatusVerified) {
+      receiveLookupMessage("Nou pa kapab verifye estati PIN ou kounye a. Transfè a rete bloke; rafrechi paj la oswa kontakte sipò.", "error");
+      return;
+    }
+    if (!pinConfigured) {
+      receiveLookupMessage("Ou dwe aktive PIN sekirite 4 chif ou nan Paramèt anvan ou voye lajan.", "error");
+      return;
+    }
     if (!currentReceiveRequest || currentReceiveRequest.status !== "pending") {
       receiveLookupMessage("Verifye yon ID resepsyon ki toujou aktif anvan ou voye.", "error");
       return;
@@ -1650,7 +1661,7 @@ function wireForms() {
       receiveLookupMessage(translateError(error.code || error.message), "error");
     } finally {
       $("#personalReceivePayPin").value = "";
-      button.disabled = !pinConfigured;
+      button.disabled = false;
     }
   });
 
