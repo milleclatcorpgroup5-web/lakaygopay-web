@@ -1974,14 +1974,14 @@ async function loadFamilyWallet() {
 }
 function wireFamilyWallet() {
  const create=$("#familyCreateForm");
- if(create)create.addEventListener("submit",async e=>{
+ if(create)$("#familyCreateForm").addEventListener("submit",async e=>{
   e.preventDefault();const b=create.querySelector("button");b.disabled=true;
   try{await api("/api/family",{method:"POST",body:{action:"create",name:$("#familyName").value.trim(),currency:$("#familyCurrency").value,monthly_limit:$("#familyMonthlyLimit").value}});
    create.reset();message("#familyWalletNotice","Espas fanmi an kreye avèk siksè.","success");await loadFamilyWallet();
   }catch(err){message("#familyWalletNotice",translateError(err.code||err.message),"error");}finally{b.disabled=false;}
  });
  const invite=$("#familyInviteForm");
- if(invite)invite.addEventListener("submit",async e=>{
+ if(invite)$("#familyInviteForm").addEventListener("submit",async e=>{
   e.preventDefault();const b=invite.querySelector("button");b.disabled=true;
   try{const result=await api("/api/family",{method:"POST",body:{action:"invite",family_space_id:$("#familyInviteSpace").value,email:$("#familyInviteEmail").value,role:$("#familyInviteRole").value,daily_limit:$("#familyInviteDaily").value,monthly_limit:$("#familyInviteMonthly").value}});
    if(result.invitation_link){message("#familyWalletNotice","Envitasyon kreye. Voye lyen sa a bay manm lan: "+result.invitation_link,"success");}
@@ -1989,7 +1989,7 @@ function wireFamilyWallet() {
   }catch(err){message("#familyWalletNotice",translateError(err.code||err.message),"error");}finally{b.disabled=false;}
  });
  const accept=$("#familyAcceptForm");
- if(accept)accept.addEventListener("submit",async e=>{
+ if(accept)$("#familyAcceptForm").addEventListener("submit",async e=>{
   e.preventDefault();const b=accept.querySelector("button");b.disabled=true;
   try{await api("/api/family",{method:"POST",body:{action:"accept",token:$("#familyAcceptToken").value.trim()}});
    accept.reset();message("#familyWalletNotice","Ou aksepte envitasyon an. Espas fanmi an disponib kounye a.","success");await loadFamilyWallet();
