@@ -290,6 +290,8 @@ async function loadOverview(session) {
   $("#adminWithdrawalReviewForm").hidden = !(isSuper || roleSet.has("admin") || roleSet.has("risk_admin") || roleSet.has("finance_admin"));
   $("#adminAgentReviewForm").hidden = !(isSuper || roleSet.has("admin") || roleSet.has("risk_admin"));
   $("#adminFinancePanel").hidden = !canSeeFinance;
+  const canManageSavings = isSuper || roleSet.has("finance_admin") || roleSet.has("risk_admin");
+  $("#adminSavingsControlPanel").hidden = !canManageSavings;
   $("#adminTeamPanel").hidden = !isSuper;
   const canManageCardLimits = isSuper || roleSet.has("risk_admin");
   const canManageConnect = isSuper || roleSet.has("risk_admin") || roleSet.has("finance_admin");
@@ -362,6 +364,9 @@ async function loadOverview(session) {
     moduleLoads.push(loadFinanceOverview(session));
     moduleLoads.push(loadFeeProposals(session));
     moduleLoads.push(loadDailyFinancialSummary(session));
+  }
+  if (canManageSavings) moduleLoads.push(loadAdminSavings(session));
+  if (canSeeFinance) {
   }
   if (isSuper) moduleLoads.push(loadTeamRoles(session));
   if (canManageCardLimits) moduleLoads.push(loadCardLimitAssignments(session));
@@ -1689,6 +1694,25 @@ async function loadPartnerApplications(session){
  catch(error){renderPartnerApplications([]);setNotice("#partnerApplicationsNotice",explainError(error.code||error.message),"error");}
 }
 
+async function loadAdminSavings(session){
+ setNotice("#savingsAdminNotice","Ap chaje kontwòl ak estatistik Épargne…","");
+ try{
+  const data=await adminRequest("/api/admin/savings",session);
+  const settings=data.settings||{},metrics=data.metrics||{};
+  $("#savingsAdminPlans").textContent=Number(metrics.plans_total||0).toLocaleString("fr-HT");
+  $("#savingsAdminUsers").textContent=Number(metrics.users_total||0).toLocaleString("fr-HT");
+  $("#savingsAdminEntries").textContent=Number(metrics.contributions_total||0).toLocaleString("fr-HT");
+  $("#savingsAdminEnabled").checked=settings.savings_enabled===true;
+  $("#savingsAdminEntriesEnabled").checked=settings.allow_self_reported_entries===true;
+  const totals=$("#savingsAdminTotals");totals.replaceChildren();
+  for(const currency of ["HTG","USD","EUR"]){const item=metrics.totals_by_currency?.[currency]||{count:0,amount:0};const card=document.createElement("article");card.className="treasury-card";const label=document.createElement("span");label.textContent="Total deklarasyon "+currency;const value=document.createElement("strong");value.textContent=Number(item.amount||0).toLocaleString("fr-HT",{minimumFractionDigits:2,maximumFractionDigits:2})+" "+currency;const note=document.createElement("small");note.textContent=Number(item.count||0).toLocaleString("fr-HT")+" antre · pa balans verifye";card.append(label,value,note);totals.append(card);}
+  const audit=$("#savingsAdminAudit");audit.replaceChildren();
+  (data.recent_changes||[]).forEach(item=>{const row=document.createElement("article");row.className="health-row";const title=document.createElement("strong");title.textContent="Kontwòl global mete ajou";const detail=document.createElement("small");detail.textContent=new Date(item.created_at).toLocaleString("fr-HT")+" · Admin ID: "+item.actor_user_id+" · Modil: "+(item.new_settings?.savings_enabled?"aktif":"an poz")+" · Antre: "+(item.new_settings?.allow_self_reported_entries?"ouvè":"an poz");row.append(title,detail);audit.append(row);});
+  if(!data.recent_changes?.length){const empty=document.createElement("p");empty.className="muted small";empty.textContent="Pa gen chanjman admin anrejistre pou kounye a.";audit.append(empty);}
+  setNotice("#savingsAdminNotice","Kontwòl global yo chaje. Total yo se deklarasyon kliyan, se pa lajan verifye.","success");
+ }catch(error){setNotice("#savingsAdminNotice",explainError(error.code||error.message),"error");}
+}
+
 function renderConnectApps(rows) {
   const list = $("#connectAppsList");
   if (!list) return;
@@ -2238,7 +2262,7 @@ function buildAdminNavigationGroups() {
   const groups = [
     { id: "adminGroupOverview", title: "Apèsi ak analiz", open: true, nodes: ["adminOverviewHeading", "adminDashboardMetrics", "adminAnalyticsPanel"] },
     { id: "adminGroupOperations", title: "Operasyon ak revizyon", open: false, nodes: ["adminRecordsPanel", "adminActionsPanel", "adminCardProgramPanel", "adminConnectPanel"] },
-    { id: "adminGroupFinance", title: "Finans ak rapò", open: false, nodes: ["dailyFlowPanel", "adminFinancePanel"] },
+    { id: "adminGroupFinance", title: "Finans ak rapò", open: false, nodes: ["dailyFlowPanel", "adminSavingsControlPanel", "adminFinancePanel"] },
     { id: "adminGroupSecurity", title: "Sekirite ak siveyans", open: false, nodes: ["systemHealthPanel", "liveLogsPanel", "adminControlRulesPanel"] },
     { id: "adminGroupTeam", title: "Ekip ak sekretarya", open: false, nodes: ["adminTeamPanel", "adminSecretariatPanel"] }
   ];
@@ -2606,6 +2630,19 @@ async function boot() {
       setNotice("#adminActionNotice", explainError(error.code || error.message), "error");
       $("#adminLedgerAuditResult").textContent = error.message;
     }
+  });
+
+  $("#adminSavingsRefresh").addEventListener("click",async()=>{const session=await currentSession();if(session)await loadAdminSavings(session);});
+  $("#savingsAdminSettingsForm").addEventListener("submit",async(event)=>{
+   event.preventDefault();
+   const button=event.submitter;
+   if(!window.confirm("Ou konfime chanjman kontwòl global Épargne sa yo? Sa ap afekte kapasite tout kliyan yo pou kreye kès oswa anrejistre kontribisyon."))return;
+   button.disabled=true;
+   try{const session=await requireMfaForAdminAction();if(!session)return;
+    await adminRequest("/api/admin/savings",session,{savings_enabled:$("#savingsAdminEnabled").checked,allow_self_reported_entries:$("#savingsAdminEntriesEnabled").checked},"PATCH");
+    setNotice("#savingsAdminNotice","Kontwòl global yo sove avèk tras audit.","success");await loadAdminSavings(session);
+   }catch(error){setNotice("#savingsAdminNotice",explainError(error.code||error.message),"error");if(error.code==="MFA_REQUIRED")setNotice("#adminMfaStatus","Verifye MFA TOTP ankò pou chanje kontwòl global Épargne.","error");}
+   finally{button.disabled=false;}
   });
 
   $("#dailySummaryRefresh").addEventListener("click", async () => {
