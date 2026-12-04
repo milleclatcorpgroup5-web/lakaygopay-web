@@ -151,6 +151,12 @@ function translateError(code) {
     FX_CURRENCY_INVALID: "Chwazi yon lajan ki valab.",
     FX_AMOUNT_INVALID: "Antre yon montan valab pou kalkil la.",
     FX_QUOTE_UNAVAILABLE: "Estimasyon echanj la pa disponib kounye a.",
+    SAVINGS_DATABASE_OPERATION_FAILED: "Sèvis objektif ekonomi yo pa disponib kounye a. Verifye migrasyon KANÈ SA a nan bazdone a.",
+    INVALID_SAVINGS_TITLE: "Non objektif la dwe gen ant 2 ak 80 karaktè.",
+    INVALID_SAVINGS_DESCRIPTION: "Deskripsyon an pa kapab depase 500 karaktè.",
+    INVALID_SAVINGS_OPTIONS: "Chwazi yon lajan ak frekans ki valab.",
+    INVALID_TARGET_DATE: "Dat objektif la pa valab oswa li deja pase.",
+    SAVINGS_PLAN_NOT_FOUND: "Nou pa jwenn objektif ekonomi sa a.",
     CARD_PROGRAM_SCHEMA_PENDING: "Pwogram kat la parèt, men migrasyon bazdone kat la poko aplike. Pa gen okenn kat ki emèt.",
     CARD_APPLICATION_ALREADY_EXISTS: "Ou deja gen yon demann kat ki an kou.",
     CARD_APPLICATION_CLOSED: "Enskripsyon pou klasman sa a fèmen pou kounye a.",
@@ -1476,6 +1482,53 @@ function wireForms() {
     } catch (error) {
       message("#appNotice", translateError(error.code || error.message), "error");
     } finally {
+      button.disabled = false;
+    }
+  });
+
+  $("#savingsPlanForm").addEventListener("submit", async function (event) {
+    event.preventDefault();
+    const button = event.submitter || $("#savingsCreateButton");
+    const body = {
+      title: $("#savingsTitle").value.trim(),
+      description: $("#savingsDescription").value.trim() || null,
+      currency: $("#savingsCurrency").value,
+      goal_amount: $("#savingsGoalAmount").value,
+      planned_contribution: $("#savingsContribution").value || null,
+      frequency: $("#savingsFrequency").value,
+      target_date: $("#savingsTargetDate").value || null
+    };
+    button.disabled = true;
+    message("#savingsNotice", "Ap anrejistre objektif ekonomi ou…", "");
+    try {
+      await api("/api/savings/plans", { method: "POST", body });
+      const refreshed = await api("/api/savings/plans");
+      currentSavingsPlans = Array.isArray(refreshed.plans) ? refreshed.plans : [];
+      renderSavingsPlans();
+      $("#savingsPlanForm").reset();
+      message("#savingsNotice", "Objektif ekonomi a anrejistre. Sa se yon plan sèlman; li poko deplase oswa bloke lajan.", "success");
+    } catch (error) {
+      message("#savingsNotice", translateError(error.code || error.message), "error");
+    } finally {
+      button.disabled = false;
+    }
+  });
+
+  $("#savingsPlanList").addEventListener("click", async function (event) {
+    const button = event.target.closest("[data-savings-plan-id]");
+    if (!button) return;
+    const planId = button.dataset.savingsPlanId;
+    const status = button.dataset.savingsNextStatus;
+    if (!planId || !["active", "paused"].includes(status)) return;
+    button.disabled = true;
+    try {
+      await api("/api/savings/plans", { method: "PATCH", body: { id: planId, status } });
+      const refreshed = await api("/api/savings/plans");
+      currentSavingsPlans = Array.isArray(refreshed.plans) ? refreshed.plans : [];
+      renderSavingsPlans();
+      message("#savingsNotice", status === "paused" ? "Objektif ekonomi a mete an poz." : "Objektif ekonomi a reaktive.", "success");
+    } catch (error) {
+      message("#savingsNotice", translateError(error.code || error.message), "error");
       button.disabled = false;
     }
   });
