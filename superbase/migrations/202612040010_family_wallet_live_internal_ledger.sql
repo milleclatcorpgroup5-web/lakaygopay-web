@@ -79,7 +79,7 @@ begin
  if v_actor is null then raise exception 'AUTH_REQUIRED'; end if;
  if length(trim(coalesce(p_name,''))) not between 2 and 80 then raise exception 'INVALID_FAMILY_NAME'; end if;
  if p_currency not in ('HTG','USD','EUR') then raise exception 'INVALID_CURRENCY'; end if;
- if p_monthly_limit is null or p_monthly_limit<0 then raise exception 'INVALID_LIMIT'; end if;
+ if p_monthly_limit is null or p_monthly_limit<=0 then raise exception 'INVALID_LIMIT'; end if;
  insert into public.lg_family_spaces(owner_user_id,name,currency,status,monthly_spending_limit)
  values(v_actor,trim(p_name),p_currency,'active',p_monthly_limit) returning id into v_id;
  insert into public.wallets(owner_user_id,merchant_id,family_space_id,currency,status)
