@@ -19,7 +19,7 @@ test("Admin PIN setup, verification and recovery enforce eight digits", () => {
   assert.match(adminJs, /Nouvo PIN lan dwe gen 8 chif/);
   for (const id of ["adminPinInput", "adminPinNew", "adminPinConfirm", "adminPinRecoveryNew", "adminPinRecoveryConfirm"]) {
     const field = adminHtml.match(new RegExp('<input id="' + id + '"[^>]*>'))?.[0] || "";
-    assert.match(field, /pattern="\[0-9\]\{8\}"/, id);
+    assert.ok(field.includes('pattern="[0-9]{8}"'), id);
     assert.match(field, /minlength="8"/, id);
     assert.match(field, /maxlength="8"/, id);
   }
@@ -27,7 +27,7 @@ test("Admin PIN setup, verification and recovery enforce eight digits", () => {
 
 test("Authenticator TOTP remains six digits", () => {
   const field = adminHtml.match(/<input id="adminPinRecoveryCode"[^>]*>/)?.[0] || "";
-  assert.match(field, /pattern="\[0-9\]\{6\}"/);
+  assert.ok(field.includes('pattern="[0-9]{6}"'));
   assert.match(field, /minlength="6"/);
   assert.match(field, /maxlength="6"/);
   assert.match(adminJs, /MFA_CODE_MUST_BE_6_DIGITS/);
