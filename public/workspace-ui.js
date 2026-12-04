@@ -2,9 +2,9 @@
   "use strict";
   const LANG_KEY = "lakaygopay_language";
   const translations = {
-    ht: { language:"Lang", clientKicker:"ESPAS FINANSYE OU", home:"Akèy", send:"Voye", receive:"Resevwa", scan:"Eskane QR", history:"Aktivite", profile:"Pwofil", walletTitle:"Bous mwen yo", sendTitle:"Voye lajan", receiveTitle:"Resevwa lajan", scanTitle:"Peye ak QR", historyTitle:"Istwa tranzaksyon", profileTitle:"Pwofil ak sèvis", sendAction:"Voye lajan", receiveAction:"Rezève lajan", scanAction:"Eskane QR", historyAction:"Dènye tranzaksyon yo", viewAll:"Wè tout aktivite", merchantGreeting:"Bonjou, Machann!", merchantIntro:"Kwaze biznis ou, grandi pi lwen.", merchantHome:"Akèy", merchantAccept:"Aksepte peman", merchantHistory:"Tranzaksyon", merchantBack:"Retounen Espas Kliyan", adminTitle:"Administration", adminOverview:"Apèsi", adminOperations:"Operasyon", adminFinance:"Finans", adminSecurity:"Sekirite", adminTeam:"Ekip" },
-    fr: { language:"Langue", clientKicker:"VOTRE ESPACE FINANCIER", home:"Accueil", send:"Envoyer", receive:"Recevoir", scan:"Scanner QR", history:"Activité", profile:"Profil", walletTitle:"Mes portefeuilles", sendTitle:"Envoyer de l'argent", receiveTitle:"Recevoir de l'argent", scanTitle:"Payer par QR", historyTitle:"Historique des transactions", profileTitle:"Profil et services", sendAction:"Envoyer de l'argent", receiveAction:"Réserver des fonds", scanAction:"Scanner un QR", historyAction:"Dernières transactions", viewAll:"Voir toute l'activité", merchantGreeting:"Bonjour, commerçant !", merchantIntro:"Développez votre activité en toute simplicité.", merchantHome:"Accueil", merchantAccept:"Accepter un paiement", merchantHistory:"Transactions", merchantBack:"Retour à l'espace client", adminTitle:"Administration", adminOverview:"Vue d'ensemble", adminOperations:"Opérations", adminFinance:"Finances", adminSecurity:"Sécurité", adminTeam:"Équipe" },
-    en: { language:"Language", clientKicker:"YOUR FINANCIAL SPACE", home:"Home", send:"Send", receive:"Receive", scan:"Scan QR", history:"Activity", profile:"Profile", walletTitle:"My wallets", sendTitle:"Send money", receiveTitle:"Receive money", scanTitle:"Pay with QR", historyTitle:"Transaction history", profileTitle:"Profile and services", sendAction:"Send money", receiveAction:"Reserve funds", scanAction:"Scan QR", historyAction:"Recent transactions", viewAll:"View all activity", merchantGreeting:"Hello, Merchant!", merchantIntro:"Grow your business with simpler payments.", merchantHome:"Home", merchantAccept:"Accept payment", merchantHistory:"Transactions", merchantBack:"Back to Customer Space", adminTitle:"Administration", adminOverview:"Overview", adminOperations:"Operations", adminFinance:"Finance", adminSecurity:"Security", adminTeam:"Team" }
+    ht: { language:"Lang", clientKicker:"ESPAS FINANSYE OU", home:"Akèy", send:"Voye", receive:"Resevwa", scan:"Eskane QR", history:"Aktivite", profile:"Pwofil", walletTitle:"Bous mwen yo", sendTitle:"Voye lajan", receiveTitle:"Resevwa lajan", scanTitle:"Peye ak QR", historyTitle:"Istwa tranzaksyon", profileTitle:"Pwofil ak sèvis", family:"Fanmi", familyTitle:"Wallet Fanmi", familyAction:"Wallet Fanmi", sendAction:"Voye lajan", receiveAction:"Rezève lajan", scanAction:"Eskane QR", historyAction:"Dènye tranzaksyon yo", viewAll:"Wè tout aktivite", merchantGreeting:"Bonjou, Machann!", merchantIntro:"Kwaze biznis ou, grandi pi lwen.", merchantHome:"Akèy", merchantAccept:"Aksepte peman", merchantHistory:"Tranzaksyon", merchantBack:"Retounen Espas Kliyan", adminTitle:"Administration", adminOverview:"Apèsi", adminOperations:"Operasyon", adminFinance:"Finans", adminSecurity:"Sekirite", adminTeam:"Ekip" },
+    fr: { language:"Langue", clientKicker:"VOTRE ESPACE FINANCIER", home:"Accueil", send:"Envoyer", receive:"Recevoir", scan:"Scanner QR", history:"Activité", profile:"Profil", walletTitle:"Mes portefeuilles", sendTitle:"Envoyer de l'argent", receiveTitle:"Recevoir de l'argent", scanTitle:"Payer par QR", historyTitle:"Historique des transactions", profileTitle:"Profil et services", family:"Famille", familyTitle:"Portefeuille familial", familyAction:"Espace famille", sendAction:"Envoyer de l'argent", receiveAction:"Réserver des fonds", scanAction:"Scanner un QR", historyAction:"Dernières transactions", viewAll:"Voir toute l'activité", merchantGreeting:"Bonjour, commerçant !", merchantIntro:"Développez votre activité en toute simplicité.", merchantHome:"Accueil", merchantAccept:"Accepter un paiement", merchantHistory:"Transactions", merchantBack:"Retour à l'espace client", adminTitle:"Administration", adminOverview:"Vue d'ensemble", adminOperations:"Opérations", adminFinance:"Finances", adminSecurity:"Sécurité", adminTeam:"Équipe" },
+    en: { language:"Language", clientKicker:"YOUR FINANCIAL SPACE", home:"Home", send:"Send", receive:"Receive", scan:"Scan QR", history:"Activity", profile:"Profile", walletTitle:"My wallets", sendTitle:"Send money", receiveTitle:"Receive money", scanTitle:"Pay with QR", historyTitle:"Transaction history", profileTitle:"Profile and services", family:"Family", familyTitle:"Family Wallet", familyAction:"Family Wallet", sendAction:"Send money", receiveAction:"Reserve funds", scanAction:"Scan QR", historyAction:"Recent transactions", viewAll:"View all activity", merchantGreeting:"Hello, Merchant!", merchantIntro:"Grow your business with simpler payments.", merchantHome:"Home", merchantAccept:"Accept payment", merchantHistory:"Transactions", merchantBack:"Back to Customer Space", adminTitle:"Administration", adminOverview:"Overview", adminOperations:"Operations", adminFinance:"Finance", adminSecurity:"Security", adminTeam:"Team" }
   };
   let lang = "ht";
   try { const saved = localStorage.getItem(LANG_KEY); if (translations[saved]) lang = saved; } catch {}
@@ -94,7 +94,7 @@
       else if (welcome) welcome.after(disclaimer);
     }
     if (oldNav) oldNav.hidden = true;
-    const definitions = [["home","walletTitle"],["send","sendTitle"],["receive","receiveTitle"],["scan","scanTitle"],["history","historyTitle"],["profile","profileTitle"]];
+    const definitions = [["home","walletTitle"],["send","sendTitle"],["receive","receiveTitle"],["scan","scanTitle"],["family","familyTitle"],["history","historyTitle"],["profile","profileTitle"]];
     const screens = new Map(definitions.map(([id,key]) => [id,makeScreen(id,key)]));
     const placements = {
       home:["walletSection"],
@@ -113,7 +113,7 @@
 
     const actions = document.createElement("div");
     actions.className = "lgp-home-actions";
-    [["sendAction","↗","send"],["receiveAction","↓","receive"],["scanAction","▦","scan"],["historyAction","◷","history"]].forEach(([key,icon,id]) => {
+    [["sendAction","↗","send"],["receiveAction","↓","receive"],["scanAction","▦","scan"],["familyAction","⌂","family"],["historyAction","◷","history"]].forEach(([key,icon,id]) => {
       const button = document.createElement("button");
       button.type = "button";
       button.className = "lgp-action-tile";
@@ -139,7 +139,7 @@
     const nav = document.createElement("nav");
     nav.className = "lgp-workspace-nav lgp-client-nav";
     nav.setAttribute("aria-label","Navigasyon Espas Kliyan");
-    [["home","⌂","home"],["send","↗","send"],["receive","↓","receive"],["scan","▦","scan"],["history","◷","history"],["profile","♙","profile"]].forEach(item => nav.append(navButton(...item)));
+    [["home","⌂","home"],["send","↗","send"],["receive","↓","receive"],["scan","▦","scan"],["family","♧","family"],["history","◷","history"],["profile","♙","profile"]].forEach(item => nav.append(navButton(...item)));
     const screenHost = document.createElement("div");
     screenHost.className = "lgp-screen-host";
     definitions.forEach(([id]) => screenHost.append(screens.get(id)));
@@ -167,7 +167,7 @@
       if (action) activateScreen(workspace,action.dataset.lgpGoScreen);
       else if (tab) activateScreen(workspace,tab.dataset.lgpScreen);
     });
-    const headings = [["#walletSection .section-heading h2","walletTitle"],["#transferSection h2","sendTitle"],["#personalReceiveSection h2","receiveTitle"],["#qrPaymentSection h2","scanTitle"],["#activitySection h2","historyTitle"],["#profileSection h2","profileTitle"]];
+    const headings = [["#walletSection .section-heading h2","walletTitle"],["#transferSection h2","sendTitle"],["#personalReceiveSection h2","receiveTitle"],["#qrPaymentSection h2","scanTitle"],["#familyWalletSection h2","familyTitle"],["#activitySection h2","historyTitle"],["#profileSection h2","profileTitle"]];
     headings.forEach(([selector,key]) => { const el=$(selector,workspace); if(el) el.dataset.lgpI18n=key; });
     document.body.classList.add("lgp-client-redesigned");
     applyTranslations(workspace);
