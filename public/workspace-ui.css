@@ -529,3 +529,27 @@
   .lgp-client-nav .lgp-nav-item { padding:7px 9px; font-size:10px; }
   .lgp-client-welcome .welcome-actions { flex-wrap:wrap; }
 }
+
+
+/* Family wallet screen: a first-class customer destination, not loose dashboard sections. */
+.lgp-client-nav { display:flex; flex-wrap:nowrap; overflow-x:auto; overscroll-behavior-x:contain; scrollbar-width:thin; }
+.lgp-client-nav .lgp-nav-item { flex:0 0 auto; min-width:max-content; }
+.lgp-client-workspace .lgp-home-actions { grid-template-columns:repeat(5,minmax(0,1fr)); }
+.lgp-client-workspace .lgp-screen[data-lgp-screen-panel="family"] { gap:16px; }
+.lgp-client-workspace .lgp-screen[data-lgp-screen-panel="family"] > #familyWalletSection,
+.lgp-client-workspace .lgp-screen[data-lgp-screen-panel="family"] > #familySendSection {
+  width:100%; min-width:0; margin:0;
+}
+.lgp-client-workspace .lgp-screen[data-lgp-screen-panel="family"] > #familyWalletSection,
+.lgp-client-workspace .lgp-screen[data-lgp-screen-panel="family"] > #familySendSection {
+  border:1px solid #dfe7fb; border-radius:18px; background:#fff;
+}
+.lgp-client-workspace .lgp-screen[data-lgp-screen-panel="family"] .section-heading { margin-bottom:14px; }
+.lgp-client-workspace .lgp-screen[data-lgp-screen-panel="profile"] > #partnerCenterSection,
+.lgp-client-workspace .lgp-screen[data-lgp-screen-panel="profile"] > #savingsSection,
+.lgp-client-workspace .lgp-screen[data-lgp-screen-panel="profile"] > #agentSection {
+  width:100%; min-width:0; margin:0;
+}
+@media(max-width:700px) {
+  .lgp-client-workspace .lgp-home-actions { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
