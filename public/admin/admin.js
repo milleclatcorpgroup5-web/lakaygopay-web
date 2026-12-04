@@ -366,8 +366,6 @@ async function loadOverview(session) {
     moduleLoads.push(loadDailyFinancialSummary(session));
   }
   if (canManageSavings) moduleLoads.push(loadAdminSavings(session));
-  if (canSeeFinance) {
-  }
   if (isSuper) moduleLoads.push(loadTeamRoles(session));
   if (canManageCardLimits) moduleLoads.push(loadCardLimitAssignments(session));
   if (canManageConnect) moduleLoads.push(loadConnectApps(session));
