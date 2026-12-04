@@ -35,7 +35,7 @@
     const voices = window.speechSynthesis.getVoices();
     const creole = voices.find(function (voice) { return /^ht([-_]|$)/i.test(voice.lang); });
     const french = voices.find(function (voice) { return /^fr([-_]|$)/i.test(voice.lang); });
-    if (creole || french) utterance.voice = creole || french;
+    if (creole || french) {\n      utterance.voice = creole || french;\n      utterance.lang = (creole || french).lang || utterance.lang;\n    }
     window.speechSynthesis.speak(utterance);
   });
   stop.addEventListener("click", function () {
