@@ -61,6 +61,9 @@ function explainError(code) {
     CARD_LIMIT_UPDATE_FAILED: "Nou pa t kapab mete plafon kliyan an ajou.",
     CARD_TIER_SERVER_ASSIGNED: "Se sistèm LakayGo ki detèmine klasman ak nivo etwal la.",
 
+    SAVINGS_ADMIN_UNAVAILABLE: "Kontwòl global Épargne yo pa disponib. Verifye migrasyon an ak sèvis backend la.",
+    SAVINGS_ADMIN_UPDATE_FAILED: "Nou pa t kapab sove kontwòl global Épargne yo.",
+    INVALID_SAVINGS_SETTINGS: "Paramèt kontwòl Épargne yo pa valab.",
     FINANCE_MODULE_SCHEMA_NOT_READY: "Bazdone bous revni an poko enstale. Egzekite migrasyon Admin Control Center la.",
     FINANCE_OVERVIEW_UNAVAILABLE: "Rezime finans lan pa disponib.",
     FINANCE_REPORT_RANGE_INVALID: "Chwazi yon peryòd rapò ant 1 ak 90 jou.",
