@@ -72,6 +72,9 @@ function statusText(value) {
 }
 function translateError(code) {
   const normalized = String(code || "").trim().toLowerCase();
+  if (normalized === "savings_module_paused") return "Modil Épargne an an poz tanporèman. Ou ka toujou konsilte kès ou yo.";
+  if (normalized === "savings_contributions_paused") return "Anrejistreman nouvo kontribisyon an an poz tanporèman.";
+
   if (normalized.includes("email address not authorized") || normalized.includes("email not authorized")) {
     return "Supabase pa otorize voye mesaj nan imèl sa a. Fòk nou mete yon sèvis SMTP pèsonalize an plas pou teste ak tout nouvo itilizatè yo.";
   }
