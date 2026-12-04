@@ -1967,12 +1967,22 @@ async function loadFamilyWallet() {
       const members=Array.isArray(space.members)?space.members:[];
       const isOwner=space.owner_user_id===activeUserId;
       return '<article class="activity-row"><div><div class="activity-title">'+escapeHtml(space.name)+' · '+escapeHtml(space.currency)+'</div><div class="activity-meta">Estati: '+escapeHtml(statusText(space.status))+' · Limit fanmi/mwa: '+formatMoney(space.monthly_spending_limit,space.currency)+'</div><div class="activity-meta">'+members.length+' manm · '+(isOwner?'Responsab':'Manm')+'</div></div><div class="activity-state">'+(isOwner?'Administrasyon':'Aksè manm')+'</div></article>'+
-      members.map(m=>'<article class="activity-row"><div><div class="activity-title">'+escapeHtml(m.user_id===activeUserId?'Ou menm':m.user_id)+' · '+escapeHtml(m.role)+'</div><div class="activity-meta">Estati: '+escapeHtml(m.status)+' · Limit jou: '+formatMoney(m.daily_spending_limit,space.currency)+' · mwa: '+formatMoney(m.monthly_spending_limit,space.currency)+'</div></div><div class="activity-state">'+(m.can_spend?'Depans otorize':'Depans bloke')+'</div></article>').join("")+
+      members.map(m=>'<article class="activity-row"><div><div class="activity-title">'+escapeHtml(m.user_id===activeUserId?'Ou menm':m.user_id)+' · '+escapeHtml(m.role)+'</div><div class="activity-meta">Estati: '+escapeHtml(m.status)+' · Limit jou: '+formatMoney(m.daily_spending_limit,space.currency)+' · mwa: '+formatMoney(m.monthly_spending_limit,space.currency)+'</div></div><div class="activity-state">'+(m.can_spend?'Depans otorize':'Depans bloke')+'</div></article>'+(isOwner&&m.user_id!==activeUserId?'<form class="family-member-permissions form-stack" data-family-id="'+escapeHtml(space.id)+'" data-member-id="'+escapeHtml(m.user_id)+'"><label><input type="checkbox" name="can_view" '+(m.can_view_activity?'checked':'')+'> Ka wè aktivite</label><label><input type="checkbox" name="can_request" '+(m.can_request_payment?'checked':'')+'> Ka mande peman</label><label><input type="checkbox" name="can_spend" '+(m.can_spend?'checked':'')+'> Otorize depans</label><div class="field-row"><label>Limit chak jou<input name="daily" type="number" min="0" step="0.01" value="'+Number(m.daily_spending_limit||0)+'"></label><label>Limit chak mwa<input name="monthly" type="number" min="0" step="0.01" value="'+Number(m.monthly_spending_limit||0)+'"></label></div><label>Estati<select name="status"><option value="active" '+(m.status==="active"?"selected":"")+'>Aktif</option><option value="paused" '+(m.status==="paused"?"selected":"")+'>An poz</option><option value="removed" '+(m.status==="removed"?"selected":"")+'>Retire</option></select></label><button class="button button-quiet" type="submit">Sove otorizasyon</button></form>':'')).join("")+
       (isOwner?(space.invitations||[]).map(i=>'<article class="activity-row"><div><div class="activity-title">Envitasyon: '+escapeHtml(i.invited_email)+'</div><div class="activity-meta">'+escapeHtml(i.invited_role)+' · '+escapeHtml(i.status)+' · Ekspire: '+escapeHtml(i.expires_at)+'</div></div><div class="activity-state">Envitasyon</div></article>').join(""):"");
     }).join("");
   } catch(e){box.innerHTML='<div class="empty-state">Pa kapab chaje espas fanmi yo.</div>';message("#familyWalletNotice",translateError(e.code||e.message),"error");}
 }
 function wireFamilyWallet() {
+ const list=$("#familySpacesList");
+ if(list)list.addEventListener("submit",async e=>{
+  const form=e.target.closest(".family-member-permissions");if(!form)return;
+  e.preventDefault();const button=form.querySelector('button[type="submit"]');button.disabled=true;
+  try{
+   await api("/api/family",{method:"POST",body:{action:"permissions",family_space_id:form.dataset.familyId,member_user_id:form.dataset.memberId,can_view_activity:form.elements.can_view.checked,can_request_payment:form.elements.can_request.checked,can_spend:form.elements.can_spend.checked,daily_limit:form.elements.daily.value,monthly_limit:form.elements.monthly.value,status:form.elements.status.value}});
+   message("#familyWalletNotice","Otorizasyon manm lan mete ajou. Chanjman an antre nan tras odit.","success");await loadFamilyWallet();
+  }catch(err){message("#familyWalletNotice",translateError(err.code||err.message),"error");}finally{button.disabled=false;}
+ });
+
  const create=$("#familyCreateForm");
  if(create)$("#familyCreateForm").addEventListener("submit",async e=>{
   e.preventDefault();const b=create.querySelector("button");b.disabled=true;
