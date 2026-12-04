@@ -73,7 +73,7 @@ function statusText(value) {
 function translateError(code) {
   const normalized = String(code || "").trim().toLowerCase();
   if (normalized === "savings_module_paused") return "Modil Épargne an an poz tanporèman. Ou ka toujou konsilte kès ou yo.";
-  if (normalized === "savings_contributions_paused") return "Anrejistreman nouvo kontribisyon an an poz tanporèman.";
+  if (normalized === "savings_contributions_paused") return "Anrejistreman nouvo kontribisyon an an poz tanporèman.";\n  if (normalized === "family_spending_not_authorized") return "Responsab fanmi an poko otorize depans pou manm sa a.";\n  if (normalized === "family_daily_limit_exceeded") return "Depans lan depase limit fanmi an pou jounen an.";\n  if (normalized === "family_monthly_limit_exceeded") return "Depans lan depase limit fanmi an pou mwa a.";\n  if (normalized === "family_spending_limit_not_configured") return "Limit depans fanmi an poko byen konfigire.";
 
   if (normalized.includes("email address not authorized") || normalized.includes("email not authorized")) {
     return "Supabase pa otorize voye mesaj nan imèl sa a. Fòk nou mete yon sèvis SMTP pèsonalize an plas pou teste ak tout nouvo itilizatè yo.";
@@ -1966,7 +1966,11 @@ async function loadFamilyWallet() {
     box.innerHTML=spaces.map(space=>{
       const members=Array.isArray(space.members)?space.members:[];
       const isOwner=space.owner_user_id===activeUserId;
-      return '<article class="activity-row"><div><div class="activity-title">'+escapeHtml(space.name)+' · '+escapeHtml(space.currency)+'</div><div class="activity-meta">Estati: '+escapeHtml(statusText(space.status))+' · Limit fanmi/mwa: '+formatMoney(space.monthly_spending_limit,space.currency)+'</div><div class="activity-meta">'+members.length+' manm · '+(isOwner?'Responsab':'Manm')+'</div></div><div class="activity-state">'+(isOwner?'Administrasyon':'Aksè manm')+'</div></article>'+
+      const walletId=space.family_wallet_id||"";
+      const walletBalance=space.family_wallet_balance==null?"Pa disponib":formatMoney(space.family_wallet_balance,space.currency);
+      const personalWalletOptions=currentWallets.filter(w=>w.currency===space.currency&&w.status==="active").map(w=>'<option value="'+escapeHtml(w.wallet_id)+'">'+escapeHtml(w.wallet_id.slice(0,8))+' · '+formatMoney(w.balance,space.currency)+'</option>').join("");
+      const walletForm=walletId?'<form class="family-transfer-form form-stack" data-family-wallet-id="'+escapeHtml(walletId)+'" data-currency="'+escapeHtml(space.currency)+'"><label>Operasyon<select name="mode"><option value="fund">Alimente bous fanmi</option><option value="spend">Fè depans nan bous fanmi</option></select></label><label class="family-source-wrap">Bous pèsonèl pou voye lajan<select name="source_wallet" required>'+personalWalletOptions+'</select></label><label class="family-recipient-wrap" hidden>Bous moun k ap resevwa a<input name="recipient_wallet" placeholder="ID bous moun k ap resevwa a"></label><label>Montan ('+escapeHtml(space.currency)+')<input name="amount" type="number" min="0.01" step="0.01" required></label><label>PIN tranzaksyon<input name="pin" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" required></label><button class="button button-primary" type="submit">Konfime operasyon</button><p class="field-hint">Alimantasyon debite bous pèsonèl ou. Depans debite bous fanmi an epi aplike limit yo.</p></form>':'<p class="field-hint">Bous fanmi an poko kreye.</p>';
+      return '<article class="activity-row"><div><div class="activity-title">'+escapeHtml(space.name)+' · '+escapeHtml(space.currency)+'</div><div class="activity-meta">Estati: '+escapeHtml(statusText(space.status))+' · Limit fanmi/mwa: '+formatMoney(space.monthly_spending_limit,space.currency)+'</div><div class="activity-meta">Bous fanmi: '+escapeHtml(walletId||"Pa kreye")+' · Balans: '+walletBalance+'</div><div class="activity-meta">'+members.length+' manm · '+(isOwner?'Responsab':'Manm')+'</div></div><div class="activity-state">'+(isOwner?'Administrasyon':'Aksè manm')+'</div></article>'+walletForm+
       members.map(m=>'<article class="activity-row"><div><div class="activity-title">'+escapeHtml(m.user_id===activeUserId?'Ou menm':m.user_id)+' · '+escapeHtml(m.role)+'</div><div class="activity-meta">Estati: '+escapeHtml(m.status)+' · Limit jou: '+formatMoney(m.daily_spending_limit,space.currency)+' · mwa: '+formatMoney(m.monthly_spending_limit,space.currency)+'</div></div><div class="activity-state">'+(m.can_spend?'Depans otorize':'Depans bloke')+'</div></article>'+(isOwner&&m.user_id!==activeUserId?'<form class="family-member-permissions form-stack" data-family-id="'+escapeHtml(space.id)+'" data-member-id="'+escapeHtml(m.user_id)+'"><label><input type="checkbox" name="can_view" '+(m.can_view_activity?'checked':'')+'> Ka wè aktivite</label><label><input type="checkbox" name="can_request" '+(m.can_request_payment?'checked':'')+'> Ka mande peman</label><label><input type="checkbox" name="can_spend" '+(m.can_spend?'checked':'')+'> Otorize depans</label><div class="field-row"><label>Limit chak jou<input name="daily" type="number" min="0" step="0.01" value="'+Number(m.daily_spending_limit||0)+'"></label><label>Limit chak mwa<input name="monthly" type="number" min="0" step="0.01" value="'+Number(m.monthly_spending_limit||0)+'"></label></div><label>Estati<select name="status"><option value="active" '+(m.status==="active"?"selected":"")+'>Aktif</option><option value="paused" '+(m.status==="paused"?"selected":"")+'>An poz</option><option value="removed" '+(m.status==="removed"?"selected":"")+'>Retire</option></select></label><button class="button button-quiet" type="submit">Sove otorizasyon</button></form>':'')).join("")+
       (isOwner?(space.invitations||[]).map(i=>'<article class="activity-row"><div><div class="activity-title">Envitasyon: '+escapeHtml(i.invited_email)+'</div><div class="activity-meta">'+escapeHtml(i.invited_role)+' · '+escapeHtml(i.status)+' · Ekspire: '+escapeHtml(i.expires_at)+'</div></div><div class="activity-state">Envitasyon</div></article>').join(""):"");
     }).join("");
@@ -1974,6 +1978,28 @@ async function loadFamilyWallet() {
 }
 function wireFamilyWallet() {
  const list=$("#familySpacesList");
+ if(list)list.addEventListener("change",e=>{
+  const form=e.target.closest(".family-transfer-form");if(!form||e.target.name!=="mode")return;
+  const funding=e.target.value==="fund";
+  form.querySelector(".family-source-wrap").hidden=!funding;
+  form.querySelector(".family-recipient-wrap").hidden=funding;
+  form.elements.source_wallet.required=funding;
+  form.elements.recipient_wallet.required=!funding;
+ });
+ if(list)list.addEventListener("submit",async e=>{
+  const form=e.target.closest(".family-transfer-form");if(!form)return;
+  e.preventDefault();const b=form.querySelector('button[type="submit"]');b.disabled=true;
+  const funding=form.elements.mode.value==="fund";
+  const sender=funding?form.elements.source_wallet.value:form.dataset.familyWalletId;
+  const recipient=funding?form.dataset.familyWalletId:form.elements.recipient_wallet.value.trim();
+  try{
+   await api("/api/transfers",{method:"POST",idempotency:true,body:{sender_wallet_id:sender,recipient_wallet_id:recipient,amount:form.elements.amount.value,pin:form.elements.pin.value,note:funding?"Alimantasyon Wallet Fanmi":"Depans Wallet Fanmi"}});
+   form.reset();form.querySelector(".family-source-wrap").hidden=false;form.querySelector(".family-recipient-wrap").hidden=true;
+   message("#familyWalletNotice",funding?"Bous fanmi an fin resevwa alimantasyon an.":"Depans lan fèt avèk siksè; limit fanmi an verifye.","success");
+   await loadFamilyWallet();
+  }catch(err){message("#familyWalletNotice",translateError(err.code||err.message),"error");}finally{b.disabled=false;}
+ });
+
  if(list)list.addEventListener("submit",async e=>{
   const form=e.target.closest(".family-member-permissions");if(!form)return;
   e.preventDefault();const button=form.querySelector('button[type="submit"]');button.disabled=true;
@@ -1998,6 +2024,8 @@ function wireFamilyWallet() {
    invite.reset();await loadFamilyWallet();
   }catch(err){message("#familyWalletNotice",translateError(err.code||err.message),"error");}finally{b.disabled=false;}
  });
+ const inviteToken=new URLSearchParams(window.location.search).get("family_invite");
+ if(inviteToken&&/^[a-f0-9]{64}$/.test(inviteToken))$("#familyAcceptToken").value=inviteToken;
  const accept=$("#familyAcceptForm");
  if(accept)$("#familyAcceptForm").addEventListener("submit",async e=>{
   e.preventDefault();const b=accept.querySelector("button");b.disabled=true;
