@@ -557,6 +557,19 @@
       </div>
       <p class="field-hint">Moun ki vle sèvi kòm ajan kapab soumèt enfòmasyon yo isit la. Administrasyon LakayGoPay ap verifye aplikasyon an anvan li bay aksè.</p>
       <div id="agentStatusBanner" class="notice" role="status" aria-live="polite">Ap verifye estati aplikasyon ajan ou…</div>
+      <div id="agentPinPanel" class="surface-card" hidden>
+        <h3>Sekirite ajan · PIN 6 chif</h3>
+        <p id="agentPinStatus" class="field-hint">Ap verifye PIN ajan ou…</p>
+        <form id="agentPinSetupForm" class="form-stack" hidden>
+          <label>Kreye PIN ajan 6 chif
+            <input id="agentPinNew" type="password" inputmode="numeric" pattern="[0-9]{6}" minlength="6" maxlength="6" autocomplete="new-password" required>
+          </label>
+          <label>Konfime PIN ajan lan
+            <input id="agentPinConfirm" type="password" inputmode="numeric" pattern="[0-9]{6}" minlength="6" maxlength="6" autocomplete="new-password" required>
+          </label>
+          <button id="agentPinSetupButton" class="button button-secondary full" type="submit">Anrejistre PIN ajan</button>
+        </form>
+      </div>
       <form id="agentApplicationForm" class="form-stack" hidden>
         <label>Nimewo telefòn kontak
           <input id="agentContactPhone" type="tel" minlength="8" maxlength="24" autocomplete="tel" placeholder="+509 ..." required>
