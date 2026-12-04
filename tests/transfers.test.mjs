@@ -93,6 +93,10 @@ function installFetch({ validPinHash = pinHash } = {}) {
       assert.equal(headers.get("authorization"), "Bearer " + ENV.SUPABASE_SECRET_KEY);
       return response([{ account_status: "active" }]);
     }
+    if (target.includes("/rest/v1/wallets?id=eq." + SENDER_WALLET)) {
+      assert.equal(headers.get("authorization"), "Bearer " + ENV.SUPABASE_SECRET_KEY);
+      return response([{ merchant_id: null }]);
+    }
     if (target.includes("/rest/v1/user_security?")) {
       assert.equal(headers.get("authorization"), "Bearer " + ENV.SUPABASE_SECRET_KEY);
       return response([{
