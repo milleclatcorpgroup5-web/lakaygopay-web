@@ -1,4 +1,4 @@
-import { json, requireUser, readJson, validUuid, validAmount, callUserRpc, fail } from "../../_shared/superbase.js";
+import { json, requireUser, readJson, validUuid, validAmount, callUserRpc, fail } from "../_shared/superbase.js";
 
 async function digest(value) {
   const bytes = new TextEncoder().encode(value);
