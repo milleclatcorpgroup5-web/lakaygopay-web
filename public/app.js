@@ -303,6 +303,7 @@ async function loadDashboard(session) {
   renderSavingsPlans();
   renderMerchantPayments(currentMerchantPayments);
   renderActivity(activity);
+  await loadFamilyWallet();
   renderPinState(results[4]);
   if (merchantProvisionError) {
     message("#appNotice", "Pwofil ak bous yo chaje, men enskripsyon machann lan poko fini: " +
