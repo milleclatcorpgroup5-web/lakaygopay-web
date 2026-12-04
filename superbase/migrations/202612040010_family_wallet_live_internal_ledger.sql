@@ -13,6 +13,25 @@ alter table public.wallets add constraint wallets_check check (
 create unique index if not exists wallets_family_space_currency_key
   on public.wallets(family_space_id,currency) where family_space_id is not null;
 
+alter table public.wallet_balances add column if not exists family_space_id uuid;
+alter table public.wallet_balances add constraint wallet_balances_family_space_id_fkey
+ foreign key (family_space_id) references public.lg_family_spaces(id) on delete restrict;
+alter table public.wallet_balances drop constraint if exists wallet_balances_owner_xor_merchant;
+alter table public.wallet_balances add constraint wallet_balances_owner_xor_merchant check (
+ (owner_user_id is not null and merchant_id is null and family_space_id is null)
+ or (owner_user_id is null and merchant_id is not null and family_space_id is null)
+ or (owner_user_id is null and merchant_id is null and family_space_id is not null)
+);
+create or replace function public.create_wallet_balance()
+returns trigger language plpgsql security definer set search_path=''
+as $
+begin
+ insert into public.wallet_balances(wallet_id,owner_user_id,merchant_id,family_space_id,currency,balance)
+ values(new.id,new.owner_user_id,new.merchant_id,new.family_space_id,new.currency,0);
+ return new;
+end;
+$;
+
 create or replace function private.enforce_family_wallet_spend(
   p_family_space_id uuid, p_user_id uuid, p_amount numeric
 ) returns void language plpgsql security definer set search_path=''
