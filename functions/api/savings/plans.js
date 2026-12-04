@@ -40,11 +40,11 @@ export async function onRequestGet({ request, env }) {
     if (auth.error) return auth.error;
     const [rows, entries] = await Promise.all([
       db(request, env, "GET", `lg_savings_plans?select=${FIELDS}&user_id=eq.${encodeURIComponent(auth.user.id)}&order=created_at.desc`),
-      db(request, env, "GET", `lg_savings_contributions?select=plan_id,amount,currency&user_id=eq.${encodeURIComponent(auth.user.id)}`)
+      db(request, env, "GET", `lg_savings_contributions?select=id,plan_id,amount,currency,contribution_date,note,verification_status,created_at&user_id=eq.${encodeURIComponent(auth.user.id)}&order=contribution_date.desc,created_at.desc`)
     ]);
     const totals = new Map();
     (entries || []).forEach(entry => totals.set(entry.plan_id, (totals.get(entry.plan_id) || 0) + Number(entry.amount || 0)));
-    return json({ ok: true, plans: (rows || []).map(plan => ({ ...plan, reported_total: Number((totals.get(plan.id) || 0).toFixed(2)) })) });
+    return json({ ok: true, plans: (rows || []).map(plan => ({ ...plan, reported_total: Number((totals.get(plan.id) || 0).toFixed(2)) })), contributions: entries || [] });
   } catch (error) { return fail(error); }
 }
 
