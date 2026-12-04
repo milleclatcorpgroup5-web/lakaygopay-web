@@ -2,8 +2,12 @@
 -- Family wallets remain internal-ledger only; this does not enable external rails.
 
 alter table public.wallets add column if not exists family_space_id uuid;
-alter table public.wallets add constraint wallets_family_space_id_fkey
-  foreign key (family_space_id) references public.lg_family_spaces(id) on delete restrict;
+do $ begin
+ if not exists(select 1 from pg_constraint where conrelid='public.wallets'::regclass and conname='wallets_family_space_id_fkey') then
+  alter table public.wallets add constraint wallets_family_space_id_fkey
+   foreign key (family_space_id) references public.lg_family_spaces(id) on delete restrict;
+ end if;
+end $;
 alter table public.wallets drop constraint if exists wallets_check;
 alter table public.wallets add constraint wallets_check check (
   (owner_user_id is not null and merchant_id is null and family_space_id is null)
@@ -14,8 +18,12 @@ create unique index if not exists wallets_family_space_currency_key
   on public.wallets(family_space_id,currency) where family_space_id is not null;
 
 alter table public.wallet_balances add column if not exists family_space_id uuid;
-alter table public.wallet_balances add constraint wallet_balances_family_space_id_fkey
- foreign key (family_space_id) references public.lg_family_spaces(id) on delete restrict;
+do $ begin
+ if not exists(select 1 from pg_constraint where conrelid='public.wallet_balances'::regclass and conname='wallet_balances_family_space_id_fkey') then
+  alter table public.wallet_balances add constraint wallet_balances_family_space_id_fkey
+   foreign key (family_space_id) references public.lg_family_spaces(id) on delete restrict;
+ end if;
+end $;
 alter table public.wallet_balances drop constraint if exists wallet_balances_owner_xor_merchant;
 alter table public.wallet_balances add constraint wallet_balances_owner_xor_merchant check (
  (owner_user_id is not null and merchant_id is null and family_space_id is null)
