@@ -48,6 +48,13 @@ export async function onRequestPost({request,env}) {
    const family=await rpc(env,auth.accessToken,"lg_family_accept_invite",{p_token_hash:await digest(raw)});
    return json({ok:true,family_space_id:family});
   }
+  if(action==="family_limit"){
+   if(!validUuid(body.family_space_id))return json({error:"INVALID_FAMILY_ID"},400);
+   const monthly=validAmount(body.monthly_limit);
+   if(!monthly)return json({error:"INVALID_LIMIT"},400);
+   const result=await rpc(env,auth.accessToken,"lg_family_set_limit",{p_family_space_id:body.family_space_id,p_monthly_limit:monthly});
+   return json({ok:result===true});
+  }
   if(action==="permissions"){
    if(!validUuid(body.family_space_id)||!validUuid(body.member_user_id))return json({error:"INVALID_MEMBER"},400);
    for(const n of ["daily_limit","monthly_limit"])if(!Number.isFinite(Number(body[n]))||Number(body[n])<0)return json({error:"INVALID_LIMIT"},400);
