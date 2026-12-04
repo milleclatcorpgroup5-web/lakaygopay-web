@@ -26,8 +26,8 @@ export async function onRequestPost({request,env}) {
   const action=String(body.action||"");
   if(action==="create"){
    const name=String(body.name||"").trim(), currency=String(body.currency||"");
-   const limit=body.monthly_limit==="0"||body.monthly_limit===0?0:validAmount(body.monthly_limit);
-   if(!name||!["HTG","USD","EUR"].includes(currency)||limit===null||limit===false)return json({error:"INVALID_FAMILY_DATA"},400);
+   const limit=validAmount(body.monthly_limit);
+   if(!name||!["HTG","USD","EUR"].includes(currency)||!limit)return json({error:"INVALID_FAMILY_DATA"},400);
    const id=await rpc(env,auth.accessToken,"lg_family_create",{p_name:name,p_currency:currency,p_monthly_limit:Number(body.monthly_limit)});
    return json({ok:true,family_space_id:id},201);
   }
