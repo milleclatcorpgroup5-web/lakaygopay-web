@@ -10,6 +10,7 @@ let currentWallets = [];
 let currentMerchants = [];
 let currentWithdrawals = [];
 let currentSavingsPlans = [];
+let currentSavingsEntries = [];
 let currentMerchantPayments = [];
 let currentCardProgram = { schema_ready: false, tiers: [], application: null };
 let currentConnectPayouts = [];
@@ -274,6 +275,7 @@ async function loadDashboard(session) {
   currentAgentStatus = results[9].status === "fulfilled" ? results[9].value : { unavailable: true };
   currentAgentCash = results[10].status === "fulfilled" ? results[10].value : { sent: [], incoming: [] };
   currentSavingsPlans = results[11].status === "fulfilled" ? (results[11].value.plans || []) : [];
+  currentSavingsEntries = results[11].status === "fulfilled" ? (results[11].value.contributions || []) : [];
   const ownedMerchantIds = new Set(currentMerchants.map(function (merchant) { return merchant.id; }));
   currentMerchantPayments = paymentRecords.filter(function (payment) {
     return ownedMerchantIds.has(payment.merchant_id);
@@ -340,8 +342,10 @@ function renderSavingsCalendar(){
   for(let i=0;i<first;i++){const e=document.createElement("span");e.className="calendar-blank";grid.append(e);}
   for(let d=1;d<=days;d++){const cell=document.createElement("span");cell.className="calendar-day";const b=document.createElement("b");b.textContent=String(d);cell.append(b);const date=new Date(year,month,d);
     const due=currentSavingsPlans.some(p=>{if(p.status!=="active"||p.frequency==="flexible")return false;const start=new Date(p.created_at);if(date<new Date(start.getFullYear(),start.getMonth(),start.getDate()))return false;if(p.target_date&&date>new Date(p.target_date+"T00:00:00"))return false;if(p.frequency==="daily")return true;if(p.frequency==="weekly")return date.getDay()===start.getDay();return date.getDate()===Math.min(start.getDate(),new Date(year,month+1,0).getDate());});
-    if(due){cell.classList.add("calendar-due");cell.title="Kontribisyon prevwa";}if(d===now.getDate())cell.classList.add("calendar-today");grid.append(cell);}
+    if(due){cell.classList.add("calendar-due");cell.title="Kontribisyon prevwa";}const hasEntry=currentSavingsEntries.some(e=>e.contribution_date===`${year}-${String(month+1).padStart(2,"0")}-${String(d).padStart(2,"0")}`);if(hasEntry){cell.classList.add("calendar-recorded");cell.title=(cell.title?cell.title+" · ":"")+"Kontribisyon anrejistre";}if(d===now.getDate())cell.classList.add("calendar-today");grid.append(cell);}
   node.append(grid);
+  const history=$("#savingsContributionHistory");
+  if(history){history.replaceChildren();if(!currentSavingsEntries.length){const empty=document.createElement("p");empty.className="field-hint";empty.textContent="Pa gen kontribisyon anrejistre pou kounye a.";history.append(empty);}else{currentSavingsEntries.slice(0,30).forEach(function(entry){const row=document.createElement("div");row.className="activity-item";const name=document.createElement("strong");const plan=currentSavingsPlans.find(p=>p.id===entry.plan_id);name.textContent=(plan?plan.title:"Épargne")+" · "+formatMoney(entry.amount,entry.currency)+" "+entry.currency;const date=document.createElement("span");date.className="field-hint";date.textContent=entry.contribution_date+" · Deklarasyon pèsonèl, pa verifye";row.append(name,date);if(entry.note){const note=document.createElement("span");note.className="field-hint";note.textContent=entry.note;row.append(note);}history.append(row);});}}
 }
 function renderConnectPayouts() {
   const section = $("#connectPayoutsSection");
@@ -1949,7 +1953,7 @@ function wireForms() {
 function wireActions() {
   const entryDate=$("#savingsEntryDate"); if(entryDate) entryDate.value=new Date().toISOString().slice(0,10);
   const entryForm=$("#savingsContributionForm");
-  if(entryForm) $("#savingsContributionForm").addEventListener("submit",async function(event){event.preventDefault();const button=$("#savingsEntrySubmit");button.disabled=true;message("#savingsEntryNotice","Ap anrejistre montan ou deklare a…","");try{await api("/api/savings/contributions",{method:"POST",body:{plan_id:$("#savingsEntryPlan").value,amount:$("#savingsEntryAmount").value,contribution_date:$("#savingsEntryDate").value,note:$("#savingsEntryNote").value.trim()||null}});entryForm.reset();$("#savingsEntryDate").value=new Date().toISOString().slice(0,10);const result=await api("/api/savings/plans");currentSavingsPlans=result.plans||[];renderSavingsPlans();message("#savingsEntryNotice","Kontribisyon an ajoute nan rejis pèsonèl ou; li pa chanje balans bous la.","success");}catch(error){message("#savingsEntryNotice",translateError(error.code||error.message),"error");}finally{button.disabled=false;}});
+  if(entryForm) $("#savingsContributionForm").addEventListener("submit",async function(event){event.preventDefault();const button=$("#savingsEntrySubmit");button.disabled=true;message("#savingsEntryNotice","Ap anrejistre montan ou deklare a…","");try{await api("/api/savings/contributions",{method:"POST",body:{plan_id:$("#savingsEntryPlan").value,amount:$("#savingsEntryAmount").value,contribution_date:$("#savingsEntryDate").value,note:$("#savingsEntryNote").value.trim()||null}});entryForm.reset();$("#savingsEntryDate").value=new Date().toISOString().slice(0,10);const result=await api("/api/savings/plans");currentSavingsPlans=result.plans||[];currentSavingsEntries=result.contributions||[];renderSavingsPlans();message("#savingsEntryNotice","Kontribisyon an ajoute nan rejis pèsonèl ou; li pa chanje balans bous la.","success");}catch(error){message("#savingsEntryNotice",translateError(error.code||error.message),"error");}finally{button.disabled=false;}});
   $("#merchantQuickLink").addEventListener("click", function () {
     const workspace = $("#merchantWorkspace");
     if (!workspace || workspace.hidden) return;
