@@ -6,7 +6,7 @@ const CATEGORIES = new Set([
 ]);
 
 function clean(value, max) {
-  return typeof value === "string" ? value.trim().replace(/\\s+/g, " ") : "";
+  return typeof value === "string" ? value.trim().replace(/\s+/g, " ") : "";
 }
 
 export async function onRequestPost({ request, env }) {
@@ -34,7 +34,7 @@ export async function onRequestPost({ request, env }) {
 
     if (organization.length < 2) return json({ error: "ORGANIZATION_REQUIRED" }, 400);
     if (contactName.length < 2) return json({ error: "CONTACT_NAME_REQUIRED" }, 400);
-    if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]{2,}$/.test(email)) return json({ error: "VALID_EMAIL_REQUIRED" }, 400);
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return json({ error: "VALID_EMAIL_REQUIRED" }, 400);
     if (phone.length < 7 || !/^[+0-9 ()-]+$/.test(phone)) return json({ error: "VALID_PHONE_REQUIRED" }, 400);
     if (country.length < 2) return json({ error: "COUNTRY_REQUIRED" }, 400);
     if (!CATEGORIES.has(category)) return json({ error: "INVALID_PARTNER_CATEGORY" }, 400);
