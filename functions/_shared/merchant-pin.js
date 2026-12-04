@@ -71,5 +71,5 @@ export async function assertMerchantPin(env, userId, pin) {
   }
   if (attempt[0].is_locked) fail("MERCHANT_PIN_TEMPORARILY_LOCKED", 423);
   if (!valid) fail("MERCHANT_PIN_INVALID", 401);
-  return true;
+  return record.pin_hash;
 }
