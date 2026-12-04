@@ -1,0 +1,30 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+const read=(path)=>readFileSync(new URL(path,import.meta.url),"utf8");
+test("global savings admin controls are server-authorized and MFA protected",()=>{
+ const api=read("../functions/api/admin/savings.js");
+ const html=read("../public/admin/index.html");
+ const js=read("../public/admin/admin.js");
+ const migration=read("../superbase/migrations/202612040004_savings_admin_controls.sql");
+ assert.match(api,/requireAdminRoles\(request,env,\["finance_admin","risk_admin"\]/);
+ assert.match(api,/requireFreshMfa:true/);
+ assert.match(api,/admin_update_savings_settings/);
+ assert.match(html,/id="adminSavingsControlPanel"/);
+ assert.match(html,/id="savingsAdminEnabled"/);
+ assert.match(html,/id="savingsAdminEntriesEnabled"/);
+ assert.match(js,/requireMfaForAdminAction\(\)/);
+ assert.match(js,/loadAdminSavings\(session\)/);
+ assert.match(migration,/force row level security/i);
+ assert.match(migration,/grant execute on function public\.admin_savings_overview\(\) to service_role/i);
+ assert.match(migration,/grant execute on function public\.admin_update_savings_settings\(boolean,boolean,uuid\) to service_role/i);
+ assert.match(migration,/lg_savings_admin_audit/);
+});
+test("global savings switches are enforced by customer APIs without changing wallet ledger",()=>{
+ const plans=read("../functions/api/savings/plans.js");
+ const entries=read("../functions/api/savings/contributions.js");
+ assert.match(plans,/if\(!settings\.savings_enabled\)/);
+ assert.match(entries,/!settings\.savings_enabled\|\|!settings\.allow_self_reported_entries/);
+ assert.match(entries,/verification_status:"self_reported"/);
+ assert.doesNotMatch(entries,/wallet_balances|ledger_entries|transfer_funds/);
+});
