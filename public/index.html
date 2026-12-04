@@ -458,7 +458,8 @@
 
     <section id="savingsSection" class="surface-card">
       <div class="section-heading"><div><p class="eyebrow">KANÈ SA · EKONOMI PÈSONÈL</p><h2>Objektif ekonomi mwen</h2></div><span class="subtle-tag">MODIL LAKAYGOPAY</span></div>
-      <p class="field-hint">Kreye yon objektif presi oswa yon kès épargne lib pou mete lajan de kote. Kalandriye a montre dat prevwa. Montan ou anrejistre se deklarasyon pèsonèl, li pa depo verifye ni mouvman bous.</p>\n      <label>Kalite ekonomi<select id="savingsKind"><option value="goal">Ekonomi pou yon objektif</option><option value="free">Épargne lib</option></select></label>
+      <p class="field-hint">Kreye yon objektif presi oswa yon kès épargne lib pou mete lajan de kote. Kalandriye a montre dat prevwa. Montan ou anrejistre se deklarasyon pèsonèl, li pa depo verifye ni mouvman bous.</p>
+      <label>Kalite ekonomi<select id="savingsKind"><option value="goal">Ekonomi pou yon objektif</option><option value="free">Épargne lib</option></select></label>
       <form id="savingsPlanForm" class="form-stack">
         <label>Non objektif la<input id="savingsTitle" maxlength="80" required placeholder="Egzanp: Frè lekòl"></label>
         <label>Deskripsyon (opsyonèl)<textarea id="savingsDescription" maxlength="500" rows="2"></textarea></label>
@@ -468,7 +469,18 @@
         <button id="savingsCreateButton" class="button button-secondary full" type="submit">Kreye objektif ekonomi</button>
       </form>
       <div id="savingsNotice" class="notice" role="status" aria-live="polite"></div>
-      <div id="savingsPlanList" class="compact-list"><div class="empty-state">Ap chaje objektif ekonomi yo…</div></div>
+      <h3>Kalandriye ekonomi</h3>
+      <p class="field-hint">Mak yo montre jou kontribisyon prevwa selon frekans lan; pa gen depo otomatik.</p>
+      <div id="savingsCalendar" class="savings-calendar"></div>
+      <h3>Anrejistre lajan ou mete sou kote</h3>
+      <form id="savingsContributionForm" class="form-stack">
+        <label>Kès oswa objektif<select id="savingsEntryPlan" required></select></label>
+        <div class="field-row"><label>Montan<input id="savingsEntryAmount" type="number" min="0.01" step="0.01" required></label><label>Dat<input id="savingsEntryDate" type="date" required></label></div>
+        <label>Nòt (opsyonèl)<input id="savingsEntryNote" maxlength="200"></label>
+        <button id="savingsEntrySubmit" class="button button-secondary full" type="submit">Anrejistre kontribisyon</button>
+      </form>
+      <div id="savingsEntryNotice" class="notice" role="status" aria-live="polite"></div>
+      <div id="savingsPlanList" class="compact-list"><div class="empty-state">Ap chaje ekonomi yo…</div></div>
     </section>
 
     <section id="activitySection" class="surface-card">
