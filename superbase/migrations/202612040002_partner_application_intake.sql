@@ -127,8 +127,8 @@ begin
          updated_at=now()
    where id=p_application_id;
 
-  insert into public.audit_logs(actor_user_id,action,resource_type,resource_id,metadata)
-  values(p_admin_user_id,'partner_application.'||p_decision,'partner_application',p_application_id,
+  insert into public.audit_logs(actor_user_id,action,resource_type,resource_id,outcome,metadata)
+  values(p_admin_user_id,'partner_application.'||p_decision,'partner_application',p_application_id,'success',
     jsonb_build_object('previous_status',v_application.status,'integration_activation',false));
 
   return jsonb_build_object('id',p_application_id,'status',p_decision,'integration_activated',false);
