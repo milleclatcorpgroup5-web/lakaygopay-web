@@ -41,3 +41,16 @@ test("Merchant PIN routes exist without exposing PIN hashes", async () => {
   assert.doesNotMatch(status, /pin_hash:\s*record/);
   assert.match(verify, /assertMerchantPin/);
 });
+
+test("Personal savings space is gated by the existing four-digit customer PIN", async () => {
+  const [html, app] = await Promise.all([
+    read("public/index.html"),
+    read("public/app.js")
+  ]);
+  assert.ok(html.includes('id="savingsUnlockForm"'));
+  assert.ok(html.includes('id="savingsLockedContent" hidden'));
+  assert.ok(html.includes('id="savingsUnlockPin"'));
+  assert.match(app, /api\("\/api\/pin\/verify"/);
+  assert.match(app, /savingsLockedContent/);
+  assert.match(app, /Promise\.resolve\(\{ plans: \[\], contributions: \[\] \}\)/);
+});
