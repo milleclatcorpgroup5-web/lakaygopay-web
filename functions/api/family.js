@@ -36,7 +36,7 @@ export async function onRequestPost({request,env}) {
    const email=String(body.email||"").trim().toLowerCase();
    const role=String(body.role||"member");
    const daily=String(body.daily_limit??"0"), monthly=String(body.monthly_limit??"0");
-   const nonNegative=/^(?:0|[1-9]\\d{0,17})(?:\\.\\d{1,2})?$/;
+   const nonNegative=/^(?:0|[1-9][0-9]{0,17})(?:[.][0-9]{1,2})?$/;
    if(!email||!["member","guardian","teen"].includes(role)||!nonNegative.test(daily)||!nonNegative.test(monthly))return json({error:"INVALID_INVITATION"},400);
    const raw=token(), tokenHash=await digest(raw);
    const id=await rpc(env,auth.accessToken,"lg_family_invite",{p_family_space_id:body.family_space_id,p_email:email,p_role:role,p_daily_limit:daily,p_monthly_limit:monthly,p_token_hash:tokenHash});
@@ -58,12 +58,14 @@ export async function onRequestPost({request,env}) {
   }
   if(action==="permissions"){
    if(!validUuid(body.family_space_id)||!validUuid(body.member_user_id))return json({error:"INVALID_MEMBER"},400);
-   const daily=String(body.daily_limit??"0"), monthly=String(body.monthly_limit??"0");\n   const nonNegative=/^(?:0|[1-9]\\d{0,17})(?:\\.\\d{1,2})?$/;\n   if(!nonNegative.test(daily)||!nonNegative.test(monthly))return json({error:"INVALID_LIMIT"},400);
+   const daily=String(body.daily_limit??"0"), monthly=String(body.monthly_limit??"0");
+   const nonNegative=/^(?:0|[1-9][0-9]{0,17})(?:[.][0-9]{1,2})?$/;
+   if(!nonNegative.test(daily)||!nonNegative.test(monthly))return json({error:"INVALID_LIMIT"},400);
    const result=await rpc(env,auth.accessToken,"lg_family_set_member_permissions",{
     p_family_space_id:body.family_space_id,p_member_user_id:body.member_user_id,
     p_can_view:body.can_view_activity===true,p_can_request:body.can_request_payment===true,
-    p_can_spend:body.can_spend===true,p_daily_limit:Number(body.daily_limit),
-    p_monthly_limit:Number(body.monthly_limit),p_status:String(body.status||"active")
+    p_can_spend:body.can_spend===true,p_daily_limit:daily,
+    p_monthly_limit:monthly,p_status:String(body.status||"active")
    });
    return json({ok:result===true});
   }
