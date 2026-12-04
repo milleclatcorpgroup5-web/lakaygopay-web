@@ -9,6 +9,7 @@ let currentProfile = null;
 let currentWallets = [];
 let currentMerchants = [];
 let currentWithdrawals = [];
+let currentSavingsPlans = [];
 let currentMerchantPayments = [];
 let currentCardProgram = { schema_ready: false, tiers: [], application: null };
 let currentConnectPayouts = [];
@@ -249,7 +250,8 @@ async function loadDashboard(session) {
     // Do not poll the closed endpoint on every dashboard load.
     Promise.resolve({ payouts: [] }),
     api("/api/agents/status"),
-    api("/api/agent-cash-withdrawals")
+    api("/api/agent-cash-withdrawals"),
+    api("/api/savings/plans")
   ]);
   if (results[0].status === "rejected") throw results[0].reason;
   if (results[1].status === "rejected") throw results[1].reason;
@@ -265,6 +267,7 @@ async function loadDashboard(session) {
   currentConnectPayouts = results[8].status === "fulfilled" ? (results[8].value.payouts || []) : [];
   currentAgentStatus = results[9].status === "fulfilled" ? results[9].value : { unavailable: true };
   currentAgentCash = results[10].status === "fulfilled" ? results[10].value : { sent: [], incoming: [] };
+  currentSavingsPlans = results[11].status === "fulfilled" ? (results[11].value.plans || []) : [];
   const ownedMerchantIds = new Set(currentMerchants.map(function (merchant) { return merchant.id; }));
   currentMerchantPayments = paymentRecords.filter(function (payment) {
     return ownedMerchantIds.has(payment.merchant_id);
@@ -282,6 +285,7 @@ async function loadDashboard(session) {
   renderAgentCashRequests(currentAgentCash);
   renderMerchants(session);
   renderWithdrawals(currentWithdrawals);
+  renderSavingsPlans();
   renderMerchantPayments(currentMerchantPayments);
   renderActivity(activity);
   renderPinState(results[4]);
@@ -298,6 +302,37 @@ async function loadDashboard(session) {
 }
 
 
+
+
+function renderSavingsPlans() {
+  const list = $("#savingsPlanList");
+  if (!list) return;
+  list.replaceChildren();
+  if (!currentSavingsPlans.length) {
+    const empty = document.createElement("div"); empty.className = "empty-state";
+    empty.textContent = "Ou poko kreye objektif ekonomi. Sèvi ak fòm ki anlè a pou kòmanse.";
+    list.append(empty); return;
+  }
+  currentSavingsPlans.forEach(function(plan) {
+    const card = document.createElement("article"); card.className = "activity-item";
+    const heading = document.createElement("div"); heading.className = "activity-main";
+    const title = document.createElement("strong"); title.textContent = plan.title;
+    const details = document.createElement("span"); details.className = "field-hint";
+    details.textContent = "Objektif: " + formatMoney(plan.goal_amount, plan.currency) + " " + plan.currency +
+      " · " + ({daily:"Chak jou",weekly:"Chak semèn",monthly:"Chak mwa",flexible:"Lè m kapab"}[plan.frequency] || plan.frequency) +
+      (plan.target_date ? " · Dat: " + plan.target_date : "");
+    heading.append(title, details);
+    const status = document.createElement("span"); status.className = "status-pill " + (plan.status === "active" ? "active" : "pending");
+    status.textContent = plan.status === "active" ? "Aktif" : plan.status === "paused" ? "An poz" : "Achive";
+    card.append(heading, status);
+    if (plan.status === "active" || plan.status === "paused") {
+      const button = document.createElement("button"); button.type = "button"; button.className = "button button-quiet";
+      button.dataset.savingsPlanId = plan.id; button.dataset.savingsNextStatus = plan.status === "active" ? "paused" : "active";
+      button.textContent = plan.status === "active" ? "Mete an poz" : "Reaktive"; card.append(button);
+    }
+    list.append(card);
+  });
+}
 
 function renderConnectPayouts() {
   const section = $("#connectPayoutsSection");
@@ -1849,6 +1884,24 @@ function wireForms() {
   $("#qrScanButton").addEventListener("click", startQrScanner);
   $("#qrStopScanButton").addEventListener("click", stopQrScanner);
 
+  const savingsForm = $("#savingsPlanForm");
+  if (savingsForm) savingsForm.addEventListener("submit", async function(event) {
+    event.preventDefault(); const button = $("#savingsCreateButton"); button.disabled = true;
+    message("#savingsNotice", "Ap anrejistre objektif ekonomi a…", "");
+    try {
+      await api("/api/savings/plans", { method: "POST", body: {
+        title: $("#savingsTitle").value.trim(), description: $("#savingsDescription").value.trim() || null,
+        currency: $("#savingsCurrency").value, goal_amount: $("#savingsGoalAmount").value,
+        planned_contribution: $("#savingsContribution").value || null, frequency: $("#savingsFrequency").value,
+        target_date: $("#savingsTargetDate").value || null
+      }});
+      savingsForm.reset(); $("#savingsCurrency").value = "HTG"; $("#savingsFrequency").value = "flexible";
+      const result = await api("/api/savings/plans"); currentSavingsPlans = result.plans || []; renderSavingsPlans();
+      message("#savingsNotice", "Objektif ekonomi a kreye. Pa gen lajan ki deplase oswa kredite.", "success");
+    } catch(error) { message("#savingsNotice", translateError(error.code || error.message), "error"); }
+    finally { button.disabled = false; }
+  });
+
 }
 function wireActions() {
   $("#merchantQuickLink").addEventListener("click", function () {
@@ -1863,6 +1916,16 @@ function wireActions() {
     $("#clientWorkspace")?.scrollIntoView({ behavior: "smooth", block: "start" });
   });
 
+
+  $("#savingsPlanList")?.addEventListener("click", async function(event) {
+    const button = event.target.closest("[data-savings-plan-id]"); if (!button) return;
+    button.disabled = true;
+    try {
+      await api("/api/savings/plans", { method: "PATCH", body: { id: button.dataset.savingsPlanId, status: button.dataset.savingsNextStatus }});
+      const result = await api("/api/savings/plans"); currentSavingsPlans = result.plans || []; renderSavingsPlans();
+      message("#savingsNotice", "Estati objektif ekonomi a mete ajou.", "success");
+    } catch(error) { message("#savingsNotice", translateError(error.code || error.message), "error"); button.disabled = false; }
+  });
   $("#walletGrid").addEventListener("click", async function (event) {
     const button = event.target.closest("[data-copy-wallet]");
     if (!button) return;
