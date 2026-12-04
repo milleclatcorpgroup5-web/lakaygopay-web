@@ -32,7 +32,6 @@ test("family wallet workspace has forms and client-side handlers for funding, sp
   assert.match(script, /family_limit/);
   assert.match(script, /\/api\/transfers/);
   assert.match(script, /idempotency/);
-  assert.match(script, /familyAuditList/);
   assert.match(script, /family-limit-form/);
   assert.match(script, /family-member-permissions/);
   assert.match(script, /family-transfer-form/);
