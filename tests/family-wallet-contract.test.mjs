@@ -44,3 +44,17 @@ test("family spending remains subject to transaction PIN and does not expose ext
   assert.match(api, /requireUser\(request,env\)/);
   assert.doesNotMatch(api, /service_role|SUPABASE_SERVICE_ROLE_KEY/);
 });
+
+
+test("family wallet is a dedicated responsive customer workspace screen", () => {
+  const workspace = read("../public/workspace-ui.js");
+  const styles = read("../public/workspace-ui.css");
+  assert.match(workspace, /\["family","familyTitle"\]/);
+  assert.match(workspace, /family:\["familyWalletSection","familySendSection"\]/);
+  assert.match(workspace, /\["family","♧","family"\]/);
+  assert.match(workspace, /familyAction/);
+  assert.match(workspace, /personalReceiveLookupSection/);
+  assert.match(workspace, /partnerCenterSection/);
+  assert.match(styles, /data-lgp-screen-panel="family"/);
+  assert.match(styles, /overflow-x:auto/);
+});
