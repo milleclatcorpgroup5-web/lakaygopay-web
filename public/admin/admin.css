@@ -942,3 +942,5 @@ body:before{
  .admin-quick-nav{gap:6px}
  .admin-quick-nav a{font-size:10px;padding:8px 11px}
 }
+
+.partner-admin-list{display:grid;gap:12px;margin-top:14px}.partner-admin-card{display:grid;gap:9px;padding:17px;border:1px solid var(--line);border-radius:14px;background:#fff}.partner-admin-card h3{margin:0;color:var(--navy);font-size:16px}.partner-admin-contact,.partner-admin-summary{margin:0;color:var(--muted);font-size:12px;line-height:1.65;overflow-wrap:anywhere}.partner-admin-card>a{color:var(--teal);font-size:12px;overflow-wrap:anywhere}.partner-admin-state{justify-self:start;padding:6px 9px;border-radius:999px;background:#fff5df;color:#85611b;font-size:10px;font-weight:850}.partner-admin-actions{display:flex;flex-wrap:wrap;gap:8px;padding-top:4px}.partner-admin-actions .button{font-size:11px;padding:9px 11px}@media(max-width:560px){.partner-admin-actions{display:grid;grid-template-columns:1fr 1fr}.partner-admin-actions .button{width:100%}}

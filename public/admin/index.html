@@ -7,7 +7,7 @@
   <meta name="theme-color" content="#071421">
   <title>LakayGoPay — Executive Control Center</title>
   <link rel="icon" href="/assets/icon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="/admin/admin.css?v=20261125-role-workspaces-02">
+  <link rel="stylesheet" href="/admin/admin.css?v=20261204-partner-intake-01">
   <link rel="stylesheet" href="/workspace-ui.css?v=20261126-reference-layout-04">
 </head>
 <body>
@@ -594,7 +594,12 @@
       <div id="connectAppsList" class="system-health-list" aria-live="polite"></div>
     </section>
 
-    <section class="business-plan-section">
+    <section class="surface-card partner-admin-panel" id="adminPartnerIntakePanel" hidden>
+<div class="section-head"><div><p class="eyebrow">PARTNER RELATIONS · KONTWÒL AK RISK</p><h2>Demann patenarya yo</h2></div><button id="partnerApplicationsRefresh" class="button button-quiet" type="button">Rafrechi demann yo</button></div>
+<p class="muted small">Se sèlman Admin, Risk Admin ak Super Admin ki ka wè demann yo. Desizyon mande MFA fre epi antre nan audit. Apwobasyon pa aktive okenn koneksyon finansye oswa API.</p>
+<div id="partnerApplicationsNotice" class="notice" role="status" aria-live="polite">Ap tann verifikasyon MFA.</div><div id="partnerApplicationsList" class="partner-admin-list" aria-live="polite"></div>
+</section>
+<section class="business-plan-section">
       <div class="section-head business-plan-heading">
         <div><p class="eyebrow">PLAN BIZNIS · BENCHMARK OFISYÈL MONCASH</p><h2>Griy tarif, sèvis ak limit</h2></div>
         <span class="read-only-tag">REFERANS KONPAREZON · PA AKTIVE</span>

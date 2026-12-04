@@ -137,6 +137,9 @@ function explainError(code) {
     MFA_FACTOR_LIMIT_REACHED: "Limit kantite authenticator sekou yo rive. Pa efase yon aparèy verifye san plan rekiperasyon.",
     CONNECT_DATABASE_UNAVAILABLE: "Tab Connect yo poko disponib. Verifye migrasyon LakayGoPay Connect la.",
     CONNECT_NOT_AVAILABLE: "LakayGoPay Connect la an poz nan Production pandan n ap mete Sandbox izole a an sekirite.",
+    PARTNER_APPLICATIONS_UNAVAILABLE: "Lis demann patenarya yo pa disponib. Verifye migrasyon Partner Intake la nan Supabase.",
+    PARTNER_REVIEW_UNAVAILABLE: "Nou pa t kapab anrejistre desizyon an. Verifye migrasyon ak dwa aksè yo.",
+    PARTNER_APPLICATION_NOT_REVIEWABLE: "Demann sa a deja fèmen oswa li pa kapab resevwa yon lòt desizyon.",
     TEST_CREDITS_DISABLED_IN_PRODUCTION: "Kredi tès yo dezaktive nan Production. Yo ap disponib sèlman nan Sandbox izole a.",
     CONNECT_APP_NOT_FOUND: "Nou pa jwenn aplikasyon patnè sa a.",
     CONNECT_APP_NOT_PENDING: "Aplikasyon an pa nan estati pou resevwa desizyon sa a.",
@@ -290,8 +293,10 @@ async function loadOverview(session) {
   $("#adminTeamPanel").hidden = !isSuper;
   const canManageCardLimits = isSuper || roleSet.has("risk_admin");
   const canManageConnect = isSuper || roleSet.has("risk_admin") || roleSet.has("finance_admin");
+  const canManagePartners = isSuper || roleSet.has("admin") || roleSet.has("risk_admin");
   $("#adminCardProgramPanel").hidden = !canManageCardLimits;
   $("#adminConnectPanel").hidden = !canManageConnect;
+  $("#adminPartnerIntakePanel").hidden = !canManagePartners;
   $("#adminSecretariatPanel").hidden = !canSeeSecretariat;
   $("#adminAnalyticsPanel").hidden = !canSeeAnalytics;
   $("#systemHealthPanel").hidden = !canSeeSystemHealth;
@@ -334,6 +339,7 @@ async function loadOverview(session) {
     if (canSeeAnalytics) setNotice("#analyticsNotice", lockMessage, "");
     if (canManageCardLimits) setNotice("#cardLimitNotice", lockMessage, "");
     if (canManageConnect) setNotice("#connectAppsNotice", lockMessage, "");
+    if (canManagePartners) setNotice("#partnerApplicationsNotice", lockMessage, "");
     if (canSeeSystemHealth) setNotice("#systemHealthNotice", lockMessage, "error");
     if (canSeeLogs) setNotice("#liveLogsNotice", "Verifikasyon MFA obligatwa anvan ou kapab konsilte Logs Live.", "error");
     setNotice("#dashboardNotice", "Aksè bazik la konfime. KPI yo ak tout done operasyonèl, finansye, ekip ak sekretarya rete kache jiskaske ou verifye TOTP nan kat “Verifikasyon MFA”.", "");
@@ -360,6 +366,7 @@ async function loadOverview(session) {
   if (isSuper) moduleLoads.push(loadTeamRoles(session));
   if (canManageCardLimits) moduleLoads.push(loadCardLimitAssignments(session));
   if (canManageConnect) moduleLoads.push(loadConnectApps(session));
+  if (canManagePartners) moduleLoads.push(loadPartnerApplications(session));
   if (canSeeSecretariat) moduleLoads.push(loadSecretariatItems(session));
   await Promise.allSettled(moduleLoads);
   if (canSeeLogs && liveLogsReady) startLiveLogs(session); else stopLiveLogs();
@@ -1659,6 +1666,29 @@ function renderCardLimitAssignments(rows) {
   });
 }
 
+const PARTNER_CATEGORY_LABELS={bank_financial:"Bank / enstitisyon finansye",card_network:"Visa / Mastercard / kat",mobile_money:"MonCash / NatCash",merchant_platform:"Machann / platfòm dijital",api_technology:"API / POS / teknoloji",risk_compliance:"Risk / konfòmite / cybersecurity",agent_distribution:"Ajan / distribisyon",cloud_infrastructure:"Cloud / enfrastrikti",other:"Lòt"};
+function renderPartnerApplications(rows){
+ const list=$("#partnerApplicationsList");if(!list)return;list.replaceChildren();
+ if(!rows.length){const empty=document.createElement("p");empty.className="muted small";empty.textContent="Pa gen demann patenarya ki an atant.";list.append(empty);return;}
+ rows.forEach(item=>{
+  const card=document.createElement("article");card.className="partner-admin-card";
+  const title=document.createElement("h3");title.textContent=item.organization||"Òganizasyon san non";
+  const meta=document.createElement("p");meta.className="muted small";meta.textContent=(PARTNER_CATEGORY_LABELS[item.category]||item.category)+" · "+(item.country||"Peyi pa presize")+" · "+new Date(item.created_at).toLocaleString("fr-HT");
+  const contact=document.createElement("p");contact.className="partner-admin-contact";contact.textContent=(item.contact_name||"Kontak")+" · "+(item.email||"")+" · "+(item.phone||"");
+  const summary=document.createElement("p");summary.className="partner-admin-summary";summary.textContent=item.summary||"";
+  const link=document.createElement("a");link.href=item.website||("mailto:"+encodeURIComponent(item.email||""));link.target="_blank";link.rel="noopener noreferrer";link.textContent=item.website||item.email||"Pa gen sit entènèt";
+  const state=document.createElement("span");state.className="partner-admin-state";state.textContent="ESTATI: "+String(item.status||"").toUpperCase();
+  const actions=document.createElement("div");actions.className="partner-admin-actions";
+  [["under_review","Mete an egzamen"],["needs_info","Mande plis enfòmasyon"],["approved","Apwouve demann"],["rejected","Refize demann"]].forEach(([decision,label])=>{const button=document.createElement("button");button.type="button";button.className="button "+(decision==="rejected"?"button-quiet":"button-primary");button.textContent=label;button.dataset.partnerDecision=decision;button.dataset.partnerApplicationId=item.id;actions.append(button);});
+  card.append(title,meta,contact,summary,link,state,actions);list.append(card);
+ });
+}
+async function loadPartnerApplications(session){
+ setNotice("#partnerApplicationsNotice","Ap chaje demann patenarya yo…","");
+ try{const data=await adminRequest("/api/admin/partners",session);const rows=Array.isArray(data.applications)?data.applications:[];renderPartnerApplications(rows);setNotice("#partnerApplicationsNotice",rows.length+" demann patenarya an atant. Apwobasyon pa aktive okenn entegrasyon.","success");}
+ catch(error){renderPartnerApplications([]);setNotice("#partnerApplicationsNotice",explainError(error.code||error.message),"error");}
+}
+
 function renderConnectApps(rows) {
   const list = $("#connectAppsList");
   if (!list) return;
@@ -2480,6 +2510,18 @@ async function boot() {
   });
 
 
+
+  $("#partnerApplicationsRefresh").addEventListener("click",async()=>{const session=await currentSession();if(session)await loadPartnerApplications(session);});
+  $("#partnerApplicationsList").addEventListener("click",async(event)=>{
+    const button=event.target.closest("[data-partner-decision]");if(!button)return;
+    const decision=button.dataset.partnerDecision;
+    const labels={under_review:"mete an egzamen",needs_info:"mande plis enfòmasyon",approved:"apwouve demann lan san aktive entegrasyon",rejected:"refize demann lan"};
+    if(!window.confirm("Ou konfime desizyon sa a: "+labels[decision]+"?"))return;
+    const note=window.prompt("Nòt revizyon (opsyonèl):","")||"";button.disabled=true;
+    try{const session=await requireMfaForAdminAction();if(!session)return;await adminRequest("/api/admin/partners/review",session,{application_id:button.dataset.partnerApplicationId,decision,admin_note:note.slice(0,1000)});setNotice("#partnerApplicationsNotice","Desizyon an anrejistre nan audit. Pa gen entegrasyon ki aktive.","success");await loadPartnerApplications(session);}
+    catch(error){setNotice("#partnerApplicationsNotice",explainError(error.code||error.message),"error");if(error.code==="MFA_REQUIRED")setNotice("#adminMfaStatus","Sesyon MFA a ekspire. Verifye TOTP ankò.","error");}
+    finally{button.disabled=false;}
+  });
 
   $("#connectAppsRefresh").addEventListener("click", async () => {
     const session = await currentSession();
