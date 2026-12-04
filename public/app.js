@@ -311,35 +311,38 @@ async function loadDashboard(session) {
 
 
 function renderSavingsPlans() {
-  const list = $("#savingsPlanList");
-  if (!list) return;
-  list.replaceChildren();
-  if (!currentSavingsPlans.length) {
-    const empty = document.createElement("div"); empty.className = "empty-state";
-    empty.textContent = "Ou poko kreye objektif ekonomi. Sèvi ak fòm ki anlè a pou kòmanse.";
-    list.append(empty); return;
+  const list=$("#savingsPlanList"); if(!list)return; list.replaceChildren();
+  const select=$("#savingsEntryPlan"); if(select){ select.replaceChildren(); }
+  if(!currentSavingsPlans.length){
+    const empty=document.createElement("div"); empty.className="empty-state"; empty.textContent="Ou poko kreye yon espas ekonomi. Kòmanse ak yon objektif oswa yon kès ekonomi lib."; list.append(empty);
   }
-  currentSavingsPlans.forEach(function(plan) {
-    const card = document.createElement("article"); card.className = "activity-item";
-    const heading = document.createElement("div"); heading.className = "activity-main";
-    const title = document.createElement("strong"); title.textContent = plan.title;
-    const details = document.createElement("span"); details.className = "field-hint";
-    details.textContent = "Objektif: " + formatMoney(plan.goal_amount, plan.currency) + " " + plan.currency +
-      " · " + ({daily:"Chak jou",weekly:"Chak semèn",monthly:"Chak mwa",flexible:"Lè m kapab"}[plan.frequency] || plan.frequency) +
-      (plan.target_date ? " · Dat: " + plan.target_date : "");
-    heading.append(title, details);
-    const status = document.createElement("span"); status.className = "status-pill " + (plan.status === "active" ? "active" : "pending");
-    status.textContent = plan.status === "active" ? "Aktif" : plan.status === "paused" ? "An poz" : "Achive";
-    card.append(heading, status);
-    if (plan.status === "active" || plan.status === "paused") {
-      const button = document.createElement("button"); button.type = "button"; button.className = "button button-quiet";
-      button.dataset.savingsPlanId = plan.id; button.dataset.savingsNextStatus = plan.status === "active" ? "paused" : "active";
-      button.textContent = plan.status === "active" ? "Mete an poz" : "Reaktive"; card.append(button);
-    }
+  currentSavingsPlans.forEach(function(plan){
+    if(select){const option=document.createElement("option");option.value=plan.id;option.textContent=plan.title+" ("+plan.currency+")";select.append(option);}
+    const card=document.createElement("article");card.className="activity-item";
+    const heading=document.createElement("div");heading.className="activity-main";
+    const title=document.createElement("strong");title.textContent=plan.title;
+    const detail=document.createElement("span");detail.className="field-hint";
+    detail.textContent=(plan.savings_kind==="free"?"Épargne lib":"Objektif: "+formatMoney(plan.goal_amount,plan.currency)+" "+plan.currency)+" · "+({daily:"Chak jou",weekly:"Chak semèn",monthly:"Chak mwa",flexible:"Lè m kapab"}[plan.frequency]||plan.frequency)+(plan.target_date?" · Dat: "+plan.target_date:"");
+    heading.append(title,detail);card.append(heading);
+    const declared=document.createElement("span");declared.className="field-hint";declared.textContent="Kontribisyon ou deklare: "+formatMoney(plan.reported_total||0,plan.currency)+" "+plan.currency+" (pa verifye nan ledger).";card.append(declared);
+    if(plan.status==="active"||plan.status==="paused"){const b=document.createElement("button");b.type="button";b.className="button button-quiet";b.dataset.savingsPlanId=plan.id;b.dataset.savingsNextStatus=plan.status==="active"?"paused":"active";b.textContent=plan.status==="active"?"Mete an poz":"Reaktive";card.append(b);}
     list.append(card);
   });
+  renderSavingsCalendar();
 }
-
+function renderSavingsCalendar(){
+  const node=$("#savingsCalendar");if(!node)return;node.replaceChildren();
+  const now=new Date(),year=now.getFullYear(),month=now.getMonth();
+  const heading=document.createElement("strong");heading.textContent=now.toLocaleDateString("ht-HT",{month:"long",year:"numeric"});node.append(heading);
+  const grid=document.createElement("div");grid.className="savings-calendar-grid";
+  ["D","L","M","M","J","V","S"].forEach(x=>{const e=document.createElement("span");e.className="calendar-label";e.textContent=x;grid.append(e);});
+  const first=new Date(year,month,1).getDay(),days=new Date(year,month+1,0).getDate();
+  for(let i=0;i<first;i++){const e=document.createElement("span");e.className="calendar-blank";grid.append(e);}
+  for(let d=1;d<=days;d++){const cell=document.createElement("span");cell.className="calendar-day";const b=document.createElement("b");b.textContent=String(d);cell.append(b);const date=new Date(year,month,d);
+    const due=currentSavingsPlans.some(p=>{if(p.status!=="active"||p.frequency==="flexible")return false;const start=new Date(p.created_at);if(date<new Date(start.getFullYear(),start.getMonth(),start.getDate()))return false;if(p.target_date&&date>new Date(p.target_date+"T00:00:00"))return false;if(p.frequency==="daily")return true;if(p.frequency==="weekly")return date.getDay()===start.getDay();return date.getDate()===Math.min(start.getDate(),new Date(year,month+1,0).getDate());});
+    if(due){cell.classList.add("calendar-due");cell.title="Kontribisyon prevwa";}if(d===now.getDate())cell.classList.add("calendar-today");grid.append(cell);}
+  node.append(grid);
+}
 function renderConnectPayouts() {
   const section = $("#connectPayoutsSection");
   const list = $("#connectPayoutList");
@@ -1937,26 +1940,10 @@ function wireForms() {
   $("#qrScanButton").addEventListener("click", startQrScanner);
   $("#qrStopScanButton").addEventListener("click", stopQrScanner);
 
-  const savingsForm = $("#savingsPlanForm");
-  if (savingsForm) savingsForm.addEventListener("submit", async function(event) {
-    event.preventDefault(); const button = $("#savingsCreateButton"); button.disabled = true;
-    message("#savingsNotice", "Ap anrejistre objektif ekonomi a…", "");
-    try {
-      await api("/api/savings/plans", { method: "POST", body: {
-        title: $("#savingsTitle").value.trim(), description: $("#savingsDescription").value.trim() || null,
-        currency: $("#savingsCurrency").value, goal_amount: $("#savingsGoalAmount").value,
-        planned_contribution: $("#savingsContribution").value || null, frequency: $("#savingsFrequency").value,
-        target_date: $("#savingsTargetDate").value || null
-      }});
-      savingsForm.reset(); $("#savingsCurrency").value = "HTG"; $("#savingsFrequency").value = "flexible";
-      const result = await api("/api/savings/plans"); currentSavingsPlans = result.plans || []; renderSavingsPlans();
-      message("#savingsNotice", "Objektif ekonomi a kreye. Pa gen lajan ki deplase oswa kredite.", "success");
-    } catch(error) { message("#savingsNotice", translateError(error.code || error.message), "error"); }
-    finally { button.disabled = false; }
-  });
+
 
 }
-function wireActions() {
+function wireActions() {\n  const entryForm=$("#savingsContributionForm");\n  if(entryForm) entryForm.addEventListener("submit",async function(event){event.preventDefault();const button=$("#savingsEntrySubmit");button.disabled=true;message("#savingsEntryNotice","Ap anrejistre montan ou deklare a…","");try{await api("/api/savings/contributions",{method:"POST",body:{plan_id:$("#savingsEntryPlan").value,amount:$("#savingsEntryAmount").value,contribution_date:$("#savingsEntryDate").value,note:$("#savingsEntryNote").value.trim()||null}});entryForm.reset();$("#savingsEntryDate").value=new Date().toISOString().slice(0,10);const result=await api("/api/savings/plans");currentSavingsPlans=result.plans||[];renderSavingsPlans();message("#savingsEntryNotice","Kontribisyon an ajoute nan rejis pèsonèl ou; li pa chanje balans bous la.","success");}catch(error){message("#savingsEntryNotice",translateError(error.code||error.message),"error");}finally{button.disabled=false;}});
   $("#merchantQuickLink").addEventListener("click", function () {
     const workspace = $("#merchantWorkspace");
     if (!workspace || workspace.hidden) return;
@@ -1970,15 +1957,6 @@ function wireActions() {
   });
 
 
-  $("#savingsPlanList")?.addEventListener("click", async function(event) {
-    const button = event.target.closest("[data-savings-plan-id]"); if (!button) return;
-    button.disabled = true;
-    try {
-      await api("/api/savings/plans", { method: "PATCH", body: { id: button.dataset.savingsPlanId, status: button.dataset.savingsNextStatus }});
-      const result = await api("/api/savings/plans"); currentSavingsPlans = result.plans || []; renderSavingsPlans();
-      message("#savingsNotice", "Estati objektif ekonomi a mete ajou.", "success");
-    } catch(error) { message("#savingsNotice", translateError(error.code || error.message), "error"); button.disabled = false; }
-  });
   $("#walletGrid").addEventListener("click", async function (event) {
     const button = event.target.closest("[data-copy-wallet]");
     if (!button) return;
