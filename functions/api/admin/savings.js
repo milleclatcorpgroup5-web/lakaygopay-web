@@ -1,5 +1,5 @@
-import { json, config, callRpc, readJson } from "../../../_shared/superbase.js";
-import { requireAdminRoles } from "../../../_shared/security.js";
+import { json, callRpc, readJson } from "../../_shared/superbase.js";
+import { requireAdminRoles } from "../../_shared/security.js";
 export async function onRequestGet({request,env}){
  const access=await requireAdminRoles(request,env,["finance_admin","risk_admin"]);
  if(access.error)return access.error;
