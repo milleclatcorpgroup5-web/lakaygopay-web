@@ -283,3 +283,24 @@ input[readonly]{background:#f3f7f8;color:#718593}
  .transfer-amount-field input{min-height:56px;font-size:22px}
  .transfer-pin-field input{max-width:100%}
 }
+
+/* Unified product and services hub */
+.services-hub{display:grid;gap:14px}
+.services-hub-intro{margin:-4px 0 2px;color:#647d8b;font-size:13px;line-height:1.65}
+.services-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.service-tile{display:flex;flex-direction:column;align-items:flex-start;gap:9px;min-width:0;padding:16px;border:1px solid var(--line);border-radius:14px;background:#fbfdfe}
+.service-tile-top{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.service-icon{width:34px;height:34px;display:grid;place-items:center;border-radius:10px;background:var(--mint);color:var(--teal);font-size:19px;font-weight:850}
+.service-state{display:inline-flex;align-items:center;border-radius:999px;padding:6px 8px;font-size:9px;line-height:1.2;font-weight:850;text-align:center}
+.service-state-review{background:#fff3df;color:#855e16}
+.service-state-beta{background:#e9f4ff;color:#285e8b}
+.service-state-locked{background:#f0f2f4;color:#667783}
+.service-tile h3{margin:2px 0 0;color:var(--navy);font-size:14px;line-height:1.35}
+.service-tile p{flex:1;margin:0;color:#6b808c;font-size:11px;line-height:1.6}
+.service-link{display:inline-flex;align-items:center;margin-top:3px;color:var(--teal);font-size:11px;font-weight:850;text-decoration:none}
+.service-link:hover{text-decoration:underline}
+.service-link-disabled{color:#8797a0;cursor:not-allowed}
+.services-security-note{padding:13px 15px;border:1px solid #f0dfb9;border-radius:11px;background:#fff9ed;color:#785d2b;font-size:11px;line-height:1.6}
+.services-security-note strong{color:#614817}
+@media(max-width:850px){.services-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.services-grid{grid-template-columns:1fr}.service-tile{padding:14px}.service-tile p{font-size:12px}}
