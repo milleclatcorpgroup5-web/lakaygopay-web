@@ -282,7 +282,24 @@
       <p class="muted small card-limit-safety">Plafon sa a se yon limit pwodwi ki apwouve apre evalyasyon; li pa balans aktyèl kliyan an. Faz 1 lan klase an HTG sèlman. Pa konvèti USD/EUR otomatikman pandan FX pa valide.</p>
     </section>
 
-    <section class="surface-card finance-control-panel" id="adminFinancePanel" hidden>
+    <section class="surface-card savings-admin-panel" id="adminSavingsControlPanel" hidden>
+ <div class="section-head"><div><p class="eyebrow">SAVINGS · GLOBAL ADMIN CONTROL</p><h2>Kontwòl global Épargne</h2></div><button id="adminSavingsRefresh" class="button button-quiet" type="button">Rafrechi</button></div>
+ <p class="muted small">Siveyans global ak poz sistèm nan. Administratè yo pa kapab modifye balans pèsonèl ni efase kontribisyon itilizatè yo. Tout chanjman mande MFA fre epi antre nan audit.</p>
+ <div class="treasury-grid savings-admin-metrics">
+  <article class="treasury-card"><span>Kès / objektif kreye</span><strong id="savingsAdminPlans">—</strong></article>
+  <article class="treasury-card"><span>Itilizatè diferan</span><strong id="savingsAdminUsers">—</strong></article>
+  <article class="treasury-card"><span>Kontribisyon anrejistre</span><strong id="savingsAdminEntries">—</strong></article>
+ </div>
+ <div class="savings-admin-totals" id="savingsAdminTotals"></div>
+ <form id="savingsAdminSettingsForm" class="form-stack savings-admin-settings">
+  <label class="admin-toggle-row"><span><b>Modil Épargne aktif</b><small>Si w fèmen li, kliyan yo pap kapab kreye nouvo kès oswa objektif.</small></span><input id="savingsAdminEnabled" type="checkbox"></label>
+  <label class="admin-toggle-row"><span><b>Anrejistreman kontribisyon aktif</b><small>Si w fèmen li, kliyan yo pap kapab ajoute nouvo montan nan kalandriye a.</small></span><input id="savingsAdminEntriesEnabled" type="checkbox"></label>
+  <button class="button button-primary" type="submit">Sove kontwòl global yo</button>
+ </form>
+ <div id="savingsAdminNotice" class="notice" role="status" aria-live="polite"></div>
+ <h3>Dènye chanjman administratè</h3><div id="savingsAdminAudit" class="system-health-list"></div>
+</section>
+<section class="surface-card finance-control-panel" id="adminFinancePanel" hidden>
       <div class="section-head">
         <div><p class="eyebrow">FINANCIAL CONTROL CENTER</p><h2>Kontwòl finans ak bous revni</h2></div>
         <span class="read-only-tag">LEKTI SÈLMAN · LEDGER</span>
