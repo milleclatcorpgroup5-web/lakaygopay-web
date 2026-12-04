@@ -516,6 +516,15 @@
 
     <section id="savingsSection" class="surface-card">
       <div class="section-heading"><div><p class="eyebrow">KANÈ SA · EKONOMI PÈSONÈL</p><h2>Objektif ekonomi mwen</h2></div><span class="subtle-tag">MODIL LAKAYGOPAY</span></div>
+      <form id="savingsUnlockForm" class="form-stack">
+        <p class="field-hint">Pou pwoteje objektif ak ekonomi pèsonèl ou, antre PIN kliyan 4 chif ou pou ouvri espas sa a.</p>
+        <label>PIN kliyan · 4 chif
+          <input id="savingsUnlockPin" type="password" inputmode="numeric" pattern="[0-9]{4}" minlength="4" maxlength="4" autocomplete="one-time-code" required>
+        </label>
+        <button id="savingsUnlockButton" class="button button-secondary full" type="submit">Debloke espas ekonomi</button>
+        <div id="savingsUnlockNotice" class="notice" role="status" aria-live="polite"></div>
+      </form>
+      <div id="savingsLockedContent" hidden>
       <p class="field-hint">Kreye yon objektif presi oswa yon kès épargne lib pou mete lajan de kote. Kalandriye a montre dat prevwa. Montan ou anrejistre se deklarasyon pèsonèl, li pa depo verifye ni mouvman bous.</p>
       <label>Kalite ekonomi<select id="savingsKind"><option value="goal">Ekonomi pou yon objektif</option><option value="free">Épargne lib</option></select></label>
       <form id="savingsPlanForm" class="form-stack">
@@ -540,6 +549,7 @@
       </form>
       <div id="savingsEntryNotice" class="notice" role="status" aria-live="polite"></div>
       <div id="savingsPlanList" class="compact-list"><div class="empty-state">Ap chaje ekonomi yo…</div></div>
+      </div>
     </section>
 
     <section id="activitySection" class="surface-card">
