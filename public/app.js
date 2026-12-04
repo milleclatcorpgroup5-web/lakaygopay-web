@@ -1953,6 +1953,50 @@ function wireForms() {
 
 
 }
+
+async function loadFamilyWallet() {
+  const box=$("#familySpacesList"); if(!box)return;
+  try {
+    const data=await api("/api/family");
+    const spaces=Array.isArray(data.spaces)?data.spaces:[];
+    const select=$("#familyInviteSpace");
+    if(select)select.innerHTML=spaces.filter(x=>x.owner_user_id===activeUserId).map(x=>'<option value="'+escapeHtml(x.id)+'">'+escapeHtml(x.name)+' · '+escapeHtml(x.currency)+'</option>').join("");
+    $("#familyInviteFormWrap").hidden=!spaces.some(x=>x.owner_user_id===activeUserId);
+    if(!spaces.length){box.innerHTML='<div class="empty-state">Ou poko kreye yon espas fanmi.</div>';return;}
+    box.innerHTML=spaces.map(space=>{
+      const members=Array.isArray(space.members)?space.members:[];
+      const isOwner=space.owner_user_id===activeUserId;
+      return '<article class="activity-row"><div><div class="activity-title">'+escapeHtml(space.name)+' · '+escapeHtml(space.currency)+'</div><div class="activity-meta">Estati: '+escapeHtml(statusText(space.status))+' · Limit fanmi/mwa: '+formatMoney(space.monthly_spending_limit,space.currency)+'</div><div class="activity-meta">'+members.length+' manm · '+(isOwner?'Responsab':'Manm')+'</div></div><div class="activity-state">'+(isOwner?'Administrasyon':'Aksè manm')+'</div></article>'+
+      members.map(m=>'<article class="activity-row"><div><div class="activity-title">'+escapeHtml(m.user_id===activeUserId?'Ou menm':m.user_id)+' · '+escapeHtml(m.role)+'</div><div class="activity-meta">Estati: '+escapeHtml(m.status)+' · Limit jou: '+formatMoney(m.daily_spending_limit,space.currency)+' · mwa: '+formatMoney(m.monthly_spending_limit,space.currency)+'</div></div><div class="activity-state">'+(m.can_spend?'Depans otorize':'Depans bloke')+'</div></article>').join("")+
+      (isOwner?(space.invitations||[]).map(i=>'<article class="activity-row"><div><div class="activity-title">Envitasyon: '+escapeHtml(i.invited_email)+'</div><div class="activity-meta">'+escapeHtml(i.invited_role)+' · '+escapeHtml(i.status)+' · Ekspire: '+escapeHtml(i.expires_at)+'</div></div><div class="activity-state">Envitasyon</div></article>').join(""):"");
+    }).join("");
+  } catch(e){box.innerHTML='<div class="empty-state">Pa kapab chaje espas fanmi yo.</div>';message("#familyWalletNotice",translateError(e.code||e.message),"error");}
+}
+function wireFamilyWallet() {
+ const create=$("#familyCreateForm");
+ if(create)create.addEventListener("submit",async e=>{
+  e.preventDefault();const b=create.querySelector("button");b.disabled=true;
+  try{await api("/api/family",{method:"POST",body:{action:"create",name:$("#familyName").value.trim(),currency:$("#familyCurrency").value,monthly_limit:$("#familyMonthlyLimit").value}});
+   create.reset();message("#familyWalletNotice","Espas fanmi an kreye avèk siksè.","success");await loadFamilyWallet();
+  }catch(err){message("#familyWalletNotice",translateError(err.code||err.message),"error");}finally{b.disabled=false;}
+ });
+ const invite=$("#familyInviteForm");
+ if(invite)invite.addEventListener("submit",async e=>{
+  e.preventDefault();const b=invite.querySelector("button");b.disabled=true;
+  try{const result=await api("/api/family",{method:"POST",body:{action:"invite",family_space_id:$("#familyInviteSpace").value,email:$("#familyInviteEmail").value,role:$("#familyInviteRole").value,daily_limit:$("#familyInviteDaily").value,monthly_limit:$("#familyInviteMonthly").value}});
+   if(result.invitation_link){message("#familyWalletNotice","Envitasyon kreye. Voye lyen sa a bay manm lan: "+result.invitation_link,"success");}
+   invite.reset();await loadFamilyWallet();
+  }catch(err){message("#familyWalletNotice",translateError(err.code||err.message),"error");}finally{b.disabled=false;}
+ });
+ const accept=$("#familyAcceptForm");
+ if(accept)accept.addEventListener("submit",async e=>{
+  e.preventDefault();const b=accept.querySelector("button");b.disabled=true;
+  try{await api("/api/family",{method:"POST",body:{action:"accept",token:$("#familyAcceptToken").value.trim()}});
+   accept.reset();message("#familyWalletNotice","Ou aksepte envitasyon an. Espas fanmi an disponib kounye a.","success");await loadFamilyWallet();
+  }catch(err){message("#familyWalletNotice",translateError(err.code||err.message),"error");}finally{b.disabled=false;}
+ });
+}
+
 function wireActions() {
   const entryDate=$("#savingsEntryDate"); if(entryDate) entryDate.value=new Date().toISOString().slice(0,10);
   const entryForm=$("#savingsContributionForm");
@@ -2062,6 +2106,7 @@ function wireActions() {
     $("#settingsButton").textContent = panel.hidden ? "Paramèt" : "Fèmen paramèt";
     if (!panel.hidden) panel.scrollIntoView({ behavior: "smooth", block: "start" });
   });
+  wireFamilyWallet();
   $("#logoutButton").addEventListener("click", async function () {
     await supabase.auth.signOut();
   });
