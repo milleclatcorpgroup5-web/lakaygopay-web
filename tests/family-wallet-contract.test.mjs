@@ -23,8 +23,7 @@ test("family wallet workspace has forms and client-side handlers for funding, sp
   const script = read("../public/app.js");
   for (const id of [
     "familyCreateForm", "familyInviteForm", "familyAcceptForm",
-    "familyLimitForm", "familyPermissionsForm", "familyFundForm",
-    "familySpendForm", "familySpacesList", "familyAuditList"
+    "familySpacesList", "familyAuditList"
   ]) {
     assert.ok(html.includes('id="' + id + '"'), "Missing family UI element " + id);
   }
@@ -33,7 +32,7 @@ test("family wallet workspace has forms and client-side handlers for funding, sp
   assert.match(script, /family_limit/);
   assert.match(script, /\/api\/transfers/);
   assert.match(script, /idempotency/);
-  assert.match(script, /familyAuditList/);
+  assert.match(script, /familyAuditList/);\n  assert.match(script, /family-limit-form/);\n  assert.match(script, /family-member-permissions/);\n  assert.match(script, /family-transfer-form/);
 });
 
 test("family spending remains subject to transaction PIN and does not expose external payment rails", () => {
