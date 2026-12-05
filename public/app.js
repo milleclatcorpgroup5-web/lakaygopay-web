@@ -637,7 +637,9 @@ async function loadMerchantPinStatus() {
     if (status.pin_configured) {
       $("#merchantPinStatus").textContent = "PIN machann 6 chif ou deja aktive. Sèvi avè l pou retrè machann ak konfimasyon ajan.";
       form.hidden = true;
+      if ($("#merchantPinChangeCard")) $("#merchantPinChangeCard").hidden = false;
     } else {
+      if ($("#merchantPinChangeCard")) $("#merchantPinChangeCard").hidden = true;
       $("#merchantPinStatus").textContent = "Kreye PIN 6 chif ou anvan ou itilize retrè machann.";
       form.hidden = false;
     }
@@ -645,6 +647,7 @@ async function loadMerchantPinStatus() {
     panel.hidden = false;
     $("#merchantPinStatus").textContent = "Nou pa kapab verifye eta PIN machann lan kounye a. Eseye ankò pita.";
     form.hidden = true;
+    if ($("#merchantPinChangeCard")) $("#merchantPinChangeCard").hidden = true;
   }
 }
 
@@ -658,7 +661,9 @@ async function loadAgentPinStatus() {
     if (status.pin_configured) {
       $("#agentPinStatus").textContent = "PIN ajan 6 chif ou deja aktive. Ou bezwen li pou konfime demann retrè kliyan yo.";
       form.hidden = true;
+      if ($("#agentPinChangeCard")) $("#agentPinChangeCard").hidden = false;
     } else {
+      if ($("#agentPinChangeCard")) $("#agentPinChangeCard").hidden = true;
       $("#agentPinStatus").textContent = "Kreye PIN ajan 6 chif ou pou konfime retrè kliyan yo.";
       form.hidden = false;
     }
@@ -666,6 +671,7 @@ async function loadAgentPinStatus() {
     panel.hidden = false;
     $("#agentPinStatus").textContent = "Nou pa kapab verifye eta PIN ajan an kounye a. Eseye ankò pita.";
     form.hidden = true;
+    if ($("#agentPinChangeCard")) $("#agentPinChangeCard").hidden = true;
   }
 }
 
@@ -2146,6 +2152,7 @@ function wireActions() {
       $("#agentPinConfirm").value = "";
       $("#agentPinStatus").textContent = "PIN ajan an anrejistre avèk siksè.";
       $("#agentPinSetupForm").hidden = true;
+      if ($("#agentPinChangeCard")) $("#agentPinChangeCard").hidden = false;
     } catch (error) {
       $("#agentPinStatus").textContent = error.code === "MERCHANT_PIN_ALREADY_SET"
         ? "PIN ajan deja konfigire."
@@ -2175,6 +2182,7 @@ function wireActions() {
       $("#merchantPinConfirm").value = "";
       $("#merchantPinStatus").textContent = "PIN machann lan anrejistre avèk siksè.";
       $("#merchantPinSetupForm").hidden = true;
+      if ($("#merchantPinChangeCard")) $("#merchantPinChangeCard").hidden = false;
     } catch (error) {
       $("#merchantPinStatus").textContent = error.code === "MERCHANT_PIN_ALREADY_SET"
         ? "PIN machann deja konfigire."
