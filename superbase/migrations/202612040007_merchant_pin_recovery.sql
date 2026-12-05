@@ -32,8 +32,7 @@ create index if not exists merchant_pin_recovery_user_active_idx
 alter table public.merchant_pin_recovery_challenges enable row level security;
 alter table public.merchant_pin_recovery_challenges force row level security;
 
-revoke all on public.merchant_pin_recovery_challenges
-  from public, anon, authenticated, service_role;
+revoke all on public.merchant_pin_recovery_challenges from public, anon, authenticated, service_role;
 
 create or replace function public.issue_merchant_pin_recovery_challenge(
   p_user_id uuid,
