@@ -33,8 +33,8 @@
     <section class="hero-copy">
       <p class="beta-chip">VÈSYON BETA · TÈS PIBLIK</p>
       <p class="eyebrow">BOUS DIJITAL LAKAY OU</p>
-      <h1>Yon sèl kont.<br><span>Twa lajan.</span></h1>
-      <p class="hero-text">Jere bous HTG, USD ak EUR ou. Voye lajan anndan LakayGoPay avèk pwoteksyon PIN 4 chif.</p>
+      <h1>Yon sèl kont.<br><span>Kat lajan.</span></h1>
+      <p class="hero-text">Jere bous HTG, USD, EUR ak DOP ou. Chak lajan kenbe balans pa li; transfè entèn yo pwoteje ak PIN 4 chif.</p>
       <div class="hero-note"><strong>Transparans an premye</strong><p>Bous ak transfè entèn yo sèvi ak rejis finansye LakayGoPay. Peman MonCash, NatCash, bank ak retrè reyèl poko aktive.</p></div>
       <a class="partner-entry-link" href="/partners/">Ou reprezante yon bank, yon fintech oswa yon antrepriz? <strong>Vizite espas patnè LakayGoPay →</strong></a>
       <a class="partner-entry-link" href="/features/"><strong>Gade plan nouvo sèvis LakayGoPay pou Ayiti ak dyaspora a →</strong></a>
@@ -157,7 +157,7 @@
       <p class="field-hint">Kreye yon espas fanmi, envite manm, epi jere otorizasyon ak plafon. Envite a dwe konekte sou kont ki gen menm imèl la pou aksepte.</p>
       <form id="familyCreateForm" class="profile-form">
         <label>Non fanmi an<input id="familyName" maxlength="80" required placeholder="Fanmi mwen"></label>
-        <label>Lajan<select id="familyCurrency"><option>HTG</option><option>USD</option><option>EUR</option></select></label>
+        <label>Lajan<select id="familyCurrency"><option>HTG</option><option>USD</option><option>EUR</option><option>DOP</option></select></label>
         <label>Limit fanmi chak mwa<input id="familyMonthlyLimit" type="number" min="0.01" step="0.01" placeholder="Mete plafon chak mwa" required></label>
         <button class="button button-primary" type="submit">Kreye espas</button>
       </form>
@@ -183,12 +183,12 @@
     <section id="walletSection" class="section-block">
       <div class="section-heading">
         <div><p class="eyebrow">BAGAY OU GENYEN</p><h2>Bous mwen yo</h2></div>
-        <span class="subtle-tag">HTG · USD · EUR</span>
+        <span class="subtle-tag">HTG · USD · EUR · DOP</span>
       </div>
       <div id="walletGrid" class="wallet-grid">
         <div class="loading-card">Ap chaje bous ou yo…</div>
       </div>
-      <p class="field-hint">Chak lajan kenbe pwòp balans li. LakayGoPay pa fè konvèsyon otomatik ant HTG, USD ak EUR.</p>
+      <p class="field-hint">Chak lajan kenbe pwòp balans li. DOP disponib pou bous ak transfè entèn; echanj DOP rete dezaktive jiskaske gen yon sous taux verifye.</p>
     </section>
 
 
@@ -492,7 +492,7 @@
             <select id="merchantQrCurrency" required>
               <option value="HTG">HTG · Goud</option>
               <option value="USD">USD · Dola ameriken</option>
-              <option value="EUR">EUR · Ewo</option>
+              <option value="EUR">EUR · Euro</option>
             </select>
           </label>
           <label>Montan (kite vid pou kliyan antre montan an)
@@ -530,7 +530,7 @@
       <form id="savingsPlanForm" class="form-stack">
         <label>Non kès oswa objektif la<input id="savingsTitle" maxlength="80" required placeholder="Egzanp: Frè lekòl"></label>
         <label>Deskripsyon (opsyonèl)<textarea id="savingsDescription" maxlength="500" rows="2"></textarea></label>
-        <div class="field-row"><label>Lajan<select id="savingsCurrency"><option value="HTG">HTG</option><option value="USD">USD</option><option value="EUR">EUR</option></select></label><label id="savingsGoalAmountWrap">Objektif total<input id="savingsGoalAmount" type="number" min="0.01" step="0.01" required></label></div>
+        <div class="field-row"><label>Lajan<select id="savingsCurrency"><option value="HTG">HTG</option><option value="USD">USD</option><option value="EUR">EUR</option><option value="DOP">DOP · Peso dominiken</option></select></label><label id="savingsGoalAmountWrap">Objektif total<input id="savingsGoalAmount" type="number" min="0.01" step="0.01" required></label></div>
         <div class="field-row"><label>Kontribisyon prevwa<input id="savingsContribution" type="number" min="0.01" step="0.01"></label><label>Frekans<select id="savingsFrequency"><option value="flexible">Lè m kapab</option><option value="daily">Chak jou</option><option value="weekly">Chak semèn</option><option value="monthly">Chak mwa</option></select></label></div>
         <label>Dat objektif (opsyonèl)<input id="savingsTargetDate" type="date"></label>
         <button id="savingsCreateButton" class="button button-secondary full" type="submit">Kreye objektif ekonomi</button>
