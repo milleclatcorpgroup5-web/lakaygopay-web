@@ -6,7 +6,7 @@ const read = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
 
 function assertFrontendContracts(name, htmlPath, scriptPath) {
   const html = read(htmlPath);
-  const script = read(scriptPath);
+  const script = (Array.isArray(scriptPath) ? scriptPath : [scriptPath]).map(read).join("\\n");
   const ids = new Set([...html.matchAll(/\bid="([^"]+)"/g)].map((match) => match[1]));
   const selectors = [...new Set([...script.matchAll(/\$\(["']#([^"']+)["']\)/g)]
     .map((match) => match[1]))];
@@ -24,7 +24,7 @@ function assertFrontendContracts(name, htmlPath, scriptPath) {
 }
 
 test("customer application selectors and forms match the HTML", () => {
-  assertFrontendContracts("Customer app", "../public/index.html", "../public/app.js");
+  assertFrontendContracts("Customer app", "../public/index.html", ["../public/app.js", "../public/workspace-ui.js"]);
 });
 
 test("admin application selectors and forms match the HTML", () => {
