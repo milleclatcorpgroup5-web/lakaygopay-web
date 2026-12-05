@@ -39,7 +39,7 @@ export async function onRequestPost({ request, env }) {
       return json({ error: "MERCHANT_PIN_TOO_WEAK" }, 400);
     }
 
-    const expectedCurrentHash = await assertMerchantPin(env, auth.user.id, currentPin);
+    const expectedCurrentHash = await assertMerchantPin(env, auth.user.id, currentPin, { returnHash: true });
     const salt = toHex(crypto.getRandomValues(new Uint8Array(16)));
     const pinHash = await derivePinHash(newPin, salt);
     const saved = await callRpc(env, "rotate_merchant_pin_hash", {

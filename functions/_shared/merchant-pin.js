@@ -19,7 +19,7 @@ function constantTimeEqual(a, b) {
   return diff === 0;
 }
 
-export async function assertMerchantPin(env, userId, pin) {
+export async function assertMerchantPin(env, userId, pin, options = {}) {
   if (!PIN_PATTERN.test(typeof pin === "string" ? pin : "")) {
     fail("MERCHANT_PIN_MUST_BE_6_DIGITS", 400);
   }
@@ -71,5 +71,5 @@ export async function assertMerchantPin(env, userId, pin) {
   }
   if (attempt[0].is_locked) fail("MERCHANT_PIN_TEMPORARILY_LOCKED", 423);
   if (!valid) fail("MERCHANT_PIN_INVALID", 401);
-  return record.pin_hash;
+  return options.returnHash === true ? record.pin_hash : true;
 }
