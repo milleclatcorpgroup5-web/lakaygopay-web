@@ -59,6 +59,9 @@ export async function onRequestPost({ request, env }) {
     if (code.includes("MERCHANT_OR_AGENT_ACCOUNT_NOT_ACTIVE")) {
       return json({ error: "MERCHANT_OR_AGENT_ACCOUNT_NOT_ACTIVE" }, 403);
     }
+    if (code.includes("MERCHANT_PIN_RECOVERY_ADMIN_NOT_AUTHORIZED")) {
+      return json({ error: "MERCHANT_PIN_RECOVERY_ADMIN_NOT_AUTHORIZED" }, 403);
+    }
     if (code.includes("MERCHANT_PIN_RECOVERY_ARGUMENT_INVALID")) {
       return json({ error: "MERCHANT_PIN_RECOVERY_ARGUMENT_INVALID" }, 400);
     }

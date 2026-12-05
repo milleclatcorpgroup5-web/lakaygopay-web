@@ -102,6 +102,7 @@ function explainError(code) {
     MERCHANT_PIN_RECOVERY_REASON_INVALID: "Rezon rekiperasyon an dwe gen ant 10 ak 1000 karaktè.",
     MERCHANT_PIN_RECOVERY_METHOD_INVALID: "Chwazi yon metòd verifikasyon idantite ki valab.",
     MERCHANT_PIN_RECOVERY_ISSUE_FAILED: "Nou pa t kapab bay kòd rekiperasyon an. Verifye kont lan epi eseye ankò.",
+    MERCHANT_PIN_RECOVERY_ADMIN_NOT_AUTHORIZED: "Kont Admin sa a pa gen dwa bay kòd rekiperasyon PIN machann oswa ajan.",
     MERCHANT_PIN_RECOVERY_ISSUE_UNAVAILABLE: "Sèvis rekiperasyon PIN lan pa disponib kounye a.",
     ADMIN_PIN_TEMPORARILY_LOCKED: "Apre 5 move tantativ, verifikasyon bloke pandan 15 minit.",
     ADMIN_PIN_DATABASE_UNAVAILABLE: "Bazdone PIN Admin lan poko pare. Egzekite migrasyon sekirite Admin lan nan Supabase.",

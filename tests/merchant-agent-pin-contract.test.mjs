@@ -88,6 +88,10 @@ test("lost merchant/agent PIN recovery is admin-issued, single-use, and audited"
   assert.match(migration, /expires_at > clock_timestamp\(\)/);
   assert.match(migration, /consumed_at is null/);
   assert.ok(migration.includes("merchant.pin.recovered"));
+  assert.ok(migration.includes("from public.admin_roles ar"));
+  assert.ok(migration.includes("ar.is_active = true"));
+  assert.ok(migration.includes("MERCHANT_PIN_RECOVERY_ADMIN_NOT_AUTHORIZED"));
+  assert.ok(issue.includes("MERCHANT_PIN_RECOVERY_ADMIN_NOT_AUTHORIZED"));
 
   assert.ok(issue.includes('requireAdminRoles(request, env, ["admin", "risk_admin"], { requireFreshMfa: true })'));
   assert.match(issue, /crypto\.getRandomValues/);
