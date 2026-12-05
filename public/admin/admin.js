@@ -184,7 +184,7 @@ function showLogin(message, kind = "error") {
   currentAdminRoles = [];
   if (message) setNotice("#loginNotice", message, kind);
 }
-async function adminRequest(path, session, body, method) {
+async function adminRequest(path, session, body, method, options = {}) {
   const headers = {
     accept: "application/json",
     authorization: "Bearer " + session.access_token
@@ -194,7 +194,8 @@ async function adminRequest(path, session, body, method) {
     method: method || (body === undefined ? "GET" : "POST"),
     headers,
     body: body === undefined ? undefined : JSON.stringify(body),
-    cache: "no-store"
+    cache: "no-store",
+    signal: options.signal
   });
   const data = await response.json().catch(() => ({}));
   if (!response.ok || data.ok === false) {
@@ -231,9 +232,17 @@ async function showPinGate(session) {
   $("#adminPinInput").value = "";
   $("#adminPinNew").value = "";
   $("#adminPinConfirm").value = "";
+  // Keep the secure recovery entry visible while status is checked. The reset
+  // endpoints still enforce Admin authorization and a fresh AAL2/TOTP session.
+  $("#showPinRecoveryButton").hidden = false;
   setNotice("#pinNotice", "Ap verifye wòl ak estati PIN Admin lan…", "");
+  const statusController = new AbortController();
+  const statusTimeout = setTimeout(() => statusController.abort(), 12000);
   try {
-    const status = await adminRequest("/api/admin/pin/status", session);
+    const status = await adminRequest("/api/admin/pin/status", session, undefined, "GET", {
+      signal: statusController.signal
+    });
+    clearTimeout(statusTimeout);
     if (status.pin_configured) {
       $("#pinTitle").textContent = "Antre PIN sekrè Admin ou";
       $("#pinDescription").textContent = "Koneksyon imèl ak modpas la reyisi. Antre PIN 8 chif ou pou ouvri Sant Kontwòl la.";
@@ -253,12 +262,26 @@ async function showPinGate(session) {
       $("#adminPinNew").focus();
     }
   } catch (error) {
+    clearTimeout(statusTimeout);
     if (error.status === 403 && error.code === "ADMIN_ACCESS_DENIED") {
       await supabase.auth.signOut();
       showLogin(explainError(error.code), "error");
       return;
     }
-    showLogin(explainError(error.code || error.message), "error");
+    if (error.status === 401 || error.code === "AUTH_REQUIRED" || error.code === "INVALID_OR_EXPIRED_SESSION") {
+      showLogin(explainError(error.code || error.message), "error");
+      return;
+    }
+    // Do not strand the Admin on a blank PIN gate if the status read is slow
+    // or temporarily unavailable. Recovery remains protected by backend AAL2.
+    $("#pinView").hidden = false;
+    $("#adminPinVerifyForm").hidden = true;
+    $("#adminPinSetupForm").hidden = true;
+    $("#showPinRecoveryButton").hidden = false;
+    const message = error.name === "AbortError"
+      ? "Verifikasyon estati PIN lan pran twòp tan. Ou ka kontinye atravè « Mwen bliye PIN Admin mwen »; MFA ap toujou obligatwa."
+      : explainError(error.code || error.message);
+    setNotice("#pinNotice", message, "error");
   }
 }
 async function loadOverview(session) {
