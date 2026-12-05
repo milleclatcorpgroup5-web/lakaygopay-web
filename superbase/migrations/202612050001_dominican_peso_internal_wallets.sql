@@ -3,27 +3,56 @@
 -- DOP is for internal wallet accounting only. FX involving DOP remains unsupported.
 begin;
 do $$
-declare v_row record; v_constraint_name text;
+declare
+  v_table text;
+  v_relation regclass;
+  v_currency_attnum smallint;
+  v_constraint record;
+  v_constraint_name text;
 begin
-  for v_row in
-    select c.conrelid::regclass as relation_name,c.conname
-      from pg_constraint c join pg_class t on t.oid=c.conrelid join pg_namespace n on n.oid=t.relnamespace
-     where n.nspname='public' and t.relkind in ('r','p') and c.contype='c'
-       and exists(select 1 from information_schema.columns col where col.table_schema='public' and col.table_name=t.relname and col.column_name='currency')
-       and pg_get_constraintdef(c.oid) ilike '%currency%'
-       and (pg_get_constraintdef(c.oid) ilike '%HTG%' or pg_get_constraintdef(c.oid) ilike '%USD%' or pg_get_constraintdef(c.oid) ilike '%EUR%')
-  loop execute format('alter table %s drop constraint %I',v_row.relation_name,v_row.conname); end loop;
-  for v_row in
-    select t.relname as table_name from pg_class t join pg_namespace n on n.oid=t.relnamespace
-      join information_schema.columns col on col.table_schema=n.nspname and col.table_name=t.relname and col.column_name='currency'
-     where n.nspname='public' and t.relkind in ('r','p')
+  foreach v_table in array array[
+    'wallets',
+    'ledger_entries',
+    'transfers',
+    'lg_family_spaces',
+    'lg_savings_plans',
+    'lg_savings_contributions'
+  ]
   loop
-    v_constraint_name:=v_row.table_name||'_supported_currency_check';
-    if exists(select 1 from pg_constraint c join pg_class t on t.oid=c.conrelid join pg_namespace n on n.oid=t.relnamespace where n.nspname='public' and t.relname=v_row.table_name and c.conname=v_constraint_name)
-    then execute format('alter table public.%I drop constraint %I',v_row.table_name,v_constraint_name); end if;
-    execute format('alter table public.%I add constraint %I check (currency in (''HTG'',''USD'',''EUR'',''DOP''))',v_row.table_name,v_constraint_name);
+    v_relation:=to_regclass('public.'||v_table);
+    if v_relation is null then continue; end if;
+
+    select attnum into v_currency_attnum
+      from pg_attribute
+     where attrelid=v_relation and attname='currency' and not attisdropped;
+    if v_currency_attnum is null then continue; end if;
+
+    -- Only replace single-column currency checks. Composite business/security
+    -- checks that also reference amount, status, ownership, etc. are untouched.
+    for v_constraint in
+      select conname from pg_constraint
+       where conrelid=v_relation and contype='c'
+         and cardinality(conkey)=1 and conkey[1]=v_currency_attnum
+         and (
+           pg_get_constraintdef(oid) ilike '%HTG%'
+           or pg_get_constraintdef(oid) ilike '%USD%'
+           or pg_get_constraintdef(oid) ilike '%EUR%'
+         )
+    loop
+      execute format('alter table %s drop constraint %I',v_relation,v_constraint.conname);
+    end loop;
+
+    v_constraint_name:=v_table||'_supported_currency_check';
+    if exists(select 1 from pg_constraint where conrelid=v_relation and conname=v_constraint_name) then
+      execute format('alter table %s drop constraint %I',v_relation,v_constraint_name);
+    end if;
+    execute format(
+      'alter table %s add constraint %I check (currency in (''HTG'',''USD'',''EUR'',''DOP''))',
+      v_relation,v_constraint_name
+    );
   end loop;
-end $$;
+end;
+$$;
 
 create or replace function public.handle_new_lakaygopay_user()
 returns trigger language plpgsql security definer set search_path=''
