@@ -300,3 +300,38 @@ input[readonly]{background:#f3f7f8;color:#718593}
 .family-send-steps article strong{color:#082f49;font-size:13px}
 .family-send-steps article span{color:#687e8d;font-size:12px;line-height:1.5}
 .family-send-safety{padding:12px 14px;border-left:3px solid #c28a2c;border-radius:8px;background:#fff8e8;color:#70551e;font-size:12px;line-height:1.55}
+
+
+/* LakayGoPay visual refresh — additive layer, preserving existing component hooks. */
+:root{color-scheme:light;--navy:#102b46;--navy2:#174766;--teal:#087f82;--mint:#e8f6f3;--paper:#f5f8fb;--line:#e1e9ef;--ink:#172f43;--muted:#718394;--shadow:0 14px 36px rgba(16,43,70,.07)}
+body{background:linear-gradient(180deg,#f8fbfd 0%,#f2f6f9 100%);color:var(--ink)}
+.topbar{position:sticky;top:0;z-index:30;height:70px;background:rgba(255,255,255,.94);backdrop-filter:blur(16px);box-shadow:0 3px 18px rgba(16,43,70,.035)}
+.brand-mark{background:linear-gradient(145deg,#123d5b,#087f82);box-shadow:0 5px 14px rgba(8,127,130,.18)}
+.button{border-radius:12px;min-height:42px}
+.button-primary{background:linear-gradient(135deg,#123d5b,#087f82);box-shadow:0 6px 16px rgba(8,91,111,.14)}
+.button-secondary{background:#e9f5f3;color:#12636b;border:1px solid #d6ebe6}
+.auth-card,.surface-card,.wallet-card{border-color:#e4ebf0;box-shadow:var(--shadow)}
+.auth-card{border-radius:24px}
+.auth-card-head h2,.section-heading h2{letter-spacing:-.7px}
+.app-layout{width:min(1240px,calc(100% - 40px));gap:20px}
+.welcome-row{padding:10px 0 4px}
+.app-quick-nav{position:sticky;top:70px;z-index:20;display:flex;gap:8px;overflow-x:auto;padding:11px 12px;border:1px solid #e3ebf0;border-radius:15px;background:rgba(255,255,255,.95);box-shadow:0 7px 22px rgba(16,43,70,.045);scrollbar-width:thin}
+.app-quick-nav a{flex:0 0 auto;padding:9px 13px;border-radius:10px;background:#f3f7f9;color:#31566b;font-size:12px;font-weight:750;text-decoration:none;white-space:nowrap}
+.app-quick-nav a:hover,.app-quick-nav a:focus{background:#e4f3ef;color:#087f82}
+.wallet-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.wallet-card{padding:20px;border-radius:18px;transition:transform .18s ease,box-shadow .18s ease}
+.wallet-card:hover{transform:translateY(-2px);box-shadow:0 17px 35px rgba(16,43,70,.1)}
+.wallet-card:nth-child(4n+1){background:linear-gradient(145deg,#123d5b,#175b6d);color:#fff}
+.wallet-card:nth-child(4n+1) .currency-name,.wallet-card:nth-child(4n+1) .wallet-status{color:#d8e9f0}
+.wallet-card:nth-child(4n+1) .wallet-currency,.wallet-card:nth-child(4n+1) .wallet-balance{color:#fff}
+.wallet-card:nth-child(4n+1) .wallet-id{border-color:rgba(255,255,255,.2)}
+.wallet-card:nth-child(4n+1) .wallet-id code{color:#d8e9f0}
+.wallet-card:nth-child(4n+1) .copy-button{background:rgba(255,255,255,.15);color:#fff}
+.surface-card{border-radius:18px}
+.subtle-tag{border:1px solid #e3edf0;background:#f4f8fa;color:#537080}
+input,select,textarea{border-radius:11px;border-color:#d7e2e9;min-height:44px}
+input:focus,select:focus,textarea:focus{border-color:#0b9690;box-shadow:0 0 0 4px rgba(8,127,130,.09)}
+.activity-row{padding:15px 2px}
+@media(max-width:900px){.wallet-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.topbar{height:62px}.app-layout{width:calc(100% - 22px)}.app-quick-nav{top:62px;margin:0 -1px;border-radius:12px;padding:8px}.app-quick-nav a{padding:9px 11px}.wallet-grid{grid-template-columns:1fr 1fr;gap:9px}.wallet-card{padding:13px;border-radius:14px}.wallet-balance{font-size:22px}.section-heading{align-items:flex-start}.welcome-row{gap:10px}}
+@media(max-width:380px){.wallet-grid{grid-template-columns:1fr}.wallet-card:nth-child(4n+1){min-height:126px}}
