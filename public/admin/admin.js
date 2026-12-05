@@ -227,8 +227,6 @@ async function showPinGate(session) {
   $("#adminPinRecoveryForm").hidden = true;
   $("#showPinRecoveryButton").hidden = true;
   $("#adminPinRecoveryCode").value = "";
-  $("#adminPinRecoveryNew").value = "";
-  $("#adminPinRecoveryConfirm").value = "";
   $("#adminPinInput").value = "";
   $("#adminPinNew").value = "";
   $("#adminPinConfirm").value = "";
