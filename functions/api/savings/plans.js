@@ -8,7 +8,7 @@ async function getGlobalSettings(env){
 
 
 const FIELDS = "id,title,description,currency,goal_amount,planned_contribution,frequency,target_date,status,savings_kind,created_at,updated_at";
-const CURRENCIES = new Set(["HTG", "USD", "EUR"]);
+const CURRENCIES = new Set(["HTG", "USD", "EUR", "DOP"]);
 const FREQUENCIES = new Set(["daily", "weekly", "monthly", "flexible"]);
 
 function backend(env) {
