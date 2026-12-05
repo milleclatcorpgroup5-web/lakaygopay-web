@@ -72,7 +72,7 @@ function explainError(code) {
     MAKER_CANNOT_APPROVE_OWN_FEE_PROPOSAL: "Moun ki pwopoze tarif la pa kapab apwouve pwòp pwopozisyon li.",
     FEE_PROPOSALS_UNAVAILABLE: "Istwa pwopozisyon tarif yo pa disponib; verifye migrasyon Admin Control Center la.",
     FEE_SERVICE_INVALID: "Sèvis pou tarif sa a pa valab.",
-    FEE_CURRENCY_INVALID: "Deviz tarif la dwe HTG, USD oswa EUR.",
+    FEE_CURRENCY_INVALID: "Deviz tarif la dwe HTG, USD, EUR oswa DOP.",
     FEE_KIND_INVALID: "Chwazi yon frè fiks oswa yon pousantaj.",
     FEE_VALUE_INVALID: "Valè frè a dwe pozitif epi li dwe gen jiska 6 desimal.",
     FEE_PERCENTAGE_TOO_HIGH: "Pousantaj frè a pa kapab depase 100%.",
@@ -1740,7 +1740,7 @@ async function loadAdminSavings(session){
   $("#savingsAdminEnabled").checked=settings.savings_enabled===true;
   $("#savingsAdminEntriesEnabled").checked=settings.allow_self_reported_entries===true;
   const totals=$("#savingsAdminTotals");totals.replaceChildren();
-  for(const currency of ["HTG","USD","EUR"]){const item=metrics.totals_by_currency?.[currency]||{count:0,amount:0};const card=document.createElement("article");card.className="treasury-card";const label=document.createElement("span");label.textContent="Total deklarasyon "+currency;const value=document.createElement("strong");value.textContent=Number(item.amount||0).toLocaleString("fr-HT",{minimumFractionDigits:2,maximumFractionDigits:2})+" "+currency;const note=document.createElement("small");note.textContent=Number(item.count||0).toLocaleString("fr-HT")+" antre · pa balans verifye";card.append(label,value,note);totals.append(card);}
+  for(const currency of ["HTG","USD","EUR","DOP"]){const item=metrics.totals_by_currency?.[currency]||{count:0,amount:0};const card=document.createElement("article");card.className="treasury-card";const label=document.createElement("span");label.textContent="Total deklarasyon "+currency;const value=document.createElement("strong");value.textContent=Number(item.amount||0).toLocaleString("fr-HT",{minimumFractionDigits:2,maximumFractionDigits:2})+" "+currency;const note=document.createElement("small");note.textContent=Number(item.count||0).toLocaleString("fr-HT")+" antre · pa balans verifye";card.append(label,value,note);totals.append(card);}
   const audit=$("#savingsAdminAudit");audit.replaceChildren();
   (data.recent_changes||[]).forEach(item=>{const row=document.createElement("article");row.className="health-row";const title=document.createElement("strong");title.textContent="Kontwòl global mete ajou";const detail=document.createElement("small");detail.textContent=new Date(item.created_at).toLocaleString("fr-HT")+" · Admin ID: "+item.actor_user_id+" · Modil: "+(item.new_settings?.savings_enabled?"aktif":"an poz")+" · Antre: "+(item.new_settings?.allow_self_reported_entries?"ouvè":"an poz");row.append(title,detail);audit.append(row);});
   if(!data.recent_changes?.length){const empty=document.createElement("p");empty.className="muted small";empty.textContent="Pa gen chanjman admin anrejistre pou kounye a.";audit.append(empty);}
