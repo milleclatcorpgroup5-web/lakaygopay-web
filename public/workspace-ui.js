@@ -2,9 +2,9 @@
   "use strict";
   const LANG_KEY = "lakaygopay_language";
   const translations = {
-    ht: { language:"Lang", clientKicker:"ESPAS FINANSYE OU", home:"Akèy", send:"Voye", receive:"Resevwa", scan:"Eskane QR", history:"Aktivite", profile:"Pwofil", walletTitle:"Bous mwen yo", sendTitle:"Voye lajan", receiveTitle:"Resevwa lajan", scanTitle:"Peye ak QR", historyTitle:"Istwa tranzaksyon", profileTitle:"Pwofil ak sèvis", family:"Fanmi", familyTitle:"Wallet Fanmi", familyAction:"Wallet Fanmi", sendAction:"Voye lajan", receiveAction:"Rezève lajan", scanAction:"Eskane QR", historyAction:"Dènye tranzaksyon yo", viewAll:"Wè tout aktivite", merchantGreeting:"Bonjou, Machann!", merchantIntro:"Kwaze biznis ou, grandi pi lwen.", merchantHome:"Akèy", merchantAccept:"Aksepte peman", merchantHistory:"Tranzaksyon", merchantBack:"Retounen Espas Kliyan", adminTitle:"Administration", adminOverview:"Apèsi", adminOperations:"Operasyon", adminFinance:"Finans", adminSecurity:"Sekirite", adminTeam:"Ekip" },
-    fr: { language:"Langue", clientKicker:"VOTRE ESPACE FINANCIER", home:"Accueil", send:"Envoyer", receive:"Recevoir", scan:"Scanner QR", history:"Activité", profile:"Profil", walletTitle:"Mes portefeuilles", sendTitle:"Envoyer de l'argent", receiveTitle:"Recevoir de l'argent", scanTitle:"Payer par QR", historyTitle:"Historique des transactions", profileTitle:"Profil et services", family:"Famille", familyTitle:"Portefeuille familial", familyAction:"Espace famille", sendAction:"Envoyer de l'argent", receiveAction:"Réserver des fonds", scanAction:"Scanner un QR", historyAction:"Dernières transactions", viewAll:"Voir toute l'activité", merchantGreeting:"Bonjour, commerçant !", merchantIntro:"Développez votre activité en toute simplicité.", merchantHome:"Accueil", merchantAccept:"Accepter un paiement", merchantHistory:"Transactions", merchantBack:"Retour à l'espace client", adminTitle:"Administration", adminOverview:"Vue d'ensemble", adminOperations:"Opérations", adminFinance:"Finances", adminSecurity:"Sécurité", adminTeam:"Équipe" },
-    en: { language:"Language", clientKicker:"YOUR FINANCIAL SPACE", home:"Home", send:"Send", receive:"Receive", scan:"Scan QR", history:"Activity", profile:"Profile", walletTitle:"My wallets", sendTitle:"Send money", receiveTitle:"Receive money", scanTitle:"Pay with QR", historyTitle:"Transaction history", profileTitle:"Profile and services", family:"Family", familyTitle:"Family Wallet", familyAction:"Family Wallet", sendAction:"Send money", receiveAction:"Reserve funds", scanAction:"Scan QR", historyAction:"Recent transactions", viewAll:"View all activity", merchantGreeting:"Hello, Merchant!", merchantIntro:"Grow your business with simpler payments.", merchantHome:"Home", merchantAccept:"Accept payment", merchantHistory:"Transactions", merchantBack:"Back to Customer Space", adminTitle:"Administration", adminOverview:"Overview", adminOperations:"Operations", adminFinance:"Finance", adminSecurity:"Security", adminTeam:"Team" }
+    ht: { language:"Lang", clientKicker:"ESPAS FINANSYE OU", home:"Akèy", send:"Voye", receive:"Resevwa", scan:"Eskane QR", history:"Aktivite", profile:"Pwofil", walletTitle:"Bous mwen yo", sendTitle:"Voye lajan", receiveTitle:"Resevwa lajan", scanTitle:"Peye ak QR", historyTitle:"Istwa tranzaksyon", profileTitle:"Pwofil ak sèvis", family:"Fanmi", familyTitle:"Wallet Fanmi", familyAction:"Wallet Fanmi", sendAction:"Voye lajan", receiveAction:"Rezève lajan", scanAction:"Eskane QR", historyAction:"Dènye tranzaksyon yo", viewAll:"Wè tout aktivite", merchantGreeting:"Bonjou, Machann!", merchantIntro:"Kwaze biznis ou, grandi pi lwen.", merchantHome:"Akèy", merchantAccept:"Aksepte peman", merchantHistory:"Tranzaksyon", merchantBack:"Retounen Espas Kliyan", adminTitle:"Administration", adminOverview:"Apèsi", adminOperations:"Operasyon", adminFinance:"Finans", adminSecurity:"Sekirite", adminTeam:"Ekip", merchantPinTitle:"Sekirite PIN machann", merchantPinCurrent:"PIN aktyèl 6 chif", merchantPinNew:"Nouvo PIN 6 chif", merchantPinConfirm:"Konfime nouvo PIN", merchantPinSave:"Chanje PIN", merchantPinHint:"Sèvi ak ansyen PIN ou pou mete yon nouvo. Pa pataje PIN ou.", merchantPinSuccess:"PIN machann ou chanje avèk siksè.", merchantPinError:"Nou pa kapab chanje PIN lan. Verifye enfòmasyon yo epi eseye ankò.", agentPinTitle:"Sekirite PIN ajan", agentPinSuccess:"PIN ajan ou chanje avèk siksè.", pinInvalid:"PIN aktyèl la pa kòrèk.", pinNotSet:"Ou poko mete PIN machann/ajan ou.", pinLocked:"PIN lan bloke tanporèman. Eseye pita.", pinWeak:"Nouvo PIN lan twò fasil pou devine.", pinMismatch:"De nouvo PIN yo pa menm.", pinSame:"Nouvo PIN lan dwe diferan.", pinConflict:"PIN lan chanje deja. Rekonekte epi eseye ankò." },
+    fr: { language:"Langue", clientKicker:"VOTRE ESPACE FINANCIER", home:"Accueil", send:"Envoyer", receive:"Recevoir", scan:"Scanner QR", history:"Activité", profile:"Profil", walletTitle:"Mes portefeuilles", sendTitle:"Envoyer de l'argent", receiveTitle:"Recevoir de l'argent", scanTitle:"Payer par QR", historyTitle:"Historique des transactions", profileTitle:"Profil et services", family:"Famille", familyTitle:"Portefeuille familial", familyAction:"Espace famille", sendAction:"Envoyer de l'argent", receiveAction:"Réserver des fonds", scanAction:"Scanner un QR", historyAction:"Dernières transactions", viewAll:"Voir toute l'activité", merchantGreeting:"Bonjour, commerçant !", merchantIntro:"Développez votre activité en toute simplicité.", merchantHome:"Accueil", merchantAccept:"Accepter un paiement", merchantHistory:"Transactions", merchantBack:"Retour à l'espace client", adminTitle:"Administration", adminOverview:"Vue d'ensemble", adminOperations:"Opérations", adminFinance:"Finances", adminSecurity:"Sécurité", adminTeam:"Équipe", merchantPinTitle:"Sécurité du PIN commerçant", merchantPinCurrent:"PIN actuel à 6 chiffres", merchantPinNew:"Nouveau PIN à 6 chiffres", merchantPinConfirm:"Confirmer le nouveau PIN", merchantPinSave:"Changer le PIN", merchantPinHint:"Utilisez votre ancien PIN pour en définir un nouveau. Ne partagez jamais votre PIN.", merchantPinSuccess:"Votre PIN commerçant a été changé.", merchantPinError:"Impossible de changer le PIN. Vérifiez les informations et réessayez.", agentPinTitle:"Sécurité du PIN agent", agentPinSuccess:"Votre PIN agent a été changé.", pinInvalid:"Le PIN actuel est incorrect.", pinNotSet:"Vous n’avez pas encore défini votre PIN commerçant/agent.", pinLocked:"Le PIN est temporairement verrouillé. Réessayez plus tard.", pinWeak:"Le nouveau PIN est trop facile à deviner.", pinMismatch:"Les deux nouveaux PIN ne correspondent pas.", pinSame:"Le nouveau PIN doit être différent.", pinConflict:"Le PIN a déjà changé. Reconnectez-vous puis réessayez." },
+    en: { language:"Language", clientKicker:"YOUR FINANCIAL SPACE", home:"Home", send:"Send", receive:"Receive", scan:"Scan QR", history:"Activity", profile:"Profile", walletTitle:"My wallets", sendTitle:"Send money", receiveTitle:"Receive money", scanTitle:"Pay with QR", historyTitle:"Transaction history", profileTitle:"Profile and services", family:"Family", familyTitle:"Family Wallet", familyAction:"Family Wallet", sendAction:"Send money", receiveAction:"Reserve funds", scanAction:"Scan QR", historyAction:"Recent transactions", viewAll:"View all activity", merchantGreeting:"Hello, Merchant!", merchantIntro:"Grow your business with simpler payments.", merchantHome:"Home", merchantAccept:"Accept payment", merchantHistory:"Transactions", merchantBack:"Back to Customer Space", adminTitle:"Administration", adminOverview:"Overview", adminOperations:"Operations", adminFinance:"Finance", adminSecurity:"Security", adminTeam:"Team", merchantPinTitle:"Merchant PIN security", merchantPinCurrent:"Current 6-digit PIN", merchantPinNew:"New 6-digit PIN", merchantPinConfirm:"Confirm new PIN", merchantPinSave:"Change PIN", merchantPinHint:"Use your current PIN to set a new one. Never share your PIN.", merchantPinSuccess:"Your merchant PIN was changed successfully.", merchantPinError:"Could not change the PIN. Check the details and try again.", agentPinTitle:"Agent PIN security", agentPinSuccess:"Your agent PIN was changed successfully.", pinInvalid:"The current PIN is incorrect.", pinNotSet:"You have not set a merchant/agent PIN yet.", pinLocked:"The PIN is temporarily locked. Try again later.", pinWeak:"The new PIN is too easy to guess.", pinMismatch:"The two new PINs do not match.", pinSame:"The new PIN must be different.", pinConflict:"The PIN has already changed. Sign in again and retry." }
   };
   let lang = "ht";
   try { const saved = localStorage.getItem(LANG_KEY); if (translations[saved]) lang = saved; } catch {}
@@ -111,6 +111,15 @@
     }));
     const agentCash = $("#agentCashWorkspace", app);
     if (agentCash) screens.get("profile").append(agentCash);
+    const agentPinPanel=$("#agentPinPanel",app);
+    if(agentPinPanel && !$("#agentPinChangeCard",agentPinPanel)){
+      const agentPinCard=document.createElement("section");
+      agentPinCard.id="agentPinChangeCard";
+      agentPinCard.className="surface-card lgp-agent-pin-change-card";
+      agentPinCard.hidden=true;
+      agentPinCard.innerHTML='<div class="section-heading"><h3 data-lgp-i18n="agentPinTitle"></h3></div><p class="field-hint" data-lgp-i18n="merchantPinHint"></p><form id="agentPinChangeForm" class="profile-form"><label><span data-lgp-i18n="merchantPinCurrent"></span><input name="current_pin" type="password" inputmode="numeric" autocomplete="current-password" pattern="[0-9]{6}" maxlength="6" required></label><label><span data-lgp-i18n="merchantPinNew"></span><input name="new_pin" type="password" inputmode="numeric" autocomplete="new-password" pattern="[0-9]{6}" maxlength="6" required></label><label><span data-lgp-i18n="merchantPinConfirm"></span><input name="confirm_pin" type="password" inputmode="numeric" autocomplete="new-password" pattern="[0-9]{6}" maxlength="6" required></label><button class="button button-secondary" type="submit" data-lgp-i18n="merchantPinSave"></button><p class="field-hint" id="agentPinChangeNotice" role="status" aria-live="polite"></p></form>';
+      agentPinPanel.append(agentPinCard);
+    }
 
     const actions = document.createElement("div");
     actions.className = "lgp-home-actions";
@@ -172,6 +181,7 @@
     headings.forEach(([selector,key]) => { const el=$(selector,workspace); if(el) el.dataset.lgpI18n=key; });
     document.body.classList.add("lgp-client-redesigned");
     applyTranslations(workspace);
+    if(agentPinPanel) fetch("/api/merchant/pin/status",{credentials:"same-origin"}).then(r=>r.ok?r.json():Promise.reject(new Error("status unavailable"))).then(data=>{const card=$("#agentPinChangeCard",agentPinPanel);if(card)card.hidden=!data.pin_configured;}).catch(()=>{const card=$("#agentPinChangeCard",agentPinPanel);if(card)card.hidden=true;});
   }
   function decorateMerchant() {
     const workspace = $("#merchantWorkspace"), section=$("#merchantSection");
@@ -186,12 +196,13 @@
       if(p){p.dataset.lgpI18n="merchantIntro";p.textContent=tr("merchantIntro");}
       if(back){back.dataset.lgpI18n="merchantBack";back.textContent=tr("merchantBack");}
     }
-    const firstHeading=$(".section-heading",section), details=$("#merchantDetails"), qr=$("#merchantQrPanel");
+    const firstHeading=$(".section-heading",section), details=$("#merchantDetails"), pinSetup=$("#merchantPinPanel"), qr=$("#merchantQrPanel");
     const oldHistoryTitle=$(".merchant-history-title",qr || section), oldList=$("#merchantPaymentsList",qr || section);
     const overview=document.createElement("section");
     overview.className="lgp-merchant-screen";overview.dataset.lgpMerchantPanel="overview";
     if(firstHeading) overview.append(firstHeading);
     if(details) overview.append(details);
+    if(pinSetup) overview.append(pinSetup);
     const quick=document.createElement("div");quick.className="lgp-merchant-quick-actions";
     [["merchantAccept","▦","accept"],["merchantHistory","◷","history"]].forEach(([key,icon,id])=>{
       const b=document.createElement("button");b.type="button";b.className="lgp-action-tile";b.dataset.lgpMerchantGo=id;
@@ -199,6 +210,12 @@
       const l=document.createElement("span");l.dataset.lgpI18n=key;l.textContent=tr(key);b.append(g,l);quick.append(b);
     });
     overview.append(quick);
+    const pinCard=document.createElement("section");
+    pinCard.className="surface-card lgp-merchant-pin-card";
+    pinCard.innerHTML='<div class="section-heading"><h2 data-lgp-i18n="merchantPinTitle"></h2></div><p class="field-hint" data-lgp-i18n="merchantPinHint"></p><form id="merchantPinChangeForm" class="profile-form"><label><span data-lgp-i18n="merchantPinCurrent"></span><input name="current_pin" type="password" inputmode="numeric" autocomplete="current-password" pattern="[0-9]{6}" maxlength="6" required></label><label><span data-lgp-i18n="merchantPinNew"></span><input name="new_pin" type="password" inputmode="numeric" autocomplete="new-password" pattern="[0-9]{6}" maxlength="6" required></label><label><span data-lgp-i18n="merchantPinConfirm"></span><input name="confirm_pin" type="password" inputmode="numeric" autocomplete="new-password" pattern="[0-9]{6}" maxlength="6" required></label><button class="button button-secondary" type="submit" data-lgp-i18n="merchantPinSave"></button><p class="field-hint" id="merchantPinChangeNotice" role="status" aria-live="polite"></p></form>';
+    pinCard.id="merchantPinChangeCard";
+    pinCard.hidden=true;
+    overview.append(pinCard);
     const accept=document.createElement("section");accept.className="lgp-merchant-screen";accept.dataset.lgpMerchantPanel="accept";accept.hidden=true;
     if(qr){qr.classList.add("lgp-merchant-qr-card");if(oldHistoryTitle)oldHistoryTitle.remove();if(oldList)oldList.remove();accept.append(qr);}
     const history=document.createElement("section");history.className="lgp-merchant-screen";history.dataset.lgpMerchantPanel="history";history.hidden=true;
@@ -212,6 +229,34 @@
       const l=document.createElement("span");l.dataset.lgpI18n=key;l.textContent=tr(key);b.append(g,l);nav.append(b);
     });
     workspace.insertBefore(nav,section);
+    workspace.addEventListener("submit",async event=>{
+      const form=event.target.closest("#merchantPinChangeForm,#agentPinChangeForm");
+      if(!form)return;
+      event.preventDefault();
+      const submit=form.querySelector('button[type="submit"]');
+      const notice=$("#merchantPinChangeNotice",form);
+      const values=Object.fromEntries(new FormData(form).entries());
+      notice.textContent="";
+      submit.disabled=true;
+      try{
+        const response=await fetch("/api/merchant/pin/change",{method:"POST",headers:{"content-type":"application/json"},credentials:"same-origin",body:JSON.stringify(values)});
+        const result=await response.json().catch(()=>({}));
+        if(!response.ok)throw new Error(result.error||"PIN_CHANGE_FAILED");
+        form.reset();
+        notice.textContent=form.id==="agentPinChangeForm"?tr("agentPinSuccess"):tr("merchantPinSuccess");
+      }catch(error){
+        const messages={
+          MERCHANT_PIN_INVALID:"pinInvalid",
+          MERCHANT_PIN_NOT_SET:"pinNotSet",
+          MERCHANT_PIN_TEMPORARILY_LOCKED:"pinLocked",
+          MERCHANT_PIN_TOO_WEAK:"pinWeak",
+          MERCHANT_PIN_CONFIRMATION_MISMATCH:"pinMismatch",
+          MERCHANT_PIN_MUST_DIFFER_FROM_CURRENT:"pinSame",
+          MERCHANT_PIN_CHANGE_CONFLICT:"pinConflict"
+        };
+        notice.textContent=tr(messages[error.message]||"merchantPinError");
+      }finally{submit.disabled=false;}
+    });
     workspace.addEventListener("click",event=>{
       const trigger=event.target.closest("[data-lgp-merchant-screen],[data-lgp-merchant-go]");
       if(!trigger)return;
@@ -221,6 +266,7 @@
       window.scrollTo({top:0,behavior:"smooth"});
     });
     applyTranslations(workspace);
+    fetch("/api/merchant/pin/status",{credentials:"same-origin"}).then(r=>r.ok?r.json():Promise.reject(new Error("status unavailable"))).then(data=>{const card=$("#merchantPinChangeCard",workspace);if(card)card.hidden=!data.pin_configured;}).catch(()=>{const card=$("#merchantPinChangeCard",workspace);if(card)card.hidden=true;});
   }
   function decorateAdmin() {
     const view=$("#adminView"), nav=$(".admin-quick-nav",view);

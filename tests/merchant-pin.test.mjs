@@ -58,6 +58,15 @@ test("valid merchant PIN is verified and attempt is recorded", async () => {
     });
 });
 
+test("valid merchant PIN returns its hash only when explicitly requested", async () => {
+  const pin_hash = await hashPin(PIN);
+  await withFetch({ pin_hash, pin_salt: SALT, pin_iterations: ITERATIONS, locked_until: null },
+    [{ is_locked: false, locked_until: null, failed_attempts: 0 }],
+    async () => {
+      assert.equal(await assertMerchantPin(ENV, USER_ID, PIN, { returnHash: true }), pin_hash);
+    });
+});
+
 test("wrong merchant PIN is recorded and rejected", async () => {
   const pin_hash = await hashPin(PIN);
   await withFetch({ pin_hash, pin_salt: SALT, pin_iterations: ITERATIONS, locked_until: null },
