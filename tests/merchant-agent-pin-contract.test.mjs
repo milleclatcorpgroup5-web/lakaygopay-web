@@ -107,6 +107,8 @@ test("lost merchant/agent PIN recovery is admin-issued, single-use, and audited"
   assert.ok(workspace.includes("/api/merchant/pin/recovery/complete"));
   assert.ok(workspace.includes('event.target.closest("#merchantPinRecoveryForm,#agentPinRecoveryForm")'));
   assert.ok(workspace.includes('event.target.closest("#merchantPinChangeForm,#agentPinChangeForm")'));
+  assert.ok((await read("public/index.html")).includes("/workspace-ui.js?v=20261205-pin-workspace-03"));
+  assert.ok((await read("public/admin/index.html")).includes("/workspace-ui.js?v=20261205-pin-workspace-03"));
   assert.ok(workspace.includes('recoveryForm.id==="agentPinRecoveryForm"?"#agentPinRecoveryNotice":"#merchantPinRecoveryNotice"'));
   assert.ok(adminHtml.includes('id="merchantPinRecoveryForm"'));
   assert.ok(adminHtml.includes("callback_registered_phone"));
