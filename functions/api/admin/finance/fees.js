@@ -5,7 +5,7 @@ import { financialFail } from "../../../_shared/financial-errors.js";
 const SERVICE_CODES = new Set([
   "internal_transfer","merchant_qr","fx_conversion","cash_in","cash_out","bill_payment"
 ]);
-const CURRENCIES = new Set(["HTG","USD","EUR"]);
+const CURRENCIES = new Set(["HTG","USD","EUR","DOP"]);
 const FEE_KINDS = new Set(["fixed","percentage"]);
 
 async function listProposals(url, secretKey) {
