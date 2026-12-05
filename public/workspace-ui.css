@@ -553,3 +553,11 @@
 @media(max-width:700px) {
   .lgp-client-workspace .lgp-home-actions { grid-template-columns:repeat(2,minmax(0,1fr)); }
 }
+
+
+/* Shared visual language for client, merchant and admin workspaces. */
+.lgp-client-workspace,.lgp-merchant-workspace{border-radius:20px}
+.lgp-client-workspace .surface-card,.lgp-merchant-workspace .surface-card{border-radius:18px;box-shadow:0 12px 30px rgba(16,43,70,.06)}
+.lgp-client-workspace .section-heading h2,.lgp-merchant-workspace .section-heading h2{letter-spacing:-.65px}
+.lgp-client-workspace button,.lgp-merchant-workspace button{transition:transform .16s ease,box-shadow .16s ease}
+.lgp-client-workspace button:hover,.lgp-merchant-workspace button:hover{transform:translateY(-1px)}
