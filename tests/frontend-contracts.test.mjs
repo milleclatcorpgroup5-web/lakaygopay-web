@@ -4,9 +4,10 @@ import { readFileSync } from "node:fs";
 
 const read = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
 
-function assertFrontendContracts(name, htmlPath, scriptPath) {
+function assertFrontendContracts(name, htmlPath, scriptPath, dynamicScriptPath = null) {
   const html = read(htmlPath);
-  const script = (Array.isArray(scriptPath) ? scriptPath : [scriptPath]).map(read).join("\\n");
+  const script = read(scriptPath);
+  const dynamicScript = dynamicScriptPath ? read(dynamicScriptPath) : "";
   const ids = new Set([...html.matchAll(/\bid="([^"]+)"/g)].map((match) => match[1]));
   const selectors = [...new Set([...script.matchAll(/\$\(["']#([^"']+)["']\)/g)]
     .map((match) => match[1]))];
