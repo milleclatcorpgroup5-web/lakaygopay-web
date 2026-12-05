@@ -2186,7 +2186,7 @@ async function submitAdminPinRecovery(event) {
   const factorId = $("#adminPinRecoveryFactor").value;
   const code = $("#adminPinRecoveryCode").value.trim();
   const button = $("#adminPinRecoverySubmit");
-  if (!/^\\d{6}$/.test(code)) {
+  if (!/^\d{6}$/.test(code)) {
     setNotice("#pinNotice", "Antre kòd authenticator 6 chif la.", "error");
     return;
   }
@@ -2397,7 +2397,7 @@ async function boot() {
       "00000000","11111111","22222222","33333333","44444444","55555555","66666666","77777777","88888888","99999999",
       "12345678","23456789","34567890","87654321","76543210","65432109","98765432","12121212","11223344","12341234"
     ]);
-    if (!/^\\d{8}$/.test(pin) || weakPins.has(pin)) {
+    if (!/^\d{8}$/.test(pin) || weakPins.has(pin)) {
       setNotice("#pinNotice", "Nouvo PIN lan dwe gen 8 chif epi li pa dwe yon sekans fasil pou devine.", "error");
       return;
     }

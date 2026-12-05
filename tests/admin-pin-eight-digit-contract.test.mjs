@@ -33,4 +33,5 @@ test("Authenticator TOTP remains six digits", () => {
   assert.match(field, /minlength="6"/);
   assert.match(field, /maxlength="6"/);
   assert.match(adminJs, /MFA_CODE_MUST_BE_6_DIGITS/);
+  assert.match(adminJs, /if \(!\/\^\\d\{6\}\$\/\.test\(code\)\)/);
 });
