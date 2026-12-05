@@ -485,19 +485,27 @@ export async function adminPinResetChallenge(request, env) {
       })
     });
     if (!response.ok) {
+      const raw = await response.text();
+      let dbError = {};
+      try { dbError = raw ? JSON.parse(raw) : {}; } catch {}
+      const rawCode = typeof dbError.code === "string" && /^[A-Z0-9]{4,10}$/i.test(dbError.code)
+        ? dbError.code.toUpperCase() : "UNKNOWN";
+      const diagnostic = "RESET_CHALLENGE_STORE_HTTP_" + response.status + "_" + rawCode;
       console.error("ADMIN_PIN_RESET_CHALLENGE_STORE_FAILED", JSON.stringify({
-        status: response.status
+        status: response.status, code: rawCode
       }));
-      return error("ADMIN_PIN_RESET_UNAVAILABLE", 503);
+      return error("ADMIN_PIN_RESET_UNAVAILABLE", 503, { diagnostic });
     }
 
     return json({ ok: true, challenge, salt, iterations: ITERATIONS, expires_at: new Date(expiresAt).toISOString() });
   } catch (err) {
+    const rawCode = String(err?.message || "").match(/[A-Z][A-Z0-9_]{3,64}/)?.[0] || "UNKNOWN";
+    const diagnostic = err?.name === "TypeError" ? "RESET_CHALLENGE_NETWORK_ERROR" : "RESET_CHALLENGE_" + rawCode;
     console.error("ADMIN_PIN_RESET_CHALLENGE_FAILED", JSON.stringify({
-      error_name: String(err?.name || "Error").slice(0, 40),
+      diagnostic, error_name: String(err?.name || "Error").slice(0, 40),
       http_status: Number(err?.httpStatus) || null
     }));
-    return error("ADMIN_PIN_RESET_UNAVAILABLE", 503);
+    return error("ADMIN_PIN_RESET_UNAVAILABLE", 503, { diagnostic });
   }
 }
 
@@ -560,10 +568,12 @@ export async function resetAdminPin(request, env) {
       : message.includes("ADMIN_PIN_NOT_SET")
         ? "ADMIN_PIN_NOT_SET"
         : "ADMIN_PIN_RESET_UNAVAILABLE";
+    const detail = message.match(/[A-Z][A-Z0-9_]{3,64}/)?.[0] || "UNKNOWN";
+    const diagnostic = known === "ADMIN_PIN_RESET_UNAVAILABLE" ? "RESET_RPC_" + detail : known;
     console.error("ADMIN_PIN_RESET_FAILED", JSON.stringify({
-      diagnostic: known,
+      diagnostic,
       error_name: String(err?.name || "Error").slice(0, 40)
     }));
-    return error(known, known === "ADMIN_PIN_RESET_CHALLENGE_INVALID" ? 409 : 503);
+    return error(known, known === "ADMIN_PIN_RESET_CHALLENGE_INVALID" ? 409 : 503, { diagnostic });
   }
 }
