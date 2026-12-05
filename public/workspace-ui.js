@@ -177,6 +177,34 @@
       if (action) activateScreen(workspace,action.dataset.lgpGoScreen);
       else if (tab) activateScreen(workspace,tab.dataset.lgpScreen);
     });
+    workspace.addEventListener("submit",async event=>{
+      const form=event.target.closest("#agentPinChangeForm");
+      if(!form)return;
+      event.preventDefault();
+      const submit=form.querySelector('button[type="submit"]');
+      const notice=$("#agentPinChangeNotice",form);
+      const values=Object.fromEntries(new FormData(form).entries());
+      notice.textContent="";
+      submit.disabled=true;
+      try{
+        const response=await fetch("/api/merchant/pin/change",{method:"POST",headers:{"content-type":"application/json"},credentials:"same-origin",body:JSON.stringify(values)});
+        const result=await response.json().catch(()=>({}));
+        if(!response.ok)throw new Error(result.error||"PIN_CHANGE_FAILED");
+        form.reset();
+        notice.textContent=tr("agentPinSuccess");
+      }catch(error){
+        const messages={
+          MERCHANT_PIN_INVALID:"pinInvalid",
+          MERCHANT_PIN_NOT_SET:"pinNotSet",
+          MERCHANT_PIN_TEMPORARILY_LOCKED:"pinLocked",
+          MERCHANT_PIN_TOO_WEAK:"pinWeak",
+          MERCHANT_PIN_CONFIRMATION_MISMATCH:"pinMismatch",
+          MERCHANT_PIN_MUST_DIFFER_FROM_CURRENT:"pinSame",
+          MERCHANT_PIN_CHANGE_CONFLICT:"pinConflict"
+        };
+        notice.textContent=tr(messages[error.message]||"merchantPinError");
+      }finally{submit.disabled=false;}
+    });
     const headings = [["#walletSection .section-heading h2","walletTitle"],["#transferSection h2","sendTitle"],["#personalReceiveSection h2","receiveTitle"],["#qrPaymentSection h2","scanTitle"],["#familyWalletSection h2","familyTitle"],["#activitySection h2","historyTitle"],["#profileSection h2","profileTitle"]];
     headings.forEach(([selector,key]) => { const el=$(selector,workspace); if(el) el.dataset.lgpI18n=key; });
     document.body.classList.add("lgp-client-redesigned");

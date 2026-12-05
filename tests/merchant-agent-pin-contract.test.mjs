@@ -5,13 +5,14 @@ import { readFile } from "node:fs/promises";
 const read = (path) => readFile(new URL("../" + path, import.meta.url), "utf8");
 
 test("Merchant and cash-agent PIN is separate and six digits", async () => {
-  const [helper, migration, setup, rotation, change, workspace] = await Promise.all([
+  const [helper, migration, setup, rotation, change, workspace, app] = await Promise.all([
     read("functions/_shared/merchant-pin.js"),
     read("superbase/migrations/202612040005_merchant_agent_six_digit_pin.sql"),
     read("functions/api/merchant/pin/setup.js"),
     read("superbase/migrations/202612040006_merchant_pin_rotation.sql"),
     read("functions/api/merchant/pin/change.js"),
-    read("public/workspace-ui.js")
+    read("public/workspace-ui.js"),
+    read("public/app.js")
   ]);
   assert.match(helper, /PIN_PATTERN = \/\^\\d\{6\}\$\//);
   assert.match(migration, /create table if not exists public\.merchant_security/i);
@@ -23,6 +24,9 @@ test("Merchant and cash-agent PIN is separate and six digits", async () => {
   assert.ok(rotation.includes("create or replace function public.rotate_merchant_pin_hash"));
   assert.ok(rotation.includes("revoke all on function public.rotate_merchant_pin_hash"));
   assert.ok(change.includes("assertMerchantPin(env, auth.user.id, currentPin, { returnHash: true })"));
+  assert.ok(workspace.includes('const form=event.target.closest("#agentPinChangeForm")'));
+  assert.ok(app.includes('$("#agentPinChangeCard").hidden = false') || app.includes('if ($("#agentPinChangeCard")) $("#agentPinChangeCard").hidden = false;'));
+  assert.ok(app.includes('if ($("#merchantPinChangeCard")) $("#merchantPinChangeCard").hidden = false;'));
   assert.match(workspace, /merchantPinChangeForm/);
   assert.match(workspace, /agentPinChangeForm/);
   assert.match(workspace, /merchantPinPanel/);
