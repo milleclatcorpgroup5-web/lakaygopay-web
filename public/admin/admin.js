@@ -98,6 +98,11 @@ function explainError(code) {
     ADMIN_PIN_ALREADY_SET: "PIN Admin lan deja anrejistre pou kont sa a.",
     ADMIN_PIN_NOT_SET: "PIN Admin lan poko kreye. Rekonekte pou konfigire li.",
     ADMIN_PIN_INVALID: "PIN Admin lan pa kòrèk.",
+    MERCHANT_OR_AGENT_ACCOUNT_NOT_ACTIVE: "Kont itilizatè sa a pa yon machann oswa ajan ki aktif.",
+    MERCHANT_PIN_RECOVERY_REASON_INVALID: "Rezon rekiperasyon an dwe gen ant 10 ak 1000 karaktè.",
+    MERCHANT_PIN_RECOVERY_METHOD_INVALID: "Chwazi yon metòd verifikasyon idantite ki valab.",
+    MERCHANT_PIN_RECOVERY_ISSUE_FAILED: "Nou pa t kapab bay kòd rekiperasyon an. Verifye kont lan epi eseye ankò.",
+    MERCHANT_PIN_RECOVERY_ISSUE_UNAVAILABLE: "Sèvis rekiperasyon PIN lan pa disponib kounye a.",
     ADMIN_PIN_TEMPORARILY_LOCKED: "Apre 5 move tantativ, verifikasyon bloke pandan 15 minit.",
     ADMIN_PIN_DATABASE_UNAVAILABLE: "Bazdone PIN Admin lan poko pare. Egzekite migrasyon sekirite Admin lan nan Supabase.",
     ADMIN_PIN_SETUP_FAILED: "Nou pa t kapab anrejistre PIN Admin lan.",
@@ -2517,6 +2522,48 @@ async function boot() {
     if (session) await loadAdminAnalytics(session);
   });
   $("#teamUserSearch").addEventListener("input", filterTeamRoles);
+  $("#merchantPinRecoveryForm").addEventListener("submit",async(event)=>{
+    event.preventDefault();
+    const userId=$("#merchantPinRecoveryUserId").value.trim();
+    const method=$("#merchantPinRecoveryMethod").value;
+    const reason=$("#merchantPinRecoveryReason").value.trim();
+    const button=$("#merchantPinRecoverySubmit");
+    $("#merchantPinRecoveryCodeBox").hidden=true;
+    $("#merchantPinRecoveryCode").textContent="";
+    if(!userId||!method||reason.length<10){
+      setNotice("#merchantPinRecoveryNotice","Antre UUID kont lan, chwazi metòd verifikasyon an epi bay yon rezon ki gen omwen 10 karaktè.","error");
+      return;
+    }
+    if(!window.confirm("Mwen konfime mwen verifye idantite moun nan atravè metòd mwen chwazi a. Kòd la ap sèvi yon sèl fwa epi l ap ekspire nan 10 minit. Kontinye?"))return;
+    button.disabled=true;
+    try{
+      const session=await requireMfaForAdminAction();
+      if(!session)return;
+      const result=await adminRequest("/api/admin/merchant-pin/recovery/issue",session,{
+        user_id:userId,
+        identity_verification_method:method,
+        reason
+      });
+      $("#merchantPinRecoveryCode").textContent=result.recovery_code;
+      $("#merchantPinRecoveryCodeBox").hidden=false;
+      setNotice("#merchantPinRecoveryNotice","Kòd la kreye. Li parèt yon sèl fwa; pataje l sèlman atravè kontak idantite verifye a. Li ekspire nan 10 minit.","success");
+      $("#merchantPinRecoveryReason").value="";
+    }catch(error){
+      setNotice("#merchantPinRecoveryNotice",explainError(error.code||error.message),"error");
+      if(error.code==="MFA_REQUIRED")setNotice("#adminMfaStatus","Sesyon MFA a ekspire. Verifye TOTP ankò.","error");
+      if(error.code==="ADMIN_PIN_REQUIRED"){adminPinVerifiedUserId=null;await showPinGate(await currentSession());}
+    }finally{button.disabled=false;}
+  });
+  $("#merchantPinRecoveryCopyButton").addEventListener("click",async()=>{
+    const code=$("#merchantPinRecoveryCode").textContent.trim();
+    if(!code){setNotice("#merchantPinRecoveryNotice","Pa gen kòd pou kopye.","error");return;}
+    try{
+      await navigator.clipboard.writeText(code);
+      setNotice("#merchantPinRecoveryNotice","Kòd la kopye. Pataje l sèlman atravè kontak verifye a.","success");
+    }catch{
+      setNotice("#merchantPinRecoveryNotice","Kopi otomatik pa disponib. Chwazi kòd la epi kopye l manyèlman.","error");
+    }
+  });
   $("#cardLimitRefresh").addEventListener("click",async()=>{const session=await currentSession();if(session)await loadCardLimitAssignments(session);});
   $("#cardLimitAssignmentForm").addEventListener("submit",async(event)=>{
     event.preventDefault();

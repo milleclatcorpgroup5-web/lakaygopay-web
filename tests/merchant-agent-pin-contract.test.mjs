@@ -67,3 +67,43 @@ test("Personal savings space is gated by the existing four-digit customer PIN", 
   assert.match(app, /savingsLockedContent/);
   assert.match(app, /Promise\.resolve\(\{ plans: \[\], contributions: \[\] \}\)/);
 });
+
+
+test("lost merchant/agent PIN recovery is admin-issued, single-use, and audited", async () => {
+  const [migration, issue, complete, workspace, adminHtml, adminApp] = await Promise.all([
+    read("superbase/migrations/202612040007_merchant_pin_recovery.sql"),
+    read("functions/api/admin/merchant-pin/recovery/issue.js"),
+    read("functions/api/merchant/pin/recovery/complete.js"),
+    read("public/workspace-ui.js"),
+    read("public/admin/index.html"),
+    read("public/admin/admin.js")
+  ]);
+
+  assert.match(migration, /create table if not exists public\\.merchant_pin_recovery_challenges/i);
+  assert.match(migration, /enable row level security/i);
+  assert.match(migration, /force row level security/i);
+  assert.match(migration, /revoke all on public\\.merchant_pin_recovery_challenges from public, anon, authenticated, service_role/i);
+  assert.match(migration, /grant execute on function public\\.issue_merchant_pin_recovery_challenge[\\s\\S]*to service_role/i);
+  assert.match(migration, /grant execute on function public\\.complete_merchant_pin_recovery[\\s\\S]*to service_role/i);
+  assert.match(migration, /expires_at > clock_timestamp\\(\\)/);
+  assert.match(migration, /consumed_at is null/);
+  assert.match(migration, /merchant\\.pin\\.recovered/);
+
+  assert.match(issue, /requireAdminRoles\\(request, env, \\[\"admin\", \"risk_admin\"\\], \\{ requireFreshMfa: true \\}\\)/);
+  assert.match(issue, /crypto\\.getRandomValues/);
+  assert.match(issue, /issue_merchant_pin_recovery_challenge/);
+  assert.match(issue, /recovery_code: recoveryCode/);
+  assert.match(complete, /requireUser\\(request, env\\)/);
+  assert.match(complete, /complete_merchant_pin_recovery/);
+  assert.match(complete, /p_user_id: auth\\.user\\.id/);
+  assert.doesNotMatch(complete, /assertMerchantPin/);
+
+  assert.match(workspace, /agentPinRecoveryForm/);
+  assert.match(workspace, /merchantPinRecoveryForm/);
+  assert.match(workspace, /api\\/merchant\\/pin\\/recovery\\/complete/);
+  assert.match(adminHtml, /id=\"merchantPinRecoveryForm\"/);
+  assert.match(adminHtml, /callback_registered_phone/);
+  assert.match(adminApp, /api\\/admin\\/merchant-pin\\/recovery\\/issue/);
+  assert.match(adminApp, /requireMfaForAdminAction/);
+  assert.match(adminApp, /merchantPinRecoveryCopyButton/);
+});
