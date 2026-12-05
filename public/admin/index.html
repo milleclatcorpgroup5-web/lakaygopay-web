@@ -531,6 +531,41 @@
         </details>
       </section>
 
+      <section class="surface-card" id="merchantPinRecoveryPanel" aria-labelledby="merchantPinRecoveryHeading">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">SEKIRITE · MACHANN AK AJAN</p>
+            <h2 id="merchantPinRecoveryHeading">Rekipere PIN machann / ajan</h2>
+            <p class="muted">Admin ki gen otorizasyon dwe verifye idantite moun nan anvan li bay yon kòd rekiperasyon. Kòd la sèvi yon sèl fwa epi li ekspire apre 10 minit.</p>
+          </div>
+          <span class="read-only-tag">MFA + PIN ADMIN</span>
+        </div>
+        <form id="merchantPinRecoveryForm" class="form-stack">
+          <label for="merchantPinRecoveryUserId">ID itilizatè (UUID)
+            <input id="merchantPinRecoveryUserId" name="user_id" type="text" autocomplete="off" spellcheck="false" required>
+          </label>
+          <label for="merchantPinRecoveryMethod">Metòd verifikasyon idantite
+            <select id="merchantPinRecoveryMethod" name="identity_verification_method" required>
+              <option value="">Chwazi metòd la</option>
+              <option value="callback_registered_phone">Rele nimewo telefòn ki te anrejistre a</option>
+              <option value="in_person_government_id">Verifye pyès idantite an pèsòn</option>
+              <option value="verified_document_review">Revize dokiman idantite ki verifye</option>
+            </select>
+          </label>
+          <label for="merchantPinRecoveryReason">Rezon ak detay verifikasyon (10–1000 karaktè)
+            <textarea id="merchantPinRecoveryReason" name="reason" minlength="10" maxlength="1000" rows="3" required></textarea>
+          </label>
+          <button id="merchantPinRecoverySubmit" class="button button-primary" type="submit">Verifye MFA epi bay kòd 10 minit</button>
+          <p id="merchantPinRecoveryNotice" class="notice" role="status" aria-live="polite"></p>
+        </form>
+        <div id="merchantPinRecoveryCodeBox" class="surface-card" hidden>
+          <strong>Kòd rekiperasyon — parèt yon sèl fwa</strong>
+          <code id="merchantPinRecoveryCode" class="recovery-code-value"></code>
+          <button id="merchantPinRecoveryCopyButton" class="button button-secondary" type="button">Kopye kòd la</button>
+          <p class="field-hint">Pataje kòd la sèlman ak moun ki gen kont lan, atravè kontak verifye a. Pa mete l nan nòt, logs, imèl òdinè oswa chat piblik.</p>
+        </div>
+      </section>
+
       <section class="surface-card admin-records-panel" id="adminRecordsPanel">
         <div class="section-head">
           <div><p class="eyebrow">MODIL OPERASYONÈL</p><h2>Dosye ak aktivite platfòm lan</h2></div>
@@ -856,7 +891,7 @@
   </main>
 
   <script src="/observability.js?v=20261119-logs-01"></script>
-  <script type="module" src="/admin/admin.js?v=20261204-role-pin-01"></script>
+  <script type="module" src="/admin/admin.js?v=20261205-pin-recovery-01"></script>
   <script type="module" src="/workspace-ui.js?v=20261126-reference-layout-04"></script>
 </body>
 </html>
