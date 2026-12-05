@@ -57,6 +57,9 @@ begin
     raise exception 'MERCHANT_OR_AGENT_ACCOUNT_NOT_ACTIVE';
   end if;
 
+  -- Serialize concurrent issue requests for one account so only one live code remains.
+  perform pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtextextended(p_user_id::text, 0));
+
   update public.merchant_pin_recovery_challenges
      set consumed_at = clock_timestamp()
    where user_id = p_user_id
