@@ -17,7 +17,9 @@ test("Admin PIN server accepts exactly eight digits", () => {
 test("Admin PIN setup, verification and recovery enforce eight digits", () => {
   assert.ok(adminJs.includes('!/^\\d{8}$/.test(pin)'));
   assert.match(adminJs, /Nouvo PIN lan dwe gen 8 chif/);
-  for (const id of ["adminPinInput", "adminPinNew", "adminPinConfirm", "adminPinRecoveryNew", "adminPinRecoveryConfirm"]) {
+  // Recovery intentionally reuses the same two-field eight-digit setup form.
+  assert.match(adminJs, /adminPinRecoveryMode[\s\S]*?adminPinSetupForm/);
+  for (const id of ["adminPinInput", "adminPinNew", "adminPinConfirm"]) {
     const field = adminHtml.match(new RegExp('<input id="' + id + '"[^>]*>'))?.[0] || "";
     assert.ok(field.includes('pattern="[0-9]{8}"'), id);
     assert.match(field, /minlength="8"/, id);
