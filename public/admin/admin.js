@@ -2200,10 +2200,10 @@ async function submitAdminPinRecovery(event) {
     $("#adminPinRecoveryCode").value = "";
     $("#adminPinRecoveryNew").value = "";
     $("#adminPinRecoveryConfirm").value = "";
-    adminPinVerifiedUserId = session.user.id;
+    adminPinVerifiedUserId = null;
     pinGateSession = session;
-    setNotice("#pinNotice", "PIN Admin lan reset avèk MFA verifye. Ap ouvri sant kontwòl la…", "success");
-    await loadOverview(session);
+    await showPinGate(session);
+    setNotice("#pinNotice", "PIN Admin lan reset avèk MFA verifye. Antre nouvo PIN 8 chif la pou konfime sesyon an epi ouvri Sant Kontwòl la.", "success");
   } catch (error) {
     setNotice("#pinNotice", explainError(error.code || error.message) +
       (error.diagnostic ? " (Dyagnostik: " + error.diagnostic + ")" : ""), "error");
