@@ -1132,7 +1132,7 @@ async function enrollAdminMfaBackup() {
   }));
   renderAdminMfaSetup(data, session.user.id, "backup");
 }
-async function completeTotpVerification(factorId, code) {
+async function completeTotpVerification(factorId, code, options = {}) {
   if (!factorId || !/^\d{6}$/.test(code)) throw new Error("MFA_CODE_MUST_BE_6_DIGITS");
   // Challenge the exact factor ID returned by Supabase enroll(). listFactors()
   // is only a user-profile projection and must not block the challenge.
@@ -1170,24 +1170,30 @@ async function completeTotpVerification(factorId, code) {
     }
     return data;
   });
-  await runMfaStep("TRUSTED_DEVICE_REGISTER", async () => {
-    const response = await fetch("/api/admin/mfa/trust", {
-      method: "POST",
-      headers: {
-        accept: "application/json",
-        authorization: "Bearer " + session.access_token
-      },
-      credentials: "same-origin",
-      cache: "no-store"
+  // PIN recovery runs before a PIN-verified session exists. Trusted-device
+  // registration itself requires that PIN, so making it mandatory here creates
+  // a circular lockout after a successful TOTP/AAL2 verification.
+  // Normal MFA verification still registers the trusted device as before.
+  if (options.registerTrustedDevice !== false) {
+    await runMfaStep("TRUSTED_DEVICE_REGISTER", async () => {
+      const response = await fetch("/api/admin/mfa/trust", {
+        method: "POST",
+        headers: {
+          accept: "application/json",
+          authorization: "Bearer " + session.access_token
+        },
+        credentials: "same-origin",
+        cache: "no-store"
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok || data.ok !== true || data.trusted !== true) {
+        const failure = new Error(data.error || "ADMIN_TRUST_UNAVAILABLE");
+        failure.status = response.status;
+        throw failure;
+      }
+      return data;
     });
-    const data = await response.json().catch(() => ({}));
-    if (!response.ok || data.ok !== true || data.trusted !== true) {
-      const failure = new Error(data.error || "ADMIN_TRUST_UNAVAILABLE");
-      failure.status = response.status;
-      throw failure;
-    }
-    return data;
-  });
+  }
 
   const userId = session.user?.id || decodeJwtPayload(session.access_token)?.sub;
   if (userId) {
@@ -2193,7 +2199,7 @@ async function submitAdminPinRecovery(event) {
   button.disabled = true;
   try {
     setNotice("#pinNotice", "Ap verifye authenticator la…", "");
-    const session = await completeTotpVerification(factorId, code);
+    const session = await completeTotpVerification(factorId, code, { registerTrustedDevice: false });
     const claims = decodeJwtPayload(session?.access_token);
     if (!session?.user?.id || claims?.aal !== "aal2") {
       throw new Error("MFA_REQUIRED");
@@ -2211,8 +2217,9 @@ async function submitAdminPinRecovery(event) {
     setNotice("#pinNotice", "MFA verifye. Kounye a kreye epi konfime nouvo PIN Admin 8 chif ou.", "success");
     $("#adminPinNew").focus();
   } catch (error) {
-    setNotice("#pinNotice", explainError(error.code || error.message) +
-      (error.diagnostic ? " (Dyagnostik: " + error.diagnostic + ")" : ""), "error");
+    const stage = error.mfaStage ? " (Etap: " + String(error.mfaStage).slice(0, 48) + ")" : "";
+    setNotice("#pinNotice", explainMfaError(error) +
+      (error.diagnostic ? " (Dyagnostik: " + error.diagnostic + ")" : "") + stage, "error");
   } finally {
     button.disabled = false;
   }

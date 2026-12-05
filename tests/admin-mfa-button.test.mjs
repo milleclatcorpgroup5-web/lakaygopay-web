@@ -75,7 +75,7 @@ test("MFA enrollment never silently deletes an unverified factor", () => {
 test("MFA flow v2 saves the Supabase-issued factor ID instead of relying on listFactors rediscovery", () => {
   assert.ok(adminJs.includes('const ADMIN_MFA_FACTOR_STORAGE_KEY = "lakaygopay_admin_mfa_factor_v1";'));
   assert.ok(adminJs.includes('saveAdminMfaFactorBinding(userId, factorId, "unverified", friendlyName, purpose)'));
-  const start = adminJs.indexOf("async function completeTotpVerification(factorId, code)");
+  const start = adminJs.indexOf("async function completeTotpVerification(");
   const end = adminJs.indexOf("\nasync function verifyAdminMfa()", start);
   const block = adminJs.slice(start, end);
   assert.ok(block.includes('supabase.auth.mfa.challenge({ factorId: selectedFactorId })'));
