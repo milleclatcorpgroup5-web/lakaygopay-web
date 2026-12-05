@@ -283,13 +283,19 @@
     });
     workspace.insertBefore(nav,section);
     workspace.addEventListener("submit",async event=>{
-      const recoveryForm=event.target.closest("#merchantPinRecoveryForm");
-      if(recoveryForm){event.preventDefault();await submitPinRecoveryForm(recoveryForm,"#merchantPinRecoveryNotice");return;}
-      const form=event.target.closest("#merchantPinChangeForm");
+      const recoveryForm=event.target.closest("#merchantPinRecoveryForm,#agentPinRecoveryForm");
+      if(recoveryForm){
+        event.preventDefault();
+        const noticeSelector=recoveryForm.id==="agentPinRecoveryForm"?"#agentPinRecoveryNotice":"#merchantPinRecoveryNotice";
+        await submitPinRecoveryForm(recoveryForm,noticeSelector);
+        return;
+      }
+      const form=event.target.closest("#merchantPinChangeForm,#agentPinChangeForm");
       if(!form)return;
       event.preventDefault();
       const submit=form.querySelector('button[type="submit"]');
-      const notice=$("#merchantPinChangeNotice",form);
+      const noticeSelector=form.id==="agentPinChangeForm"?"#agentPinChangeNotice":"#merchantPinChangeNotice";
+      const notice=$(noticeSelector,form);
       const values=Object.fromEntries(new FormData(form).entries());
       notice.textContent="";
       submit.disabled=true;
