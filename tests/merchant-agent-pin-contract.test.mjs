@@ -85,7 +85,7 @@ test("lost merchant/agent PIN recovery is admin-issued, single-use, and audited"
   assert.ok(migration.includes("revoke all on public.merchant_pin_recovery_challenges from public, anon, authenticated, service_role"));
   assert.ok(migration.includes("grant execute on function public.issue_merchant_pin_recovery_challenge"));
   assert.ok(migration.includes("grant execute on function public.complete_merchant_pin_recovery"));
-  assert.match(migration, /expires_at > clock_timestamp\(\)/);
+  assert.match(migration, /expires_at > (?:pg_catalog\.)?clock_timestamp\(\)/);
   assert.match(migration, /consumed_at is null/);
   assert.ok(migration.includes("merchant.pin.recovered"));
   assert.ok(migration.includes("from public.admin_roles ar"));
