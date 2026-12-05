@@ -4,6 +4,7 @@ const $ = (selector) => document.querySelector(selector);
 let supabase = null;
 let adminPinVerifiedUserId = null;
 let pinGateSession = null;
+let adminPinRecoveryMode = false;
 let currentAdminRoles = [];
 let teamDirectoryRows = [];
 let liveLogsTimer = null;
@@ -2131,9 +2132,8 @@ async function openAdminPinRecovery() {
   $("#adminPinVerifyForm").hidden = true;
   $("#adminPinSetupForm").hidden = true;
   $("#adminPinRecoveryForm").hidden = false;
+  adminPinRecoveryMode = false;
   $("#adminPinRecoveryCode").value = "";
-  $("#adminPinRecoveryNew").value = "";
-  $("#adminPinRecoveryConfirm").value = "";
   const selector = $("#adminPinRecoveryFactor");
   selector.replaceChildren();
   try {
@@ -2152,7 +2152,7 @@ async function openAdminPinRecovery() {
       selector.append(option);
     });
     $("#adminPinRecoverySubmit").disabled = false;
-    $("#adminPinRecoveryHelp").textContent = "Reset la mande yon kòd nan youn nan authenticator TOTP ki deja verifye. Se pa yon chemen pou sote MFA.";
+    $("#adminPinRecoveryHelp").textContent = "Verifye idantite w ak authenticator TOTP ou. Apre sa, w ap kreye yon nouvo PIN Admin 8 chif menm jan ak premye konfigirasyon an.";
     $("#adminPinRecoveryCode").focus();
   } catch (error) {
     $("#adminPinRecoverySubmit").disabled = true;
@@ -2164,49 +2164,31 @@ async function submitAdminPinRecovery(event) {
   event.preventDefault();
   const factorId = $("#adminPinRecoveryFactor").value;
   const code = $("#adminPinRecoveryCode").value.trim();
-  const pin = $("#adminPinRecoveryNew").value;
-  const confirm = $("#adminPinRecoveryConfirm").value;
   const button = $("#adminPinRecoverySubmit");
-  const weakPins = new Set([
-    "00000000","11111111","22222222","33333333","44444444","55555555","66666666","77777777","88888888","99999999",
-    "12345678","23456789","34567890","87654321","76543210","65432109","98765432","12121212","11223344","12341234"
-  ]);
-  if (!/^\d{8}$/.test(pin) || weakPins.has(pin)) {
-    setNotice("#pinNotice", "Nouvo PIN lan dwe gen 8 chif epi li pa dwe yon sekans fasil pou devine.", "error");
-    return;
-  }
-  if (pin !== confirm) {
-    setNotice("#pinNotice", "De nouvo PIN yo pa koresponn.", "error");
+  if (!/^\\d{6}$/.test(code)) {
+    setNotice("#pinNotice", "Antre kòd authenticator 6 chif la.", "error");
     return;
   }
   button.disabled = true;
   try {
-    setNotice("#pinNotice", "Ap verifye authenticator la epi prepare reset PIN lan…", "");
+    setNotice("#pinNotice", "Ap verifye authenticator la…", "");
     const session = await completeTotpVerification(factorId, code);
-    const challengeData = await adminRequest("/api/admin/pin/reset-challenge", session, {});
-    const derivedBytes = await deriveAdminPinHashBytes(pin, challengeData.salt, challengeData.iterations);
-    let pinHash;
-    try {
-      pinHash = pinBytesToHex(derivedBytes);
-    } finally {
-      derivedBytes.fill(0);
+    const claims = decodeJwtPayload(session?.access_token);
+    if (!session?.user?.id || claims?.aal !== "aal2") {
+      throw new Error("MFA_REQUIRED");
     }
-    const response = await signAdminPinChallenge(pin, challengeData);
-    await adminRequest("/api/admin/pin/reset", session, {
-      challenge: challengeData.challenge,
-      pin_hash: pinHash,
-      response
-    });
-    $("#adminPinRecoveryCode").value = "";
-    $("#adminPinRecoveryNew").value = "";
-    $("#adminPinRecoveryConfirm").value = "";
-    // The server-side reset_admin_pin RPC atomically stores the new PIN
-    // and marks this exact authenticated session as PIN-verified. Do not
-    // reopen the PIN gate here: doing so creates a redundant verification loop.
-    adminPinVerifiedUserId = session.user.id;
     pinGateSession = session;
-    setNotice("#pinNotice", "PIN Admin lan reset avèk MFA verifye. Ap ouvri Sant Kontwòl la…", "success");
-    await loadOverview(session);
+    adminPinRecoveryMode = true;
+    $("#adminPinRecoveryCode").value = "";
+    $("#adminPinRecoveryForm").hidden = true;
+    $("#adminPinSetupForm").hidden = false;
+    $("#pinTitle").textContent = "Kreye nouvo PIN sekrè Admin ou";
+    $("#pinDescription").textContent = "Idantite w verifye. Kreye yon nouvo PIN pèsonèl 8 chif, epi konfime li.";
+    $("#adminPinNew").value = "";
+    $("#adminPinConfirm").value = "";
+    $("#adminPinSetupButton").textContent = "Anrejistre nouvo PIN Admin →";
+    setNotice("#pinNotice", "MFA verifye. Kounye a kreye epi konfime nouvo PIN Admin 8 chif ou.", "success");
+    $("#adminPinNew").focus();
   } catch (error) {
     setNotice("#pinNotice", explainError(error.code || error.message) +
       (error.diagnostic ? " (Dyagnostik: " + error.diagnostic + ")" : ""), "error");
@@ -2390,8 +2372,12 @@ async function boot() {
     const pin = $("#adminPinNew").value;
     const confirmation = $("#adminPinConfirm").value;
     const button = $("#adminPinSetupButton");
-    if (!/^\d{8}$/.test(pin)) {
-      setNotice("#pinNotice", explainError("ADMIN_PIN_MUST_BE_8_DIGITS"), "error");
+    const weakPins = new Set([
+      "00000000","11111111","22222222","33333333","44444444","55555555","66666666","77777777","88888888","99999999",
+      "12345678","23456789","34567890","87654321","76543210","65432109","98765432","12121212","11223344","12341234"
+    ]);
+    if (!/^\\d{8}$/.test(pin) || weakPins.has(pin)) {
+      setNotice("#pinNotice", "Nouvo PIN lan dwe gen 8 chif epi li pa dwe yon sekans fasil pou devine.", "error");
       return;
     }
     if (pin !== confirmation) {
@@ -2400,24 +2386,49 @@ async function boot() {
     }
     button.disabled = true;
     try {
-      const challenge = await adminRequest("/api/admin/pin/setup-challenge", pinGateSession);
-      const derivedBytes = await deriveAdminPinHashBytes(
-        pin,
-        challenge.salt,
-        challenge.iterations
-      );
-      let pinHash;
-      try {
-        pinHash = pinBytesToHex(derivedBytes);
-      } finally {
-        derivedBytes.fill(0);
+      if (adminPinRecoveryMode) {
+        setNotice("#pinNotice", "Ap prepare anrejistreman nouvo PIN Admin lan…", "");
+        const challenge = await adminRequest("/api/admin/pin/reset-challenge", pinGateSession, {});
+        const derivedBytes = await deriveAdminPinHashBytes(pin, challenge.salt, challenge.iterations);
+        let pinHash;
+        try {
+          pinHash = pinBytesToHex(derivedBytes);
+        } finally {
+          derivedBytes.fill(0);
+        }
+        const response = await signAdminPinChallenge(pin, challenge);
+        await adminRequest("/api/admin/pin/reset", pinGateSession, {
+          challenge: challenge.challenge,
+          pin_hash: pinHash,
+          response
+        });
+        adminPinRecoveryMode = false;
+        adminPinVerifiedUserId = pinGateSession.user.id;
+        $("#adminPinNew").value = "";
+        $("#adminPinConfirm").value = "";
+        $("#adminPinSetupButton").textContent = "Anrejistre PIN Admin →";
+        setNotice("#pinNotice", "Nouvo PIN Admin 8 chif la anrejistre avèk siksè. Ap ouvri Sant Kontwòl la…", "success");
+        await loadOverview(pinGateSession);
+      } else {
+        const challenge = await adminRequest("/api/admin/pin/setup-challenge", pinGateSession);
+        const derivedBytes = await deriveAdminPinHashBytes(
+          pin,
+          challenge.salt,
+          challenge.iterations
+        );
+        let pinHash;
+        try {
+          pinHash = pinBytesToHex(derivedBytes);
+        } finally {
+          derivedBytes.fill(0);
+        }
+        await adminRequest("/api/admin/pin/setup", pinGateSession, {
+          challenge: challenge.challenge,
+          pin,
+          pin_hash: pinHash
+        });
+        await completePinVerification(pinGateSession, pin);
       }
-      await adminRequest("/api/admin/pin/setup", pinGateSession, {
-        challenge: challenge.challenge,
-        pin,
-        pin_hash: pinHash
-      });
-      await completePinVerification(pinGateSession, pin);
     } catch (error) {
       const baseMessage = explainError(error.code || error.message);
       const diagnosticMessage = error.diagnostic ? " (Dyagnostik: " + error.diagnostic + ")" : "";
