@@ -2200,10 +2200,13 @@ async function submitAdminPinRecovery(event) {
     $("#adminPinRecoveryCode").value = "";
     $("#adminPinRecoveryNew").value = "";
     $("#adminPinRecoveryConfirm").value = "";
-    adminPinVerifiedUserId = null;
+    // The server-side reset_admin_pin RPC atomically stores the new PIN
+    // and marks this exact authenticated session as PIN-verified. Do not
+    // reopen the PIN gate here: doing so creates a redundant verification loop.
+    adminPinVerifiedUserId = session.user.id;
     pinGateSession = session;
-    await showPinGate(session);
-    setNotice("#pinNotice", "PIN Admin lan reset avèk MFA verifye. Antre nouvo PIN 8 chif la pou konfime sesyon an epi ouvri Sant Kontwòl la.", "success");
+    setNotice("#pinNotice", "PIN Admin lan reset avèk MFA verifye. Ap ouvri Sant Kontwòl la…", "success");
+    await loadOverview(session);
   } catch (error) {
     setNotice("#pinNotice", explainError(error.code || error.message) +
       (error.diagnostic ? " (Dyagnostik: " + error.diagnostic + ")" : ""), "error");
