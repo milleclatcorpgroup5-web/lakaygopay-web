@@ -47,7 +47,7 @@ function escapeHtml(value) {
   });
 }
 function formatMoney(value, currency) {
-  const locale = currency === "USD" || currency === "EUR" ? "en-US" : "fr-HT";
+  const locale = currency === "DOP" ? "es-DO" : (currency === "USD" || currency === "EUR" ? "en-US" : "fr-HT");
   return Number(value || 0).toLocaleString(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 }
 function statusText(value) {
@@ -485,8 +485,8 @@ function renderProfile(session) {
 function renderWallets() {
   const grid = $("#walletGrid");
   grid.replaceChildren();
-  const currencies = ["HTG", "USD", "EUR"];
-  const labels = { HTG: "Goud ayisyen", USD: "Dola ameriken", EUR: "Ewo" };
+  const currencies = ["HTG", "USD", "EUR", "DOP"];
+  const labels = { HTG: "Goud ayisyen", USD: "Dola ameriken", EUR: "Euro", DOP: "Peso dominiken" };
   for (const currency of currencies) {
     const matches = currentWallets.filter(function (wallet) { return wallet.currency === currency; });
     if (!matches.length) {
