@@ -35,7 +35,19 @@ as $$ select string_to_array(name,'/') $$;
 
 create table public.profiles(
   id uuid primary key references auth.users(id),
-  account_status text not null default 'pending'
+  account_status text not null default 'pending',
+  full_name text,
+  phone text
+);
+create table public.personal_receive_requests(
+  id uuid primary key default gen_random_uuid(),
+  recipient_user_id uuid not null references auth.users(id),
+  public_token uuid not null unique,
+  status text not null default 'pending',
+  expires_at timestamptz not null default now()+interval '30 minutes',
+  amount numeric not null check(amount>0),
+  currency text not null,
+  updated_at timestamptz not null default now()
 );
 create table public.lg_family_spaces(
   id uuid primary key default gen_random_uuid(),
