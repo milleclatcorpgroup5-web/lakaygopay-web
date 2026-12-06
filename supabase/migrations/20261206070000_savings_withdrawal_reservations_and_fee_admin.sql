@@ -43,28 +43,22 @@ declare v_released numeric(20,2):=0; v_count integer:=0; v_user uuid;
 begin
   if auth.role() is distinct from 'service_role' then raise exception 'SERVER_AUTHORIZATION_REQUIRED'; end if;
   if p_actor_user_id is null then raise exception 'AUTH_REQUIRED'; end if;
-  perform 1 from public.lg_savings_withdrawal_reservations r
-    where r.user_id=p_actor_user_id and r.status='reserved' and r.expires_at<=pg_catalog.now()
-    order by r.plan_id for update;
   with expired as (
     update public.lg_savings_withdrawal_reservations r
       set status='expired',updated_at=pg_catalog.now()
       where r.user_id=p_actor_user_id and r.status='reserved' and r.expires_at<=pg_catalog.now()
       returning r.plan_id,r.amount
-  )
-  select coalesce(sum(amount),0),count(*) into v_released,v_count from expired;
-  if v_count>0 then
-    -- Release each plan's expired amount without touching its actual savings balance.
+  ), grouped as (
+    select plan_id,sum(amount) as amount,count(*) as item_count from expired group by plan_id
+  ), released as (
     update public.lg_savings_plan_balances b
-      set reserved_amount=greatest(0,b.reserved_amount-x.amount),updated_at=pg_catalog.now()
-      from (
-        select plan_id,sum(amount) amount from public.lg_savings_withdrawal_reservations
-        where user_id=p_actor_user_id and status='expired'
-          and updated_at >= pg_catalog.now()-interval '2 seconds'
-        group by plan_id
-      ) x
-      where b.plan_id=x.plan_id and b.user_id=p_actor_user_id;
-  end if;
+      set reserved_amount=b.reserved_amount-g.amount,updated_at=pg_catalog.now()
+      from grouped g
+      where b.plan_id=g.plan_id and b.user_id=p_actor_user_id and b.reserved_amount>=g.amount
+      returning g.amount,g.item_count
+  )
+  select coalesce(sum(amount),0),coalesce(sum(item_count),0)
+    into v_released,v_count from released;
   return v_count;
 end;
 $fn$;
@@ -105,6 +99,7 @@ begin
       'net_amount',v_existing.net_amount,'currency',v_existing.currency,'expires_at',v_existing.expires_at);
   end if;
 
+  v_expired_count:=public.lg_savings_expire_withdrawal_reservations(p_actor_user_id);
   select * into v_plan from public.lg_savings_plans
     where id=p_plan_id and user_id=p_actor_user_id and status='active' for update;
   if not found then raise exception 'SAVINGS_PLAN_NOT_FOUND_OR_INACTIVE'; end if;
@@ -116,7 +111,6 @@ begin
   select * into v_balance from public.lg_savings_plan_balances where plan_id=p_plan_id for update;
   if not found then raise exception 'SAVINGS_BALANCE_NOT_FOUND'; end if;
 
-  v_expired_count:=public.lg_savings_expire_withdrawal_reservations(p_actor_user_id);
   select * into v_balance from public.lg_savings_plan_balances where plan_id=p_plan_id for update;
   select * into v_settings from public.lg_savings_admin_settings where singleton=true;
   if not coalesce(v_settings.savings_enabled,false) then raise exception 'SAVINGS_MODULE_PAUSED'; end if;
