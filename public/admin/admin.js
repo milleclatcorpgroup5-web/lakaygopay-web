@@ -2742,7 +2742,7 @@ async function boot() {
    finally{button.disabled=false;}
   });
 
-  $("#savingsAdminFeeForm")?.addEventListener("submit",async(event)=>{
+  $("#savingsAdminFeeForm").addEventListener("submit",async(event)=>{
    event.preventDefault();
    const button=event.submitter;
    const values={
