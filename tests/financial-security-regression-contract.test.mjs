@@ -66,3 +66,26 @@ test("browser roles cannot directly invoke underlying settlement RPCs", () => {
   assert.match(merchantSql, /revoke all on function public\.pay_merchant_qr_request\([\s\S]*from public, anon, authenticated, service_role/i);
   assert.match(merchantSql, /revoke all on function public\.pay_merchant_qr_request_server_authorized[\s\S]*from public, anon, authenticated/i);
 });
+
+
+test("Production transfer source contract serializes duplicate keys and binds sender wallet to auth.uid", () => {
+  // The deployed Production transfer_funds definition is separately inspected
+  // read-only; this source contract protects the versioned wrapper and legacy
+  // ledger implementation from weakening the same invariants.
+  assert.match(wrapperSql, /set_config\([\s\S]*request\.jwt\.claim\.sub/i);
+  assert.match(receiveSql, /idempotency_key/i);
+  const legacyLedgerSql = read("../superbase/migrations/202611140001_financial_core.sql");
+  assert.match(legacyLedgerSql, /insert into public\.idempotency_keys[\s\S]*on conflict do nothing/i);
+  assert.match(legacyLedgerSql, /v_sender\.owner_user_id\s*=\s*p_actor_user_id/i);
+  assert.match(legacyLedgerSql, /order by id\s+for update/i);
+});
+
+test("transfer API preserves idempotency semantics after transient backend failures", () => {
+  const apiHelper = read("../functions/_shared/superbase.js");
+  const financialErrors = read("../functions/_shared/financial-errors.js");
+  const transferRoute = read("../functions/api/transfers.js");
+  assert.match(apiHelper, /BACKEND_OPERATION_UNAVAILABLE/);
+  assert.match(apiHelper, /response was lost/i);
+  assert.match(financialErrors, /BACKEND_OPERATION_UNAVAILABLE/);
+  assert.match(transferRoute, /BACKEND_OPERATION_UNAVAILABLE/);
+});
