@@ -2,7 +2,7 @@ import { json, readJson, callRpc } from "../../_shared/superbase.js";
 import { requireAdminRoles } from "../../_shared/security.js";
 
 export async function onRequestGet({ request, env }) {
-  const access = await requireAdminRoles(request, env, ["super_admin", "support_admin"]);
+  const access = await requireAdminRoles(request, env, ["super_admin", "support_agent"]);
   if (access.error) return access.error;
   try {
     const url = new URL(request.url);
@@ -19,7 +19,7 @@ export async function onRequestGet({ request, env }) {
 }
 
 export async function onRequestPatch({ request, env }) {
-  const access = await requireAdminRoles(request, env, ["super_admin", "support_admin"], { requireFreshMfa: true });
+  const access = await requireAdminRoles(request, env, ["super_admin", "support_agent"], { requireFreshMfa: true });
   if (access.error) return access.error;
   try {
     const body = await readJson(request, 5000);
