@@ -55,3 +55,12 @@ test("customer app exposes KANÈ SA budget, coaching and CSV controls", () => {
   assert.match(js, /\/api\/financial\/export/);
   assert.match(js, /wireFinancialWorkspace\(\)/);
 });
+
+test("Admin console exposes read-only reconciliation history and controlled run action", () => {
+  const html = read("../public/admin/index.html");
+  const js = read("../public/admin/admin.js");
+  assert.match(html, /runReconciliationButton/);
+  assert.match(html, /reconciliationRuns/);
+  assert.match(js, /\/api\/admin\/finance\/reconciliation/);
+  assert.match(js, /requireMfaForAdminAction\(\)/);
+});
