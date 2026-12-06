@@ -71,7 +71,8 @@ test("family invitation reactivation resets all inherited permissions to safe de
   assert.match(migration, /permissions_reset_to_safe_defaults/);
   assert.match(migration, /revoke all on function public\.lg_family_accept_invite\(text\) from public, anon/i);
   assert.match(migration, /grant execute on function public\.lg_family_accept_invite\(text\) to authenticated/i);
-  assert.doesNotMatch(migration, /\b(insert|update|delete)\s+into\s+public\.(wallet_balances|ledger_accounts|ledger_entries|ledger_transactions|transfers)\b/i);\n  assert.doesNotMatch(migration, /\b(update|delete)\s+public\.wallets\b/i);
+  assert.doesNotMatch(migration, /\b(insert|update|delete)\s+into\s+public\.(wallet_balances|ledger_accounts|ledger_entries|ledger_transactions|transfers)\b/i);
+  assert.doesNotMatch(migration, /\b(update|delete)\s+public\.wallets\b/i);
 });
 
 
