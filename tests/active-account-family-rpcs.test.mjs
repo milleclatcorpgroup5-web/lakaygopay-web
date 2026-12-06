@@ -41,10 +41,10 @@ test("family RPC ownership and validation checks remain present", () => {
 test("migration removes PUBLIC and anon execute without granting wider access", () => {
   for (const [name, signature] of targets) {
     const exact = signature ? `${name}(${signature})` : `${name}()`;
-    assert.match(migration, new RegExp(
-      `revoke all on function public\\.${exact.replace(/[.*+?^${}()|[\\]\\\\]/g, "\\$&")} from public, anon;`,
-      "i"
-    ));
+    assert.ok(
+      migration.toLowerCase().includes(`revoke all on function public.${exact} from public, anon;`.toLowerCase()),
+      `missing narrow PUBLIC/anon revoke for ${exact}`
+    );
   }
   assert.doesNotMatch(migration, /grant execute/i);
   assert.doesNotMatch(migration, /alter table[\s\S]*disable row level security/i);
