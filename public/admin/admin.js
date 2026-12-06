@@ -2742,31 +2742,6 @@ async function boot() {
    finally{button.disabled=false;}
   });
 
-  $("#savingsAdminFeeForm").addEventListener("submit",async(event)=>{
-   event.preventDefault();
-   const button=event.submitter;
-   const values={
-    goal_withdrawal_fee_percent:Number($("#savingsGoalFeePercent").value),
-    goal_emergency_fee_percent:Number($("#savingsEmergencyFeePercent").value),
-    free_withdrawal_fee_percent:Number($("#savingsFreeFeePercent").value),
-    emergency_withdrawals_enabled:$("#savingsEmergencyEnabled").checked
-   };
-   if(Object.values(values).slice(0,3).some(value=>!Number.isFinite(value)||value<0||value>10)){
-    setNotice("#savingsAdminFeeNotice","Chak pousantaj dwe ant 0% ak 10%.","error");return;
-   }
-   if(!window.confirm("Ou konfime nouvo frè retrè KANÈ SA yo? Chanjman sa yo ap afekte tout nouvo rezèvasyon retrè."))return;
-   button.disabled=true;
-   try{
-    const session=await requireMfaForAdminAction();if(!session)return;
-    await adminRequest("/api/admin/savings-fees",session,values,"PATCH");
-    setNotice("#savingsAdminFeeNotice","Politik frè yo sove avèk tras audit. Nouvo frè yo ap aplike sou nouvo rezèvasyon sèlman.","success");
-    await loadAdminSavings(session);
-   }catch(error){
-    setNotice("#savingsAdminFeeNotice",explainError(error.code||error.message),"error");
-    if(error.code==="MFA_REQUIRED")setNotice("#adminMfaStatus","Verifye MFA TOTP ankò pou modifye frè retrè yo.","error");
-   }finally{button.disabled=false;}
-  });
-
   $("#dailySummaryRefresh").addEventListener("click", async () => {
     const session = await currentSession();
     if (session) await loadDailyFinancialSummary(session);
@@ -2919,6 +2894,32 @@ async function boot() {
     await supabase.auth.signOut();
     showLogin("Ou dekonekte nan sant kontwòl la.", "success");
   });
+
+  $("#savingsAdminFeeForm").addEventListener("submit",async(event)=>{
+   event.preventDefault();
+   const button=event.submitter;
+   const values={
+    goal_withdrawal_fee_percent:Number($("#savingsGoalFeePercent").value),
+    goal_emergency_fee_percent:Number($("#savingsEmergencyFeePercent").value),
+    free_withdrawal_fee_percent:Number($("#savingsFreeFeePercent").value),
+    emergency_withdrawals_enabled:$("#savingsEmergencyEnabled").checked
+   };
+   if(Object.values(values).slice(0,3).some(value=>!Number.isFinite(value)||value<0||value>10)){
+    setNotice("#savingsAdminFeeNotice","Chak pousantaj dwe ant 0% ak 10%.","error");return;
+   }
+   if(!window.confirm("Ou konfime nouvo frè retrè KANÈ SA yo? Chanjman sa yo ap afekte tout nouvo rezèvasyon retrè."))return;
+   button.disabled=true;
+   try{
+    const session=await requireMfaForAdminAction();if(!session)return;
+    await adminRequest("/api/admin/savings-fees",session,values,"PATCH");
+    setNotice("#savingsAdminFeeNotice","Politik frè yo sove avèk tras audit. Nouvo frè yo ap aplike sou nouvo rezèvasyon sèlman.","success");
+    await loadAdminSavings(session);
+   }catch(error){
+    setNotice("#savingsAdminFeeNotice",explainError(error.code||error.message),"error");
+    if(error.code==="MFA_REQUIRED")setNotice("#adminMfaStatus","Verifye MFA TOTP ankò pou modifye frè retrè yo.","error");
+   }finally{button.disabled=false;}
+  });
+
 
   const recoveryRedirect = await handlePasswordRecoveryRedirect();
   if (recoveryRedirect) return;
