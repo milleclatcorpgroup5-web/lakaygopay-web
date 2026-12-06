@@ -115,8 +115,6 @@ begin
   if v_wallet.currency is distinct from v_plan.currency then raise exception 'CURRENCY_MISMATCH'; end if;
   select * into v_balance from public.lg_savings_plan_balances where plan_id=p_plan_id for update;
   if not found then raise exception 'SAVINGS_BALANCE_NOT_FOUND'; end if;
-
-  select * into v_balance from public.lg_savings_plan_balances where plan_id=p_plan_id for update;
   select * into v_settings from public.lg_savings_admin_settings where singleton=true;
   if not coalesce(v_settings.savings_enabled,false) then raise exception 'SAVINGS_MODULE_PAUSED'; end if;
   if v_plan.savings_kind='free' then
