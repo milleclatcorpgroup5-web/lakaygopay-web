@@ -1,10 +1,11 @@
 import { json, readJson, callRpc } from "../../../_shared/superbase.js";
 import { requireAdminRoles } from "../../../_shared/security.js";
 
-const roles = ["super_admin", "finance_admin"];
+const readRoles = ["super_admin", "finance_admin", "accountant", "auditor"];
+const writeRoles = ["super_admin", "finance_admin"];
 
 export async function onRequestGet({ request, env }) {
-  const access = await requireAdminRoles(request, env, roles, { requireFreshMfa: true });
+  const access = await requireAdminRoles(request, env, readRoles, { requireFreshMfa: true });
   if (access.error) return access.error;
   try {
     const result = await callRpc(env, "admin_list_reconciliation_runs", { p_limit: 30 });
@@ -16,7 +17,7 @@ export async function onRequestGet({ request, env }) {
 }
 
 export async function onRequestPost({ request, env }) {
-  const access = await requireAdminRoles(request, env, roles, { requireFreshMfa: true });
+  const access = await requireAdminRoles(request, env, writeRoles, { requireFreshMfa: true });
   if (access.error) return access.error;
   try {
     await readJson(request, 1000).catch(() => ({}));
