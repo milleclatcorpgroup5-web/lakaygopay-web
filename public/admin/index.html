@@ -143,6 +143,8 @@
     <nav class="admin-quick-nav" aria-label="Kategori Sant Kontwòl">
       <a href="#adminGroupOverview">Apèsi</a>
       <a href="#adminGroupOperations">Operasyon</a>
+      <a href="#adminSupportPanel">Sipò</a>
+      <a href="#adminCompliancePanel">Konfòmite</a>
       <a href="#adminGroupFinance">Finans</a>
       <a href="#adminGroupSecurity">Sekirite</a>
       <a href="#adminGroupTeam">Ekip</a>
@@ -274,6 +276,22 @@
         <tbody id="cardLimitAssignmentsBody"><tr><td colspan="7" class="muted">Ap tann bazdone a…</td></tr></tbody>
       </table></div>
       <p class="muted small card-limit-safety">Plafon sa a se yon limit pwodwi ki apwouve apre evalyasyon; li pa balans aktyèl kliyan an. Faz 1 lan klase an HTG sèlman. Pa konvèti USD/EUR otomatikman pandan FX pa valide.</p>
+    </section>
+
+    <section class="surface-card" id="adminSupportPanel" hidden>
+      <div class="section-head"><div><p class="eyebrow">CUSTOMER SUPPORT</p><h2>Sant sipò ak tikè</h2></div><button id="adminSupportRefresh" class="button button-quiet" type="button">Rafrechi</button></div>
+      <div class="field-row"><label>Filtre estati<select id="adminSupportStatus"><option value="">Tout tikè</option><option value="open">Louvri</option><option value="awaiting_support">Ap tann sipò</option><option value="awaiting_user">Ap tann kliyan</option><option value="resolved">Rezoud</option><option value="closed">Fèmen</option></select></label></div>
+      <div id="adminSupportNotice" class="notice" role="status" aria-live="polite"></div>
+      <div id="adminSupportTickets" class="compact-list"><p class="muted">Pa gen tikè chaje.</p></div>
+    </section>
+
+    <section class="surface-card" id="adminCompliancePanel" hidden>
+      <div class="section-head"><div><p class="eyebrow">RISK & COMPLIANCE</p><h2>KYC / AML · Revizyon konfòmite</h2></div><button id="adminComplianceRefresh" class="button button-quiet" type="button">Rafrechi</button></div>
+      <p class="muted small">Dokiman KYC yo louvri atravè lyen prive ki ekspire apre 5 minit. Tout desizyon mande MFA fre epi antre nan workflow revizyon an.</p>
+      <div id="adminComplianceNotice" class="notice" role="status" aria-live="polite"></div>
+      <h3>Dosye KYC an atant</h3><div id="adminKycProfiles" class="compact-list"><p class="muted">Pa gen dosye chaje.</p></div>
+      <h3>Tranzaksyon nan liy AML</h3><div id="adminAmlQueue" class="compact-list"><p class="muted">Pa gen eleman chaje.</p></div>
+      <h3>Dosye AML</h3><div id="adminAmlCases" class="compact-list"><p class="muted">Pa gen dosye AML.</p></div>
     </section>
 
     <section class="surface-card savings-admin-panel" id="adminSavingsControlPanel" hidden>

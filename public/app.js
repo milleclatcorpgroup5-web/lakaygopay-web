@@ -305,6 +305,7 @@ async function loadDashboard(session) {
   renderMerchantPayments(currentMerchantPayments);
   renderActivity(activity);
   await loadFamilyWallet();
+  await Promise.allSettled([loadSupportTickets(),loadKycProfile()]);
   renderPinState(results[4]);
   if (merchantProvisionError) {
     message("#appNotice", "Pwofil ak bous yo chaje, men enskripsyon machann lan poko fini: " +
@@ -2200,7 +2201,107 @@ function wireFamilyWallet() {
  });
 }
 
+function renderSupportTickets(data){
+ const root=$("#supportTicketList");if(!root)return;root.replaceChildren();
+ const tickets=data.tickets||[],messages=data.messages||[];
+ if(!tickets.length){const empty=document.createElement("p");empty.className="muted small";empty.textContent="Ou poko gen tikè sipò.";root.append(empty);return;}
+ tickets.forEach(ticket=>{
+  const card=document.createElement("article");card.className="health-row";
+  const title=document.createElement("strong");title.textContent=ticket.subject+" · "+ticket.status;
+  const meta=document.createElement("small");meta.textContent=ticket.category+" · "+new Date(ticket.created_at).toLocaleString("fr-HT");
+  const thread=document.createElement("div");thread.className="compact-list";
+  messages.filter(item=>item.ticket_id===ticket.id).forEach(item=>{
+   const line=document.createElement("p");line.textContent=(item.sender_role==="staff"?"LakayGoPay: ":"Ou: ")+item.message;thread.append(line);
+  });
+  card.append(title,meta,thread);
+  if(ticket.status!=="closed"){
+   const form=document.createElement("form");form.className="form-stack";form.dataset.supportTicketId=ticket.id;
+   const input=document.createElement("textarea");input.rows=2;input.maxLength=4000;input.required=true;input.placeholder="Ajoute yon mesaj nan tikè sa a";
+   const button=document.createElement("button");button.type="submit";button.className="button button-quiet";button.textContent="Voye mesaj";
+   form.append(input,button);card.append(form);
+  }
+  root.append(card);
+ });
+}
+
+async function loadSupportTickets(){
+ try{
+  const data=await api("/api/support/tickets");
+  renderSupportTickets(data);
+  return true;
+ }catch(error){
+  message("#supportNotice",translateError(error.code||error.message),"error");
+  return false;
+ }
+}
+
+async function loadKycProfile(){
+ const form=$("#kycSubmissionForm");
+ try{
+  const data=await api("/api/kyc");
+  const profile=data.profile;
+  if(!profile){
+   message("#kycStatusNotice","Ou poko soumèt yon dosye KYC. Dokiman an ap rete nan espas depo prive.","");
+   if(form)form.hidden=false;
+   return;
+  }
+  const labels={pending:"Dosye KYC ou resevwa; li ap tann revizyon.",under_review:"Dosye KYC ou nan revizyon.",verified:"Idantite ou verifye.",rejected:"Dosye KYC la pa apwouve. Li nòt revizyon an epi soumèt yon nouvo dokiman.",needs_info:"Ekip konfòmite a bezwen plis enfòmasyon pou fini verifikasyon an."};
+  message("#kycStatusNotice",labels[profile.status]||"Estati KYC: "+profile.status,profile.status==="verified"?"success":"");
+  if(form)form.hidden=["pending","under_review","verified"].includes(profile.status);
+  if(profile.review_note)message("#kycStatusNotice",(labels[profile.status]||"")+ " Nòt: "+profile.review_note,profile.status==="verified"?"success":"");
+ }catch(error){
+  message("#kycStatusNotice",translateError(error.code||error.message),"error");
+ }
+}
+
 function wireActions() {
+  $("#supportTicketForm").addEventListener("submit",async function(event){
+   event.preventDefault();
+   const button=$("#supportTicketSubmit");button.disabled=true;
+   try{
+    await api("/api/support/tickets",{method:"POST",body:{
+     subject:$("#supportTicketSubject").value.trim(),category:$("#supportTicketCategory").value,
+     message:$("#supportTicketMessage").value.trim()
+    }});
+    this.reset();message("#supportNotice","Tikè sipò ou kreye. Kenbe referans lan nan lis tikè ou yo.","success");
+    await loadSupportTickets();
+   }catch(error){message("#supportNotice",translateError(error.code||error.message),"error");}
+   finally{button.disabled=false;}
+  });
+  $("#supportTicketList").addEventListener("submit",async function(event){
+   const form=event.target.closest("form[data-support-ticket-id]");if(!form)return;event.preventDefault();
+   const button=form.querySelector("button[type=submit]");button.disabled=true;
+   try{
+    await api("/api/support/tickets",{method:"POST",body:{
+     ticket_id:form.dataset.supportTicketId,message:form.querySelector("textarea").value.trim()
+    }});
+    message("#supportNotice","Mesaj ou ajoute nan tikè a.","success");await loadSupportTickets();
+   }catch(error){message("#supportNotice",translateError(error.code||error.message),"error");}
+   finally{button.disabled=false;}
+  });
+  $("#kycCountryCode").addEventListener("input",function(){this.value=this.value.toUpperCase().replace(/[^A-Z]/g,"").slice(0,2);});
+  $("#kycSubmissionForm").addEventListener("submit",async function(event){
+   event.preventDefault();
+   const button=$("#kycSubmitButton"),file=$("#kycDocumentFile").files[0];button.disabled=true;
+   try{
+    const session=await sessionNow();
+    if(!session?.user?.id)throw new Error("AUTH_REQUIRED");
+    if(!file||!["image/jpeg","image/png","application/pdf"].includes(file.type)||file.size>5*1024*1024)
+      throw Object.assign(new Error("INVALID_KYC_DOCUMENT"),{code:"INVALID_KYC_DOCUMENT"});
+    const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,"_").slice(-80)||"identity-document";
+    const objectKey=session.user.id+"/"+crypto.randomUUID()+"-"+safeName;
+    const upload=await supabase.storage.from("lg-kyc-private").upload(objectKey,file,{upsert:false,contentType:file.type});
+    if(upload.error)throw upload.error;
+    await api("/api/kyc",{method:"POST",body:{
+     legal_name:$("#kycLegalName").value.trim(),date_of_birth:$("#kycDateOfBirth").value,
+     country_code:$("#kycCountryCode").value,document_type:$("#kycDocumentType").value,
+     document_object_key:objectKey
+    }});
+    this.reset();message("#kycStatusNotice","Dokiman KYC ou telechaje nan depo prive epi dosye a soumèt pou revizyon.","success");
+    await loadKycProfile();
+   }catch(error){message("#kycStatusNotice",translateError(error.code||error.message),"error");}
+   finally{button.disabled=false;}
+  });
   $("#savingsUnlockForm").addEventListener("submit", async function (event) {
     event.preventDefault();
     const pin = $("#savingsUnlockPin").value;

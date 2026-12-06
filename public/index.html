@@ -585,6 +585,36 @@
       </div>
     </section>
 
+    <section id="supportSection" class="surface-card">
+      <div class="section-heading"><div><p class="eyebrow">SÈVIS KLIYAN</p><h2>Sant sipò LakayGoPay</h2></div><span class="subtle-tag">TIKÈ AK SUIVI</span></div>
+      <p class="field-hint">Kreye yon tikè pou kestyon sou kont, bous, transfè, ekonomi, sekirite oswa idantite. Repons ekip la ap parèt nan istwa tikè a.</p>
+      <form id="supportTicketForm" class="form-stack">
+        <label>Sijè tikè a<input id="supportTicketSubject" maxlength="120" minlength="4" required placeholder="Egzanp: Mwen bezwen èd sou yon transfè"></label>
+        <label>Kategori<select id="supportTicketCategory" required><option value="account">Kont</option><option value="wallet">Bous</option><option value="transfer">Transfè</option><option value="savings">KANÈ SA / Ekonomi</option><option value="security">Sekirite</option><option value="identity">Verifikasyon idantite</option><option value="other">Lòt</option></select></label>
+        <label>Eksplike demann ou<textarea id="supportTicketMessage" rows="4" maxlength="4000" required></textarea></label>
+        <button id="supportTicketSubmit" class="button button-secondary full" type="submit">Kreye tikè sipò</button>
+      </form>
+      <div id="supportNotice" class="notice" role="status" aria-live="polite"></div>
+      <h3>Tikè mwen yo</h3><div id="supportTicketList" class="compact-list"><p class="muted">Ap chaje tikè yo…</p></div>
+    </section>
+
+    <section id="kycSection" class="surface-card">
+      <div class="section-heading"><div><p class="eyebrow">KONFÒMITE · KYC</p><h2>Verifikasyon idantite</h2></div><span class="subtle-tag">DOKIMAN PRIVE</span></div>
+      <p class="field-hint">Dokiman yo rete nan depo prive. LakayGoPay pa montre yo kòm lyen piblik. Pa antre nimewo dokiman konplè nan nòt oswa mesaj.</p>
+      <div id="kycStatusNotice" class="notice" role="status" aria-live="polite">Ap verifye dosye KYC ou…</div>
+      <form id="kycSubmissionForm" class="form-stack">
+        <label>Non legal konplè<input id="kycLegalName" maxlength="160" required autocomplete="name"></label>
+        <div class="field-row">
+          <label>Dat nesans<input id="kycDateOfBirth" type="date" required></label>
+          <label>Kòd peyi (2 lèt)<input id="kycCountryCode" maxlength="2" minlength="2" pattern="[A-Z]{2}" required placeholder="HT"></label>
+        </div>
+        <label>Kalite dokiman<select id="kycDocumentType" required><option value="national_id">Kat idantite nasyonal</option><option value="passport">Paspò</option><option value="drivers_license">Pèmi kondwi</option></select></label>
+        <label>Foto oswa PDF dokiman<input id="kycDocumentFile" type="file" accept="image/jpeg,image/png,application/pdf" required></label>
+        <p class="field-hint">Fichye a dwe JPG, PNG oswa PDF, epi li pa dwe depase 5 MB.</p>
+        <button id="kycSubmitButton" class="button button-secondary full" type="submit">Soumèt dosye KYC</button>
+      </form>
+    </section>
+
     <section id="activitySection" class="surface-card">
       <div class="section-heading">
         <div><p class="eyebrow">DÈNYE MOUVMAN</p><h2>Istwa tranzaksyon</h2></div>
