@@ -48,3 +48,24 @@ test("Production repair keeps browser roles out of private tables and leaves mon
   assert.doesNotMatch(migration, /(?:insert into|update|delete from)\s+public\.(?:wallets|wallet_balances|ledger_accounts|ledger_entries|ledger_transactions|transfers|withdrawal_requests)\b/i);
   assert.doesNotMatch(migration, /alter table public\.(?:wallets|wallet_balances|ledger_accounts|ledger_entries|ledger_transactions|transfers|withdrawal_requests)\b/i);
 });
+
+
+test("customer signup captures automatic device location before account creation", () => {
+  assert.match(page, /personalLocationStatus/);
+  assert.match(app, /captureSignupLocation\("#personalLocationStatus"\)/);
+  assert.match(app, /navigator\.geolocation\.getCurrentPosition/);
+  assert.match(signupRoute, /VALID_LOCATION_REQUIRED/);
+  assert.match(signupRoute, /signup_location: safeLocation/);
+});
+
+test("merchant signup collects business type, responsible contact and automatic location", () => {
+  assert.match(page, /merchantBusinessType/);
+  assert.match(page, /merchantContactName/);
+  assert.match(page, /merchantContactPhone/);
+  assert.match(app, /responsible_name:/);
+  assert.match(app, /responsible_phone:/);
+  assert.match(app, /business_type: \$\("#merchantBusinessType"\)\.value/);
+  assert.match(app, /captureSignupLocation\("#merchantLocationStatus"\)/);
+  assert.match(signupRoute, /VALID_RESPONSIBLE_NAME_REQUIRED/);
+  assert.match(signupRoute, /VALID_RESPONSIBLE_PHONE_REQUIRED/);
+});
