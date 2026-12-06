@@ -72,7 +72,7 @@
     window.speechSynthesis.cancel();
     const main = document.querySelector("main#appView:not([hidden])") ||
       document.querySelector("main#authView:not([hidden])") || document.querySelector("main");
-    const text = (main ? main.innerText : document.body.innerText).replace(/\\s+/g, " ").trim().slice(0, 5000);
+    const text = (main ? main.innerText : document.body.innerText).replace(/\s+/g, " ").trim().slice(0, 5000);
     if (!text) return;
     const utterance = new SpeechSynthesisUtterance(text);
     utterance.lang = "ht-HT";
