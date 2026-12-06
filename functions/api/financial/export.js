@@ -1,4 +1,4 @@
-import { requireUser, callUserRest } from "../_shared/superbase.js";
+import { requireUser, callUserRest } from "../../_shared/superbase.js";
 
 function csvCell(value) {
   let text = value == null ? "" : String(value);
