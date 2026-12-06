@@ -77,3 +77,13 @@ test("confirmation uses the reservation fee quote and consistent row-lock order"
   assert.match(body, /v_res\.fee_amount/);
   assert.match(body, /v_res\.net_amount/);
 });
+
+test("Admin UI exposes MFA-protected savings fee configuration", () => {
+  const html = read("../public/admin/index.html");
+  const js = read("../public/admin/admin.js");
+  assert.match(html, /savingsAdminFeeForm/);
+  assert.match(html, /savingsGoalFeePercent/);
+  assert.match(html, /savingsEmergencyEnabled/);
+  assert.match(js, /\/api\/admin\/savings-fees/);
+  assert.match(js, /requireMfaForAdminAction\(\)/);
+});
