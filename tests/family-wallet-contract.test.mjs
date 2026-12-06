@@ -73,3 +73,19 @@ test("family invitation reactivation resets all inherited permissions to safe de
   assert.match(migration, /grant execute on function public\.lg_family_accept_invite\(text\) to authenticated/i);
   assert.doesNotMatch(migration, /\b(insert|update|delete)\s+into\s+public\.(wallets|wallet_balances|ledger_accounts|ledger_entries|ledger_transactions|transfers)\b/i);
 });
+
+
+test("family limit and permission RPCs validate bounds and authorization at the database boundary", () => {
+  const migration = read("../superbase/migrations/20261206040000_harden_family_limit_permission_validation.sql");
+  assert.match(migration, /p_monthly_limit::text in \\('NaN','Infinity','-Infinity'\\)/);
+  assert.match(migration, /p_daily_limit > p_monthly_limit/);
+  assert.match(migration, /p_monthly_limit > v_family_limit/);
+  assert.match(migration, /p_token_hash !~ '\\^\\[a-f0-9\\]\\{64\\}\\$'/);
+  assert.match(migration, /p_can_view is null or p_can_request is null or p_can_spend is null/);
+  assert.match(migration, /p_status is null/);
+  assert.match(migration, /owner_user_id=v_actor and s\\.status='active'/);
+  assert.match(migration, /for update/i);
+  assert.match(migration, /revoke all on function public\\.lg_family_set_member_permissions/i);
+  assert.match(migration, /grant execute on function public\\.lg_family_set_member_permissions[\\s\\S]*to authenticated/i);
+  assert.doesNotMatch(migration, /\\b(insert|update|delete)\\s+into\\s+public\\.(wallets|wallet_balances|ledger_accounts|ledger_entries|ledger_transactions|transfers)\\b/i);
+});
