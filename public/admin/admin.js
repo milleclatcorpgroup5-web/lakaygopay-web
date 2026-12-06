@@ -309,6 +309,10 @@ async function loadOverview(session) {
   const canSeeOperations = isSuper || ["admin","risk_admin","support_agent","finance_admin","accountant","auditor"].some((role) => roleSet.has(role));
   const canSeeActions = isSuper || ["admin","risk_admin","finance_admin","accountant","auditor"].some((role) => roleSet.has(role));
   const canSeeFinance = isSuper || ["finance_admin","accountant","auditor"].some((role) => roleSet.has(role));
+  const canManageSupport = isSuper || roleSet.has("support_agent");
+  const canManageCompliance = isSuper || roleSet.has("risk_admin");
+  $("#adminSupportPanel").hidden = !canManageSupport;
+  $("#adminCompliancePanel").hidden = !canManageCompliance;
   const canSeeSecretariat = isSuper || roleSet.has("secretary");
   const canSeeSystemHealth = isSuper || roleSet.has("admin");
   const canSeeLogs = isSuper || ["admin", "risk_admin", "auditor"].some((role) => roleSet.has(role));
@@ -397,6 +401,8 @@ async function loadOverview(session) {
     moduleLoads.push(loadDailyFinancialSummary(session));
   }
   if (canManageSavings) moduleLoads.push(loadAdminSavings(session));
+  if (canManageSupport) moduleLoads.push(loadAdminSupport(session));
+  if (canManageCompliance) moduleLoads.push(loadAdminCompliance(session));
   if (isSuper) moduleLoads.push(loadTeamRoles(session));
   if (canManageCardLimits) moduleLoads.push(loadCardLimitAssignments(session));
   if (canManageConnect) moduleLoads.push(loadConnectApps(session));
@@ -718,6 +724,8 @@ function setProtectedAdminControls(enabled) {
     "#adminRecordsPanel",
     "#adminActionsPanel",
     "#adminFinancePanel",
+    "#adminSupportPanel",
+    "#adminCompliancePanel",
     "#adminTeamPanel",
     "#adminSecretariatPanel"
   ];
@@ -1731,6 +1739,93 @@ async function loadPartnerApplications(session){
  catch(error){renderPartnerApplications([]);setNotice("#partnerApplicationsNotice",explainError(error.code||error.message),"error");}
 }
 
+function renderAdminSupportTickets(rows){
+ const root=$("#adminSupportTickets");if(!root)return;root.replaceChildren();
+ if(!rows.length){const empty=document.createElement("p");empty.className="muted small";empty.textContent="Pa gen tikè pou filtè sa a.";root.append(empty);return;}
+ rows.forEach(item=>{
+  const ticket=item.ticket||{},card=document.createElement("article");card.className="health-row";
+  const title=document.createElement("strong");title.textContent=(ticket.subject||"Tikè sipò")+" · "+(ticket.status||"");
+  const meta=document.createElement("small");meta.textContent=(ticket.category||"") +" · "+(ticket.priority||"normal")+" · "+new Date(ticket.created_at).toLocaleString("fr-HT");
+  const messages=document.createElement("div");messages.className="compact-list";
+  (item.messages||[]).forEach(message=>{const line=document.createElement("p");line.textContent=(message.is_internal?"[NÒT ENTÈN] ":"")+(message.sender_role==="staff"?"Sipò: ":"Kliyan: ")+message.message;messages.append(line);});
+  const form=document.createElement("form");form.className="form-stack";form.dataset.supportTicketId=ticket.id;
+  const reply=document.createElement("textarea");reply.required=true;reply.maxLength=4000;reply.rows=3;reply.placeholder="Repons pou kliyan an oswa nòt entèn";
+  const row=document.createElement("div");row.className="field-row";
+  const status=document.createElement("select");status.innerHTML='<option value="awaiting_user">Ap tann kliyan</option><option value="awaiting_support">Ap tann sipò</option><option value="resolved">Rezoud</option><option value="closed">Fèmen</option>';status.value=ticket.status==="closed"?"closed":ticket.status==="resolved"?"resolved":"awaiting_user";
+  const internalLabel=document.createElement("label");internalLabel.className="checkbox-row";
+  const internal=document.createElement("input");internal.type="checkbox";internal.name="internal";
+  internalLabel.append(internal,document.createTextNode(" Nòt entèn (kliyan pa wè li)"));
+  const button=document.createElement("button");button.type="submit";button.className="button button-secondary";button.textContent="Voye repons / mete ajou";
+  row.append(status,internalLabel);form.append(reply,row,button);card.append(title,meta,messages,form);root.append(card);
+ });
+}
+
+async function loadAdminSupport(session){
+ setNotice("#adminSupportNotice","Ap chaje tikè kliyan yo…","");
+ try{
+  const status=$("#adminSupportStatus")?.value||"";
+  const data=await adminRequest("/api/admin/support-tickets"+(status?"?status="+encodeURIComponent(status):""),session);
+  renderAdminSupportTickets(data.tickets||[]);
+  setNotice("#adminSupportNotice",(data.tickets||[]).length+" tikè chaje.","success");
+ }catch(error){setNotice("#adminSupportNotice",explainError(error.code||error.message),"error");}
+}
+
+function renderAdminKycProfiles(rows){
+ const root=$("#adminKycProfiles");if(!root)return;root.replaceChildren();
+ if(!rows.length){const empty=document.createElement("p");empty.className="muted small";empty.textContent="Pa gen dosye KYC an atant.";root.append(empty);return;}
+ rows.forEach(profile=>{
+  const card=document.createElement("article");card.className="health-row";
+  const title=document.createElement("strong");title.textContent=profile.legal_name+" · "+profile.country_code+" · "+profile.status;
+  const meta=document.createElement("small");meta.textContent=profile.document_type+" · Nesans: "+profile.date_of_birth+" · "+profile.user_id;
+  const link=document.createElement("a");link.textContent="Louvri dokiman prive (5 minit)";link.href=profile.document_signed_url||"#";link.target="_blank";link.rel="noopener noreferrer";link.hidden=!profile.document_signed_url;
+  const form=document.createElement("form");form.className="form-stack";form.dataset.kycUserId=profile.user_id;
+  const decision=document.createElement("select");decision.innerHTML='<option value="under_review">An revizyon</option><option value="verified">Verifye</option><option value="needs_info">Mande plis enfòmasyon</option><option value="rejected">Refize</option>';
+  const note=document.createElement("textarea");note.rows=2;note.maxLength=1000;note.placeholder="Nòt revizyon (pa mete nimewo dokiman konplè)";
+  const button=document.createElement("button");button.type="submit";button.className="button button-secondary";button.textContent="Anrejistre desizyon KYC";
+  form.append(decision,note,button);card.append(title,meta,link,form);root.append(card);
+ });
+}
+
+function renderAdminAml(data){
+ const queue=$("#adminAmlQueue"),cases=$("#adminAmlCases");if(!queue||!cases)return;queue.replaceChildren();cases.replaceChildren();
+ const items=data.screening_queue||[];
+ if(!items.length){const empty=document.createElement("p");empty.className="muted small";empty.textContent="Pa gen tranzaksyon nan liy revizyon AML.";queue.append(empty);}
+ items.forEach(item=>{
+  const card=document.createElement("article");card.className="health-row";
+  const title=document.createElement("strong");title.textContent="Tranzaksyon "+item.ledger_transaction_id;
+  const meta=document.createElement("small");meta.textContent="Itilizatè: "+item.user_id+" · "+new Date(item.created_at).toLocaleString("fr-HT");
+  const form=document.createElement("form");form.className="form-stack";form.dataset.amlQueueId=item.id;
+  const reason=document.createElement("input");reason.required=true;reason.maxLength=64;reason.pattern="[A-Z0-9_]{3,64}";reason.placeholder="Kòd rezon, eg. MANUAL_REVIEW";
+  const severity=document.createElement("select");severity.innerHTML='<option value="low">Ba</option><option value="medium" selected>Mwayen</option><option value="high">Wo</option><option value="critical">Kritik</option>';
+  const button=document.createElement("button");button.type="submit";button.className="button button-secondary";button.textContent="Kreye dosye AML";
+  form.append(reason,severity,button);card.append(title,meta,form);queue.append(card);
+ });
+ const rows=data.cases||[];
+ if(!rows.length){const empty=document.createElement("p");empty.className="muted small";empty.textContent="Pa gen dosye AML ouvè.";cases.append(empty);}
+ rows.forEach(item=>{
+  const card=document.createElement("article");card.className="health-row";
+  const title=document.createElement("strong");title.textContent=item.reason_code+" · "+item.severity+" · "+item.status;
+  const meta=document.createElement("small");meta.textContent="Itilizatè: "+item.user_id+" · "+new Date(item.created_at).toLocaleString("fr-HT");
+  const form=document.createElement("form");form.className="form-stack";form.dataset.amlCaseId=item.id;
+  const status=document.createElement("select");status.innerHTML='<option value="under_review">An revizyon</option><option value="cleared">Klè / fèmen</option><option value="escalated">Eskalade</option><option value="reported">Rapòte</option>';
+  const note=document.createElement("textarea");note.rows=2;note.maxLength=2000;note.placeholder="Rezolisyon / nòt";
+  const button=document.createElement("button");button.type="submit";button.className="button button-secondary";button.textContent="Mete ajou dosye AML";
+  form.append(status,note,button);card.append(title,meta,form);cases.append(card);
+ });
+}
+
+async function loadAdminCompliance(session){
+ setNotice("#adminComplianceNotice","Ap chaje dosye KYC ak AML yo…","");
+ try{
+  const [kyc,aml]=await Promise.all([
+   adminRequest("/api/admin/kyc?status=pending",session),
+   adminRequest("/api/admin/aml-cases",session)
+  ]);
+  renderAdminKycProfiles(kyc.profiles||[]);renderAdminAml(aml);
+  setNotice("#adminComplianceNotice","Dosye konfòmite yo chaje. Revizyon mande MFA fre.","success");
+ }catch(error){setNotice("#adminComplianceNotice",explainError(error.code||error.message),"error");}
+}
+
 async function loadAdminSavings(session){
  setNotice("#savingsAdminNotice","Ap chaje kontwòl ak estatistik Épargne…","");
  try{
@@ -2735,6 +2830,61 @@ async function boot() {
     await adminRequest("/api/admin/savings",session,{savings_enabled:$("#savingsAdminEnabled").checked,allow_self_reported_entries:$("#savingsAdminEntriesEnabled").checked},"PATCH");
     setNotice("#savingsAdminNotice","Kontwòl global yo sove avèk tras audit.","success");await loadAdminSavings(session);
    }catch(error){setNotice("#savingsAdminNotice",explainError(error.code||error.message),"error");if(error.code==="MFA_REQUIRED")setNotice("#adminMfaStatus","Verifye MFA TOTP ankò pou chanje kontwòl global Épargne.","error");}
+   finally{button.disabled=false;}
+  });
+
+  $("#adminSupportRefresh")?.addEventListener("click",async()=>{const session=await currentSession();if(session)await loadAdminSupport(session);});
+  $("#adminSupportStatus")?.addEventListener("change",async()=>{const session=await currentSession();if(session)await loadAdminSupport(session);});
+  $("#adminSupportTickets")?.addEventListener("submit",async(event)=>{
+   const form=event.target.closest("form[data-support-ticket-id]");if(!form)return;event.preventDefault();
+   const button=form.querySelector("button[type=submit]");button.disabled=true;
+   try{
+    const session=await requireMfaForAdminAction();if(!session)return;
+    await adminRequest("/api/admin/support-tickets",session,{
+     ticket_id:form.dataset.supportTicketId,message:form.querySelector("textarea").value,
+     status:form.querySelector("select").value,internal:form.querySelector('input[type="checkbox"]').checked
+    },"PATCH");
+    setNotice("#adminSupportNotice","Repons lan anrejistre avèk tras audit.","success");await loadAdminSupport(session);
+   }catch(error){setNotice("#adminSupportNotice",explainError(error.code||error.message),"error");}
+   finally{button.disabled=false;}
+  });
+  $("#adminComplianceRefresh")?.addEventListener("click",async()=>{const session=await currentSession();if(session)await loadAdminCompliance(session);});
+  $("#adminKycProfiles")?.addEventListener("submit",async(event)=>{
+   const form=event.target.closest("form[data-kyc-user-id]");if(!form)return;event.preventDefault();
+   const button=form.querySelector("button[type=submit]");button.disabled=true;
+   try{
+    const session=await requireMfaForAdminAction();if(!session)return;
+    await adminRequest("/api/admin/kyc",session,{
+     user_id:form.dataset.kycUserId,decision:form.querySelector("select").value,review_note:form.querySelector("textarea").value
+    },"PATCH");
+    setNotice("#adminComplianceNotice","Desizyon KYC la anrejistre.","success");await loadAdminCompliance(session);
+   }catch(error){setNotice("#adminComplianceNotice",explainError(error.code||error.message),"error");}
+   finally{button.disabled=false;}
+  });
+  $("#adminAmlQueue")?.addEventListener("submit",async(event)=>{
+   const form=event.target.closest("form[data-aml-queue-id]");if(!form)return;event.preventDefault();
+   const button=form.querySelector("button[type=submit]");button.disabled=true;
+   try{
+    const session=await requireMfaForAdminAction();if(!session)return;
+    await adminRequest("/api/admin/aml-cases",session,{
+     queue_id:form.dataset.amlQueueId,reason_code:form.querySelector("input").value.trim().toUpperCase(),
+     severity:form.querySelector("select").value,metadata:{review_source:"admin_console"}
+    },"POST");
+    setNotice("#adminComplianceNotice","Dosye AML kreye.","success");await loadAdminCompliance(session);
+   }catch(error){setNotice("#adminComplianceNotice",explainError(error.code||error.message),"error");}
+   finally{button.disabled=false;}
+  });
+  $("#adminAmlCases")?.addEventListener("submit",async(event)=>{
+   const form=event.target.closest("form[data-aml-case-id]");if(!form)return;event.preventDefault();
+   const button=form.querySelector("button[type=submit]");button.disabled=true;
+   try{
+    const session=await requireMfaForAdminAction();if(!session)return;
+    await adminRequest("/api/admin/aml-cases",session,{
+     case_id:form.dataset.amlCaseId,status:form.querySelector("select").value,
+     resolution_note:form.querySelector("textarea").value
+    },"PATCH");
+    setNotice("#adminComplianceNotice","Dosye AML la mete ajou.","success");await loadAdminCompliance(session);
+   }catch(error){setNotice("#adminComplianceNotice",explainError(error.code||error.message),"error");}
    finally{button.disabled=false;}
   });
 
