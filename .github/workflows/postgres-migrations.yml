@@ -1,0 +1,42 @@
+name: PostgreSQL migration integration
+on:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  postgres-migrations:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: lakaygopay_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d lakaygopay_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    steps:
+      - uses: actions/checkout@v5
+      - name: Install PostgreSQL client
+        run: sudo apt-get update && sudo apt-get install -y postgresql-client
+      - name: Bootstrap isolated Supabase-compatible schema
+        env:
+          DATABASE_URL: postgresql://postgres:postgres@localhost:5432/lakaygopay_test
+        run: psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f tests/postgres/bootstrap.sql
+      - name: Apply repository migrations in order
+        env:
+          DATABASE_URL: postgresql://postgres:postgres@localhost:5432/lakaygopay_test
+        run: |
+          set -e
+          for migration in supabase/migrations/*.sql; do
+            echo "Applying $migration"
+            psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f "$migration"
+          done
+      - name: Run isolated database integration assertions
+        env:
+          DATABASE_URL: postgresql://postgres:postgres@localhost:5432/lakaygopay_test
+        run: psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f tests/postgres/integration.sql

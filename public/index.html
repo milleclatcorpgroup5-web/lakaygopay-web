@@ -593,6 +593,34 @@
       <div id="activityList" class="activity-list"><div class="loading-card">Ap chaje istwa a…</div></div>
     </section>
 
+    <section id="financialSection" class="surface-card">
+      <div class="section-heading"><div><p class="eyebrow">KANÈ SA · JESYON FINANSYE</p><h2>Bidjè ak analiz finans mwen</h2></div><span class="subtle-tag">PLANIFIKASYON</span></div>
+      <p class="field-hint">Anrejistreman sa yo se zouti planifikasyon sèlman. Yo pa ajoute lajan nan bous ou, yo pa retire lajan, epi chak lajan rete separe.</p>
+      <div id="financialOverviewNotice" class="notice" role="status" aria-live="polite"></div>
+      <div id="financialOverviewCards" class="treasury-grid"></div>
+      <h3>Konsèy ak analiz KANÈ SA</h3><div id="financialCoachingList" class="compact-list"></div>
+      <h3>Anrejistre revni oswa depans</h3>
+      <form id="financialEntryForm" class="form-stack">
+        <div class="field-row"><label>Kalite<select id="financialEntryType"><option value="income">Revni</option><option value="expense">Depans</option></select></label><label>Montan<input id="financialEntryAmount" type="number" min="0.01" step="0.01" required></label></div>
+        <div class="field-row"><label>Lajan<select id="financialEntryCurrency"><option>HTG</option><option>USD</option><option>EUR</option><option>DOP</option></select></label><label>Kategori<input id="financialEntryCategory" maxlength="60" required placeholder="Egzanp: Manje"></label></div>
+        <label>Dat<input id="financialEntryDate" type="date" required></label>
+        <label>Nòt (opsyonèl)<input id="financialEntryNote" maxlength="300"></label>
+        <button id="financialEntrySubmit" class="button button-secondary full" type="submit">Anrejistre antre a</button>
+      </form>
+      <div id="financialEntryNotice" class="notice" role="status" aria-live="polite"></div>
+      <h3>Kreye oswa ajiste bidjè</h3>
+      <form id="financialBudgetForm" class="form-stack">
+        <div class="field-row"><label>Kategori<input id="financialBudgetCategory" maxlength="60" required placeholder="Egzanp: Transpò"></label><label>Limit bidjè<input id="financialBudgetAmount" type="number" min="0.01" step="0.01" required></label></div>
+        <label>Lajan<select id="financialBudgetCurrency"><option>HTG</option><option>USD</option><option>EUR</option><option>DOP</option></select></label>
+        <div class="field-row"><label>Kòmansman peryòd<input id="financialBudgetStart" type="date" required></label><label>Fen peryòd<input id="financialBudgetEnd" type="date" required></label></div>
+        <button id="financialBudgetSubmit" class="button button-secondary full" type="submit">Sove bidjè a</button>
+      </form>
+      <div id="financialBudgetNotice" class="notice" role="status" aria-live="polite"></div>
+      <h3>Dènye antre finansye</h3><div id="financialEntriesList" class="compact-list"></div>
+      <h3>Bidjè mwen yo</h3><div id="financialBudgetsList" class="compact-list"></div>
+      <button id="financialExportButton" class="button button-quiet" type="button">Telechaje rapò finansye CSV</button>
+    </section>
+
     <section id="agentSection" class="surface-card">
       <div class="section-heading">
         <div><p class="eyebrow">REZO AJAN LAKAYGO</p><h2>Vin tounen ajan LakayGo</h2></div>

@@ -309,6 +309,7 @@ async function loadOverview(session) {
   const canSeeOperations = isSuper || ["admin","risk_admin","support_agent","finance_admin","accountant","auditor"].some((role) => roleSet.has(role));
   const canSeeActions = isSuper || ["admin","risk_admin","finance_admin","accountant","auditor"].some((role) => roleSet.has(role));
   const canSeeFinance = isSuper || ["finance_admin","accountant","auditor"].some((role) => roleSet.has(role));
+  $("#runReconciliationButton").hidden = !(isSuper || roleSet.has("finance_admin"));
   const canSeeSecretariat = isSuper || roleSet.has("secretary");
   const canSeeSystemHealth = isSuper || roleSet.has("admin");
   const canSeeLogs = isSuper || ["admin", "risk_admin", "auditor"].some((role) => roleSet.has(role));
@@ -392,6 +393,7 @@ async function loadOverview(session) {
   if (canSeeLogs) moduleLoads.push(loadLiveLogs(session).then((ready) => { liveLogsReady = ready; }));
   if (canSeeAnalytics) moduleLoads.push(loadAdminAnalytics(session));
   if (canSeeFinance) {
+    moduleLoads.push(loadReconciliationHistory(session));
     moduleLoads.push(loadFinanceOverview(session));
     moduleLoads.push(loadFeeProposals(session));
     moduleLoads.push(loadDailyFinancialSummary(session));
@@ -1503,6 +1505,26 @@ async function loadAdminAnalytics(session) {
   }
 }
 
+
+function renderReconciliationRuns(rows){
+ const root=$("#reconciliationRuns");if(!root)return;root.replaceChildren();
+ if(!rows.length){const empty=document.createElement("p");empty.className="muted small";empty.textContent="Pa gen rekonsilyasyon anrejistre.";root.append(empty);return;}
+ rows.forEach(run=>{
+  const card=document.createElement("article");card.className="health-row";
+  const title=document.createElement("strong");title.textContent=(run.status==="clean"?"SAN EKSEPSYON":"EKSEPSYON DETEKTE")+" · "+new Date(run.created_at).toLocaleString("fr-HT");
+  const summary=run.summary||{};
+  const detail=document.createElement("small");detail.textContent="Tranzaksyon pa balanse: "+Number(summary.posted_transactions_unbalanced||0)+" · Diferans ekonomi/ledger: "+Number(summary.savings_pocket_ledger_mismatches||0);
+  card.append(title,detail);root.append(card);
+ });
+}
+async function loadReconciliationHistory(session){
+ setNotice("#reconciliationNotice","Ap chaje istwa rekonsilyasyon an…","");
+ try{
+  const data=await adminRequest("/api/admin/finance/reconciliation",session);
+  renderReconciliationRuns(data.runs||[]);
+  setNotice("#reconciliationNotice","Istwa rekonsilyasyon an chaje. Pa gen okenn koreksyon otomatik ki fèt.","success");
+ }catch(error){setNotice("#reconciliationNotice",explainError(error.code||error.message),"error");}
+}
 
 async function loadFinanceOverview(session) {
   setNotice("#financeNotice", "Ap chaje kont trezò antrepriz la…", "");
@@ -2735,6 +2757,22 @@ async function boot() {
     await adminRequest("/api/admin/savings",session,{savings_enabled:$("#savingsAdminEnabled").checked,allow_self_reported_entries:$("#savingsAdminEntriesEnabled").checked},"PATCH");
     setNotice("#savingsAdminNotice","Kontwòl global yo sove avèk tras audit.","success");await loadAdminSavings(session);
    }catch(error){setNotice("#savingsAdminNotice",explainError(error.code||error.message),"error");if(error.code==="MFA_REQUIRED")setNotice("#adminMfaStatus","Verifye MFA TOTP ankò pou chanje kontwòl global Épargne.","error");}
+   finally{button.disabled=false;}
+  });
+
+  $("#runReconciliationButton")?.addEventListener("click",async()=>{
+   const button=$("#runReconciliationButton");button.disabled=true;
+   try{
+    const session=await requireMfaForAdminAction();if(!session)return;
+    const result=await adminRequest("/api/admin/finance/reconciliation",session,{},"POST");
+    const summary=result.summary||{};
+    setNotice("#reconciliationNotice",
+      (result.status==="clean"?"Rekonsilyasyon fini: pa gen eksepsyon.":"Rekonsilyasyon fini: gen eksepsyon pou revize.")+
+      " Tranzaksyon pa balanse: "+Number(summary.posted_transactions_unbalanced||0)+
+      " · Diferans ekonomi/ledger: "+Number(summary.savings_pocket_ledger_mismatches||0),
+      result.status==="clean"?"success":"error");
+    await loadReconciliationHistory(session);
+   }catch(error){setNotice("#reconciliationNotice",explainError(error.code||error.message),"error");}
    finally{button.disabled=false;}
   });
 
