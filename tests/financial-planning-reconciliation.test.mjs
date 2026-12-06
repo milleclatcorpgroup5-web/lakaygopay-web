@@ -41,3 +41,17 @@ test("reconciliation is read-only against the ledger and checks double-entry equ
   assert.match(reconciliation, /requireFreshMfa:\s*true/);
   assert.match(reconciliation, /admin_run_financial_reconciliation/);
 });
+
+test("customer app exposes KANÈ SA budget, coaching and CSV controls", () => {
+  const html = read("../public/index.html");
+  const js = read("../public/app.js");
+  assert.match(html, /financialEntryForm/);
+  assert.match(html, /financialBudgetForm/);
+  assert.match(html, /financialOverviewCards/);
+  assert.match(html, /financialExportButton/);
+  assert.match(js, /\/api\/financial\/entries/);
+  assert.match(js, /\/api\/financial\/budgets/);
+  assert.match(js, /\/api\/financial\/overview/);
+  assert.match(js, /\/api\/financial\/export/);
+  assert.match(js, /wireFinancialWorkspace\(\)/);
+});
