@@ -18,7 +18,23 @@ begin
   exception when others then
     v_blocked := (sqlerrm='ACCOUNT_NOT_ACTIVE');
   end;
-  if not v_blocked then raise exception 'FAMILY_ACTIVE_ACCOUNT_GUARD_FAILED'; end if;
+  if not v_blocked then raise exception 'FAMILY_CREATE_ACTIVE_ACCOUNT_GUARD_FAILED'; end if;
+  v_blocked:=false;
+  begin perform public.lg_family_get_overview();
+  exception when others then v_blocked:=(sqlerrm='ACCOUNT_NOT_ACTIVE'); end;
+  if not v_blocked then raise exception 'FAMILY_OVERVIEW_ACTIVE_ACCOUNT_GUARD_FAILED'; end if;
+  v_blocked:=false;
+  begin perform public.lg_family_invite(null,'test@example.com','member',10,20,repeat('a',64));
+  exception when others then v_blocked:=(sqlerrm='ACCOUNT_NOT_ACTIVE'); end;
+  if not v_blocked then raise exception 'FAMILY_INVITE_ACTIVE_ACCOUNT_GUARD_FAILED'; end if;
+  v_blocked:=false;
+  begin perform public.lg_family_set_limit(null,100);
+  exception when others then v_blocked:=(sqlerrm='ACCOUNT_NOT_ACTIVE'); end;
+  if not v_blocked then raise exception 'FAMILY_LIMIT_ACTIVE_ACCOUNT_GUARD_FAILED'; end if;
+  v_blocked:=false;
+  begin perform public.lg_family_set_member_permissions(null,null,true,true,true,10,20,'active');
+  exception when others then v_blocked:=(sqlerrm='ACCOUNT_NOT_ACTIVE'); end;
+  if not v_blocked then raise exception 'FAMILY_MEMBER_ACTIVE_ACCOUNT_GUARD_FAILED'; end if;
   update public.profiles set account_status='active' where id=v_user;
   perform public.lg_family_create('Active family','HTG',1000);
 
