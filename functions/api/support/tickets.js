@@ -1,4 +1,4 @@
-import { json, requireUser, readJson, validUuid, callRpc, callUserRest, fail } from "../_shared/superbase.js";
+import { json, requireUser, readJson, validUuid, callRpc, callUserRest, fail } from "../../_shared/superbase.js";
 
 export async function onRequestGet({ request, env }) {
   const auth = await requireUser(request, env);
