@@ -59,3 +59,11 @@ test("Admin fee changes require Finance/Risk role and fresh MFA", () => {
   assert.match(adminFeesApi, /admin_update_savings_fee_settings/);
   assert.match(adminFeesApi, /value <= 10/);
 });
+
+test("Admin savings overview exposes current fee and reservation controls", () => {
+  assert.match(migration, /create or replace function public\.admin_savings_overview\(\)/i);
+  assert.match(migration, /goal_withdrawal_fee_percent/i);
+  assert.match(migration, /goal_emergency_fee_percent/i);
+  assert.match(migration, /emergency_withdrawals_enabled/i);
+  assert.match(migration, /open_withdrawal_reservations/i);
+});
