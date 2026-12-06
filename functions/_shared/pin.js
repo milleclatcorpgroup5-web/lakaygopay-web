@@ -27,18 +27,23 @@ export async function assertTransactionPin(env, userId, pin) {
   }
 
   const settings = config(env);
-  const response = await fetch(
-    settings.url + "/rest/v1/user_security?user_id=eq." +
-      encodeURIComponent(userId) +
-      "&select=pin_hash,pin_salt,pin_iterations,locked_until&limit=1",
-    {
-      headers: {
-        apikey: settings.secretKey,
-        authorization: "Bearer " + settings.secretKey,
-        accept: "application/json",
-      },
-    }
-  );
+  let response;
+  try {
+    response = await fetch(
+      settings.url + "/rest/v1/user_security?user_id=eq." +
+        encodeURIComponent(userId) +
+        "&select=pin_hash,pin_salt,pin_iterations,locked_until&limit=1",
+      {
+        headers: {
+          apikey: settings.secretKey,
+          authorization: "Bearer " + settings.secretKey,
+          accept: "application/json",
+        },
+      }
+    );
+  } catch {
+    fail("PIN_SECURITY_UNAVAILABLE", 503);
+  }
 
   if (!response.ok) fail("PIN_SECURITY_UNAVAILABLE", 503);
   const rows = await response.json();

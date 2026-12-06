@@ -95,3 +95,26 @@ The direct financial functions remain internal implementation details. Do not gr
 - Real FX settlement.
 
 This migration does not activate external rails, credit any wallet, reset balances, rewrite historical ledger entries, or move funds by creating a QR request.
+
+
+## Read-only Production verification — 2026-12-06
+
+The active Production project `prkzvffwoefgrxhtnmuz` was inspected without changing data or settings.
+
+- `public.transfer_funds` exists as a SECURITY DEFINER function with an empty `search_path`.
+- The function derives its actor from `auth.uid()`; it does not accept an actor ID from the browser.
+- It prefixes the idempotency key with the authenticated user ID, obtains a transaction-scoped advisory lock for duplicate-request serialization, and locks wallet rows before reading balances.
+- The sender-wallet ownership check compares the wallet owner to the authenticated actor (family-wallet handling is a separate guarded branch).
+- Direct EXECUTE privileges for `anon`, `authenticated`, and `service_role` on the underlying `transfer_funds` function are all false. The server-authorized wrapper is SECURITY DEFINER with an empty search path and is intended for `service_role` only.
+- `record_customer_pin_attempt` locks the user's security row, increments failed attempts, activates a 15-minute lock at three failures, and resets the counter after a correct PIN.
+- No transfer, test credit, wallet, balance, ledger, migration, RLS, secret, or payment-rail change was performed during this inspection.
+
+The repository's original migrations define a legacy `post_wallet_transfer` function, while Production has a separately evolved `transfer_funds` definition. Keep the read-only Production verification step in the release checklist until that current function is versioned and reproducibly tested.
+
+### Auth confirmation setting
+
+The Production database does not expose the Supabase Auth dashboard's Confirm email setting through the read-only SQL checks used here. The signup API correctly reports `needs_email_confirmation` when Supabase returns no session; the browser then refuses to continue to PIN setup. Do not claim instant signup is enabled until the Supabase Auth setting is verified in the project dashboard and a controlled signup test returns a session.
+
+### Transient network failure handling
+
+A network error during the server-side transfer RPC can occur after Postgres has committed but before Cloudflare receives the response. The API now maps this condition to HTTP 503, allowing the browser to retain and reuse the same idempotency key on retry. A 4xx response would have caused the client to discard the key and could have made a retry unsafe.
