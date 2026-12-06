@@ -240,7 +240,7 @@ async function provisionMerchant(session) {
   if (!businessName || !businessPhone) return;
   await api("/api/merchant/register", {
     method: "POST",
-    body: { business_name: businessName, business_type: "other", contact_phone: businessPhone },
+    body: { business_name: businessName, business_type: metadata.business_type || "other", contact_phone: businessPhone },
     idempotency: true
   });
 }
@@ -1315,6 +1315,34 @@ function setAuthMode(mode) {
   });
   message("#authNotice", "", "");
 }
+async function captureSignupLocation(statusSelector) {
+  const status = $(statusSelector);
+  if (!navigator.geolocation) throw new Error("LOCATION_UNAVAILABLE");
+  if (status) status.textContent = "Ap mande pèmisyon pou lokalizasyon aparèy la…";
+  return new Promise(function (resolve, reject) {
+    navigator.geolocation.getCurrentPosition(function (position) {
+      const coords = position && position.coords;
+      if (!coords || !Number.isFinite(coords.latitude) || !Number.isFinite(coords.longitude)) {
+        if (status) status.textContent = "Nou pa jwenn lokalizasyon an.";
+        reject(new Error("LOCATION_UNAVAILABLE"));
+        return;
+      }
+      const location = {
+        latitude: Number(coords.latitude.toFixed(6)),
+        longitude: Number(coords.longitude.toFixed(6)),
+        accuracy_m: Math.min(100000, Math.max(0, Math.round(Number(coords.accuracy) || 0))),
+        captured_at: new Date().toISOString()
+      };
+      if (status) status.textContent = "Lokalizasyon an detekte. Li pral ajoute nan pwofil ou.";
+      resolve(location);
+    }, function (error) {
+      if (status) status.textContent = error && error.code === 1
+        ? "Pèmisyon lokalizasyon an refize. Aktive Location pou navigatè a epi eseye ankò."
+        : "Nou pa kapab detekte lokalizasyon an. Aktive GPS epi eseye ankò.";
+      reject(new Error("LOCATION_PERMISSION_REQUIRED"));
+    }, { enableHighAccuracy: false, timeout: 15000, maximumAge: 300000 });
+  });
+}
 async function registerAccount(payload, emailField) {
   const registration = Object.assign({}, payload);
   const registrationPin = String(registration.pin || "");
@@ -1400,6 +1428,7 @@ function wireForms() {
         last_name: $("#personalLast").value.trim(),
         date_of_birth: $("#personalDob").value,
         phone: $("#personalPhone").value.trim(),
+        location: await captureSignupLocation("#personalLocationStatus"),
         email: $("#personalEmail").value.trim(),
         password: $("#personalPassword").value,
         pin: $("#personalPin").value,
@@ -1428,7 +1457,11 @@ function wireForms() {
       await registerAccount({
         account_type: "merchant",
         business_name: $("#merchantName").value.trim(),
+        business_type: $("#merchantBusinessType").value,
+        responsible_name: $("#merchantContactName").value.trim(),
+        responsible_phone: $("#merchantContactPhone").value.trim(),
         business_phone: $("#merchantPhone").value.trim(),
+        location: await captureSignupLocation("#merchantLocationStatus"),
         email: $("#merchantEmail").value.trim(),
         password: $("#merchantPassword").value,
         pin: $("#merchantPin").value,
