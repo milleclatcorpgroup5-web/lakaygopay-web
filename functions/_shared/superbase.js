@@ -127,16 +127,23 @@ async function callUserRpc(env, accessToken, functionName, payload) {
 // as recording PIN attempts. Never use this helper for a user-owned transfer.
 async function callRpc(env, functionName, payload) {
   const { url, secretKey } = config(env);
-  const response = await fetch(`${url}/rest/v1/rpc/${encodeURIComponent(functionName)}`, {
-    method: "POST",
-    headers: {
-      apikey: secretKey,
-      authorization: `Bearer ${secretKey}`,
-      "content-type": "application/json",
-      accept: "application/json",
-    },
-    body: JSON.stringify(payload),
-  });
+  let response;
+  try {
+    response = await fetch(`${url}/rest/v1/rpc/${encodeURIComponent(functionName)}`, {
+      method: "POST",
+      headers: {
+        apikey: secretKey,
+        authorization: `Bearer ${secretKey}`,
+        "content-type": "application/json",
+        accept: "application/json",
+      },
+      body: JSON.stringify(payload),
+    });
+  } catch {
+    // The database may have committed before the network response was lost.
+    // A 503 keeps the browser's idempotency key so the same operation can be retried safely.
+    throw Object.assign(new Error("BACKEND_OPERATION_UNAVAILABLE"), { status: 503 });
+  }
   const raw = await response.text();
   let data;
   try { data = raw ? JSON.parse(raw) : null; } catch { data = null; }
