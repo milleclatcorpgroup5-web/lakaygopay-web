@@ -2,6 +2,39 @@
 -- Manual budget entries never debit/credit wallets or create ledger transactions.
 begin;
 
+-- Fail closed if the unified savings/ledger prerequisites have not been deployed.
+-- This migration must never create a partial financial feature on an older Production schema.
+do $preflight$
+begin
+  if to_regclass('public.ledger_transactions') is null
+     or to_regclass('public.ledger_entries') is null
+     or to_regclass('public.ledger_accounts') is null
+     or to_regclass('public.lg_savings_plans') is null
+     or to_regclass('public.lg_savings_plan_balances') is null then
+    raise exception 'FINANCIAL_RECONCILIATION_SCHEMA_NOT_READY';
+  end if;
+
+  if not exists(select 1 from information_schema.columns
+    where table_schema='public' and table_name='ledger_transactions' and column_name='currency')
+     or not exists(select 1 from information_schema.columns
+    where table_schema='public' and table_name='ledger_transactions' and column_name='status')
+     or not exists(select 1 from information_schema.columns
+    where table_schema='public' and table_name='ledger_entries' and column_name='transaction_id')
+     or not exists(select 1 from information_schema.columns
+    where table_schema='public' and table_name='ledger_entries' and column_name='account_id')
+     or not exists(select 1 from information_schema.columns
+    where table_schema='public' and table_name='ledger_entries' and column_name='currency')
+     or not exists(select 1 from information_schema.columns
+    where table_schema='public' and table_name='ledger_accounts' and column_name='currency')
+     or not exists(select 1 from information_schema.columns
+    where table_schema='public' and table_name='lg_savings_plans' and column_name='ledger_account_id')
+     or not exists(select 1 from information_schema.columns
+    where table_schema='public' and table_name='lg_savings_plan_balances' and column_name='balance') then
+    raise exception 'FINANCIAL_RECONCILIATION_SCHEMA_NOT_READY';
+  end if;
+end;
+$preflight$;
+
 create table if not exists public.lg_financial_entries (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null references auth.users(id) on delete restrict,

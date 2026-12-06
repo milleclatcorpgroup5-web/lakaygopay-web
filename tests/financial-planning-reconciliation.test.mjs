@@ -13,6 +13,9 @@ const reconciliation = read("../functions/api/admin/finance/reconciliation.js");
 test("financial records are private and never write to wallet or ledger tables", () => {
   assert.match(migration, /lg_financial_entries/);
   assert.match(migration, /lg_financial_budgets/);
+  assert.match(migration, /FINANCIAL_RECONCILIATION_SCHEMA_NOT_READY/);
+  assert.match(migration, /to_regclass\('public\.lg_savings_plan_balances'\)/);
+  assert.match(migration, /column_name='ledger_account_id'/);
   assert.match(migration, /using\(user_id=\(select auth\.uid\(\)\)\)/i);
   assert.doesNotMatch(migration, /insert into public\.(wallet_balances|ledger_entries|ledger_transactions)/i);
   assert.match(entries, /lg_financial_add_entry/);
