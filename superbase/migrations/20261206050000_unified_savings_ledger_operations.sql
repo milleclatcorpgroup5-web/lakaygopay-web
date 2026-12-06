@@ -178,7 +178,7 @@ begin
  if p_actor_user_id is null or p_plan_id is null or p_wallet_id is null
     or p_amount is null or p_amount::text in ('NaN','Infinity','-Infinity')
     or p_amount<=0 or p_amount>=1000000000000000000 or p_amount<>pg_catalog.round(p_amount,2)
-    or p_idempotency_key is null or pg_catalog.length(pg_catalog.btrim(p_idempotency_key)) not between 8 and 100
+    or p_idempotency_key is null or pg_catalog.length(pg_catalog.btrim(p_idempotency_key)) not between 8 and 128
     or (p_note is not null and pg_catalog.length(p_note)>200) then raise exception 'INVALID_SAVINGS_DEPOSIT'; end if;
  if not exists(select 1 from public.profiles p where p.id=p_actor_user_id and p.account_status='active') then raise exception 'ACCOUNT_NOT_ACTIVE'; end if;
  if not exists(select 1 from public.lg_savings_admin_settings s where s.singleton=true and s.savings_enabled=true) then raise exception 'SAVINGS_MODULE_PAUSED'; end if;
@@ -240,7 +240,7 @@ begin
  if p_actor_user_id is null or p_plan_id is null or p_wallet_id is null
     or p_amount is null or p_amount::text in ('NaN','Infinity','-Infinity')
     or p_amount<=0 or p_amount>=1000000000000000000 or p_amount<>pg_catalog.round(p_amount,2)
-    or p_idempotency_key is null or pg_catalog.length(pg_catalog.btrim(p_idempotency_key)) not between 8 and 100 then raise exception 'INVALID_SAVINGS_WITHDRAWAL'; end if;
+    or p_idempotency_key is null or pg_catalog.length(pg_catalog.btrim(p_idempotency_key)) not between 8 and 128 then raise exception 'INVALID_SAVINGS_WITHDRAWAL'; end if;
  if not exists(select 1 from public.profiles p where p.id=p_actor_user_id and p.account_status='active') then raise exception 'ACCOUNT_NOT_ACTIVE'; end if;
  select * into v_settings from public.lg_savings_admin_settings where singleton=true;
  if not coalesce(v_settings.savings_enabled,false) then raise exception 'SAVINGS_MODULE_PAUSED'; end if;
