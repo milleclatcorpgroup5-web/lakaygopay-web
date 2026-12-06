@@ -2233,7 +2233,7 @@ function wireActions() {
   const withdrawalPlan=$("#savingsWithdrawalPlan");
   entryPlan?.addEventListener("change",()=>populateSavingsWalletSelect("#savingsEntryWallet",entryPlan.value));
   withdrawalPlan?.addEventListener("change",()=>populateSavingsWalletSelect("#savingsWithdrawalWallet",withdrawalPlan.value));
-  if(entryForm) entryForm.addEventListener("submit",async function(event){
+  $("#savingsContributionForm").addEventListener("submit",async function(event){
     event.preventDefault();
     const button=$("#savingsEntrySubmit");button.disabled=true;
     message("#savingsEntryNotice","Ap verifye PIN epi transfere lajan nan ekonomi…","");
@@ -2252,7 +2252,7 @@ function wireActions() {
     finally{button.disabled=false;}
   });
   const withdrawalForm=$("#savingsWithdrawalForm");
-  if(withdrawalForm) withdrawalForm.addEventListener("submit",async function(event){
+  $("#savingsWithdrawalForm").addEventListener("submit",async function(event){
     event.preventDefault();
     const button=$("#savingsWithdrawalSubmit");button.disabled=true;
     const planId=$("#savingsWithdrawalPlan").value;
