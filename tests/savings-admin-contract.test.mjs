@@ -20,11 +20,13 @@ test("global savings admin controls are server-authorized and MFA protected",()=
  assert.match(migration,/grant execute on function public\.admin_update_savings_settings\(boolean,boolean,uuid\) to service_role/i);
  assert.match(migration,/lg_savings_admin_audit/);
 });
-test("global savings switches are enforced by customer APIs without changing wallet ledger",()=>{
+test("customer savings deposits are ledger-backed and no longer accept self-reported entries",()=>{
  const plans=read("../functions/api/savings/plans.js");
- const entries=read("../functions/api/savings/contributions.js");
+ const deposits=read("../functions/api/savings/contributions.js");
+ const withdrawals=read("../functions/api/savings/withdrawals.js");
  assert.match(plans,/if\(!settings\.savings_enabled\)/);
- assert.match(entries,/!settings\.savings_enabled\|\|!settings\.allow_self_reported_entries/);
- assert.match(entries,/verification_status:"self_reported"/);
- assert.doesNotMatch(entries,/wallet_balances|ledger_entries|transfer_funds/);
+ assert.match(deposits,/assertTransactionPin/);
+ assert.match(deposits,/lg_savings_post_deposit/);
+ assert.match(withdrawals,/lg_savings_post_withdrawal/);
+ assert.doesNotMatch(deposits,/self_reported|contribution_date/);
 });
