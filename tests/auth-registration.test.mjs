@@ -5,6 +5,7 @@ import { onRequestPost } from "../functions/api/auth/register.js";
 const env = {
   SUPABASE_URL: "https://signup-test.supabase.co",
   SUPABASE_PUBLISHABLE_KEY: "sb_publishable_signup_test",
+  SUPABASE_SECRET_KEY: "sb_secret_signup_test",
 };
 
 const location = {
