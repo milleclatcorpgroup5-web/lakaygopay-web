@@ -143,7 +143,7 @@ begin
     perform public.lg_financial_add_entry(v_user,'income',500,'HTG','Salary',null,current_date);
     perform public.lg_financial_add_entry(v_user,'expense',125,'HTG','Food',null,current_date);
     perform public.lg_financial_upsert_budget(v_user,null,'Food',200,'HTG',
-      date_trunc('month',current_date)::date,(date_trunc('month',current_date)+interval '1 month-1 day')::date);
+      date_trunc('month',current_date)::date,(date_trunc('month',current_date)+interval '1 month'-interval '1 day')::date);
     v_result:=public.admin_run_financial_reconciliation(v_user);
     if v_result->>'status'<>'clean' then raise exception 'FINANCIAL_RECONCILIATION_NOT_CLEAN: %',v_result; end if;
   end if;
