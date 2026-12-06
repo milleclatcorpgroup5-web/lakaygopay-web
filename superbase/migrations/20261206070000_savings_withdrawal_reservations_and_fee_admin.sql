@@ -255,6 +255,11 @@ begin
     'contributions_total',(select count(*) from public.lg_savings_contributions where verification_status='posted'),
     'open_withdrawal_reservations',(select count(*) from public.lg_savings_withdrawal_reservations where status='reserved'),
     'expired_withdrawal_reservations',(select count(*) from public.lg_savings_withdrawal_reservations where status='expired'),
+    'totals_by_currency',coalesce((
+      select jsonb_object_agg(x.currency,jsonb_build_object('count',x.entry_count,'amount',x.amount_total))
+      from (select currency,count(*) entry_count,coalesce(sum(amount),0) amount_total
+        from public.lg_savings_contributions where verification_status='posted' group by currency) x
+    ),'{}'::jsonb),
     'balances_by_currency',coalesce((
       select jsonb_object_agg(x.currency,x.total_balance)
       from (select currency,sum(balance) total_balance from public.lg_savings_plan_balances group by currency) x
