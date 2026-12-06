@@ -186,6 +186,28 @@ test("merchant QR supports USD and an open amount", async () => {
   assert.equal(rpc.payload.p_idempotency_key, "merchant-qr-usd-open");
 });
 
+test("merchant QR accepts DOP and passes it unchanged to the protected RPC", async () => {
+  const calls = installFetch();
+  const result = await createMerchantQr({
+    request: request("/api/payment-requests", {
+      body: {
+        merchant_id: MERCHANT_ID,
+        amount: "75.00",
+        currency: "DOP",
+        description: "Tès DOP",
+        expires_in_minutes: 1440,
+      },
+      key: "merchant-qr-dop-01",
+    }),
+    env: ENV,
+  });
+  assert.equal(result.status, 201);
+  const rpc = calls.find((item) => item.url.endsWith("/create_merchant_qr_request"));
+  assert.ok(rpc);
+  assert.equal(rpc.payload.p_currency, "DOP");
+  assert.equal(rpc.payload.p_idempotency_key, "merchant-qr-dop-01");
+});
+
 test("merchant QR creation rejects non-24-hour expiry before calling financial RPC", async () => {
   const calls = installFetch();
   const result = await createMerchantQr({
