@@ -1740,9 +1740,13 @@ async function loadAdminSavings(session){
   $("#savingsAdminUsers").textContent=Number(metrics.users_total||0).toLocaleString("fr-HT");
   $("#savingsAdminEntries").textContent=Number(metrics.contributions_total||0).toLocaleString("fr-HT");
   $("#savingsAdminEnabled").checked=settings.savings_enabled===true;
-  $("#savingsAdminEntriesEnabled").checked=settings.allow_self_reported_entries===true;
+  $("#savingsAdminEntriesEnabled").checked=false;$("#savingsAdminEntriesEnabled").disabled=true;
+  $("#savingsGoalFeePercent").value=Number(settings.goal_withdrawal_fee_percent||0);
+  $("#savingsEmergencyFeePercent").value=Number(settings.goal_emergency_fee_percent||0);
+  $("#savingsFreeFeePercent").value=Number(settings.free_withdrawal_fee_percent||0);
+  $("#savingsEmergencyEnabled").checked=settings.emergency_withdrawals_enabled===true;
   const totals=$("#savingsAdminTotals");totals.replaceChildren();
-  for(const currency of ["HTG","USD","EUR","DOP"]){const item=metrics.totals_by_currency?.[currency]||{count:0,amount:0};const card=document.createElement("article");card.className="treasury-card";const label=document.createElement("span");label.textContent="Total deklarasyon "+currency;const value=document.createElement("strong");value.textContent=Number(item.amount||0).toLocaleString("fr-HT",{minimumFractionDigits:2,maximumFractionDigits:2})+" "+currency;const note=document.createElement("small");note.textContent=Number(item.count||0).toLocaleString("fr-HT")+" antre · pa balans verifye";card.append(label,value,note);totals.append(card);}
+  for(const currency of ["HTG","USD","EUR","DOP"]){const item=metrics.totals_by_currency?.[currency]||{count:0,amount:0};const card=document.createElement("article");card.className="treasury-card";const label=document.createElement("span");label.textContent="Total ekonomi verifye "+currency;const value=document.createElement("strong");value.textContent=Number(item.amount||0).toLocaleString("fr-HT",{minimumFractionDigits:2,maximumFractionDigits:2})+" "+currency;const note=document.createElement("small");note.textContent=Number(item.count||0).toLocaleString("fr-HT")+" kontribisyon ki pase nan ledger la";card.append(label,value,note);totals.append(card);}
   const audit=$("#savingsAdminAudit");audit.replaceChildren();
   (data.recent_changes||[]).forEach(item=>{const row=document.createElement("article");row.className="health-row";const title=document.createElement("strong");title.textContent="Kontwòl global mete ajou";const detail=document.createElement("small");detail.textContent=new Date(item.created_at).toLocaleString("fr-HT")+" · Admin ID: "+item.actor_user_id+" · Modil: "+(item.new_settings?.savings_enabled?"aktif":"an poz")+" · Antre: "+(item.new_settings?.allow_self_reported_entries?"ouvè":"an poz");row.append(title,detail);audit.append(row);});
   if(!data.recent_changes?.length){const empty=document.createElement("p");empty.className="muted small";empty.textContent="Pa gen chanjman admin anrejistre pou kounye a.";audit.append(empty);}
@@ -2732,7 +2736,7 @@ async function boot() {
    if(!window.confirm("Ou konfime chanjman kontwòl global Épargne sa yo? Sa ap afekte kapasite tout kliyan yo pou kreye kès oswa anrejistre kontribisyon."))return;
    button.disabled=true;
    try{const session=await requireMfaForAdminAction();if(!session)return;
-    await adminRequest("/api/admin/savings",session,{savings_enabled:$("#savingsAdminEnabled").checked,allow_self_reported_entries:$("#savingsAdminEntriesEnabled").checked},"PATCH");
+    await adminRequest("/api/admin/savings",session,{savings_enabled:$("#savingsAdminEnabled").checked,allow_self_reported_entries:false},"PATCH");
     setNotice("#savingsAdminNotice","Kontwòl global yo sove avèk tras audit.","success");await loadAdminSavings(session);
    }catch(error){setNotice("#savingsAdminNotice",explainError(error.code||error.message),"error");if(error.code==="MFA_REQUIRED")setNotice("#adminMfaStatus","Verifye MFA TOTP ankò pou chanje kontwòl global Épargne.","error");}
    finally{button.disabled=false;}
@@ -2890,6 +2894,32 @@ async function boot() {
     await supabase.auth.signOut();
     showLogin("Ou dekonekte nan sant kontwòl la.", "success");
   });
+
+  $("#savingsAdminFeeForm").addEventListener("submit",async(event)=>{
+   event.preventDefault();
+   const button=event.submitter;
+   const values={
+    goal_withdrawal_fee_percent:Number($("#savingsGoalFeePercent").value),
+    goal_emergency_fee_percent:Number($("#savingsEmergencyFeePercent").value),
+    free_withdrawal_fee_percent:Number($("#savingsFreeFeePercent").value),
+    emergency_withdrawals_enabled:$("#savingsEmergencyEnabled").checked
+   };
+   if(Object.values(values).slice(0,3).some(value=>!Number.isFinite(value)||value<0||value>10)){
+    setNotice("#savingsAdminFeeNotice","Chak pousantaj dwe ant 0% ak 10%.","error");return;
+   }
+   if(!window.confirm("Ou konfime nouvo frè retrè KANÈ SA yo? Chanjman sa yo ap afekte tout nouvo rezèvasyon retrè."))return;
+   button.disabled=true;
+   try{
+    const session=await requireMfaForAdminAction();if(!session)return;
+    await adminRequest("/api/admin/savings-fees",session,values,"PATCH");
+    setNotice("#savingsAdminFeeNotice","Politik frè yo sove avèk tras audit. Nouvo frè yo ap aplike sou nouvo rezèvasyon sèlman.","success");
+    await loadAdminSavings(session);
+   }catch(error){
+    setNotice("#savingsAdminFeeNotice",explainError(error.code||error.message),"error");
+    if(error.code==="MFA_REQUIRED")setNotice("#adminMfaStatus","Verifye MFA TOTP ankò pou modifye frè retrè yo.","error");
+   }finally{button.disabled=false;}
+  });
+
 
   const recoveryRedirect = await handlePasswordRecoveryRedirect();
   if (recoveryRedirect) return;
