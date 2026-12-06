@@ -39,7 +39,7 @@ using(user_id=(select auth.uid()));
 create or replace function public.lg_savings_expire_withdrawal_reservations(p_actor_user_id uuid)
 returns integer language plpgsql security definer set search_path=''
 as $fn$
-declare v_released numeric(20,2):=0; v_count integer:=0; v_user uuid;
+declare v_released numeric(20,2):=0; v_count integer:=0; v_expected_count integer:=0;
 begin
   if auth.role() is distinct from 'service_role' then raise exception 'SERVER_AUTHORIZATION_REQUIRED'; end if;
   if p_actor_user_id is null then raise exception 'AUTH_REQUIRED'; end if;
@@ -55,10 +55,15 @@ begin
       set reserved_amount=b.reserved_amount-g.amount,updated_at=pg_catalog.now()
       from grouped g
       where b.plan_id=g.plan_id and b.user_id=p_actor_user_id and b.reserved_amount>=g.amount
-      returning g.amount,g.item_count
+      returning g.item_count
+  ), expected as (
+    select coalesce(sum(item_count),0) as item_count from grouped
+  ), actual as (
+    select coalesce(sum(item_count),0) as item_count from released
   )
-  select coalesce(sum(amount),0),coalesce(sum(item_count),0)
-    into v_released,v_count from released;
+  select expected.item_count,actual.item_count
+    into v_expected_count,v_count from expected cross join actual;
+  if v_expected_count<>v_count then raise exception 'SAVINGS_RESERVATION_BALANCE_MISMATCH'; end if;
   return v_count;
 end;
 $fn$;
