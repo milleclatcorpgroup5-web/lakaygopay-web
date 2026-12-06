@@ -1519,6 +1519,7 @@ async function loadFinanceOverview(session) {
     $("#treasuryHtg").textContent = formatBalance("HTG");
     $("#treasuryUsd").textContent = formatBalance("USD");
     $("#treasuryEur").textContent = formatBalance("EUR");
+    $("#treasuryDop").textContent = formatBalance("DOP");
     $("#accountingReadiness").textContent = data.accounting?.note ||
       "Ledger entèn lan se sous done kontab la. Motè frè otomatik la poko aktive.";
     const ready = data.treasury?.ready === true;
@@ -1532,6 +1533,7 @@ async function loadFinanceOverview(session) {
     $("#treasuryHtg").textContent = "N/D";
     $("#treasuryUsd").textContent = "N/D";
     $("#treasuryEur").textContent = "N/D";
+    $("#treasuryDop").textContent = "N/D";
   }
 }
 
