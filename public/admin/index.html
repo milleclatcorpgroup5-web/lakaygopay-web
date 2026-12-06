@@ -290,6 +290,18 @@
   <label class="admin-toggle-row"><span><b>Anrejistreman kontribisyon aktif</b><small>Si w fèmen li, kliyan yo pap kapab ajoute nouvo montan nan kalandriye a.</small></span><input id="savingsAdminEntriesEnabled" type="checkbox"></label>
   <button class="button button-primary" type="submit">Sove kontwòl global yo</button>
  </form>
+ <form id="savingsAdminFeeForm" class="form-stack savings-admin-settings">
+  <h3>Frè retrè KANÈ SA</h3>
+  <p class="muted small">Tout pousantaj rete 0% pa defo. Limit administratif la se 10%. Retrè ijans rete dezaktive jiskaske Risk/Finans valide règ yo.</p>
+  <div class="field-row">
+   <label>Frè retrè objektif (%)<input id="savingsGoalFeePercent" type="number" min="0" max="10" step="0.01" value="0" required></label>
+   <label>Frè ijans objektif (%)<input id="savingsEmergencyFeePercent" type="number" min="0" max="10" step="0.01" value="0" required></label>
+  </div>
+  <label>Frè retrè Épargne lib (%)<input id="savingsFreeFeePercent" type="number" min="0" max="10" step="0.01" value="0" required></label>
+  <label class="admin-toggle-row"><span><b>Pèmèt retrè ijans</b><small>Aktive sèlman apre apwobasyon politik Risk/Finans.</small></span><input id="savingsEmergencyEnabled" type="checkbox"></label>
+  <button class="button button-secondary" type="submit">Sove frè retrè yo</button>
+ </form>
+ <div id="savingsAdminFeeNotice" class="notice" role="status" aria-live="polite"></div>
  <div id="savingsAdminNotice" class="notice" role="status" aria-live="polite"></div>
  <h3>Dènye chanjman administratè</h3><div id="savingsAdminAudit" class="system-health-list"></div>
 </section>
