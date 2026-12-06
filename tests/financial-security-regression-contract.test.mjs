@@ -68,7 +68,7 @@ test("browser roles cannot directly invoke underlying settlement RPCs", () => {
 });
 
 
-test("Production transfer source contract serializes duplicate keys and binds sender wallet to auth.uid", () => {
+test("versioned transfer ledger baseline retains idempotency, ownership and wallet-lock safeguards", () => {
   // The deployed Production transfer_funds definition is separately inspected
   // read-only; this source contract protects the versioned wrapper and legacy
   // ledger implementation from weakening the same invariants.
