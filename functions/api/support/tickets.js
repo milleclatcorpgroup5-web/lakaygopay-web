@@ -10,10 +10,9 @@ export async function onRequestGet({ request, env }) {
     const ids = (tickets || []).map((ticket) => ticket.id);
     let messages = [];
     if (ids.length) {
-      const inList = ids.map((id) => '"' + id + '"').join(",");
       messages = await callUserRest(env, auth.accessToken,
         "lg_support_messages?select=id,ticket_id,sender_role,message,created_at&ticket_id=in.(" +
-        encodeURIComponent(inList) + ")&is_internal=eq.false&order=created_at.asc&limit=1000");
+        ids.join(",") + ")&is_internal=eq.false&order=created_at.asc&limit=1000");
     }
     return json({ ok: true, tickets: tickets || [], messages: messages || [] });
   } catch (error) {
