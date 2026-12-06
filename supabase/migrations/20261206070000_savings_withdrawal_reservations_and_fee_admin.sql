@@ -170,7 +170,15 @@ begin
       'amount',v_res.amount,'fee_amount',v_res.fee_amount,'net_amount',v_res.net_amount,'currency',v_res.currency);
   end if;
   if v_res.status<>'reserved' then raise exception 'RESERVATION_NOT_ACTIVE'; end if;
+  -- Match the wallet/plan/balance lock order used by the deposit and withdrawal RPCs.
+  perform 1 from public.lg_savings_plans p
+    where p.id=v_res.plan_id and p.user_id=p_actor_user_id for update;
+  if not found then raise exception 'SAVINGS_PLAN_NOT_FOUND'; end if;
+  perform 1 from public.wallets w
+    where w.id=v_res.wallet_id and w.owner_user_id=p_actor_user_id for update;
+  if not found then raise exception 'SAVINGS_WALLET_FORBIDDEN'; end if;
   perform 1 from public.lg_savings_plan_balances b where b.plan_id=v_res.plan_id for update;
+  if not found then raise exception 'SAVINGS_BALANCE_NOT_FOUND'; end if;
   if v_res.expires_at<=pg_catalog.now() then
     update public.lg_savings_plan_balances set reserved_amount=greatest(0,reserved_amount-v_res.amount),updated_at=pg_catalog.now()
       where plan_id=v_res.plan_id and user_id=p_actor_user_id;
@@ -185,6 +193,11 @@ begin
     p_actor_user_id,v_res.plan_id,v_res.wallet_id,v_res.amount,
     'savings:reservation:'||v_res.id::text,v_res.emergency
   );
+  -- The user confirmed the quoted reservation, not a silently changed fee.
+  if coalesce((v_result->>'fee')::numeric,-1)<>v_res.fee_amount
+    or coalesce((v_result->>'net_amount')::numeric,-1)<>v_res.net_amount then
+    raise exception 'SAVINGS_FEE_POLICY_CHANGED';
+  end if;
   v_tx:=nullif(v_result->>'ledger_transaction_id','')::uuid;
   update public.lg_savings_withdrawal_reservations
     set status='confirmed',ledger_transaction_id=v_tx,updated_at=pg_catalog.now()
