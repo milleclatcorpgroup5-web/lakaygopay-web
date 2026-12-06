@@ -58,11 +58,11 @@ export async function onRequestGet({ request, env }) {
       const income = rows.filter((row) => row.entry_type === "income").reduce((sum, row) => sum + Number(row.amount), 0);
       const expense = rows.filter((row) => row.entry_type === "expense").reduce((sum, row) => sum + Number(row.amount), 0);
       const budgetTotal = activeBudgets.reduce((sum, row) => sum + Number(row.amount), 0);
-      const expenseByCategory = new Map();
-      rows.filter((row) => row.entry_type === "expense").forEach((row) =>
-        expenseByCategory.set(row.category, (expenseByCategory.get(row.category) || 0) + Number(row.amount)));
       const overspend = activeBudgets.reduce((sum, budget) => {
-        const used = expenseByCategory.get(budget.category) || 0;
+        const used = rows.filter((row) =>
+          row.entry_type === "expense" && row.category === budget.category &&
+          row.occurred_on >= budget.period_start && row.occurred_on <= budget.period_end
+        ).reduce((total, row) => total + Number(row.amount), 0);
         return sum + Math.max(0, used - Number(budget.amount));
       }, 0);
       const trackedDays = new Set(rows.map((row) => row.occurred_on)).size;
