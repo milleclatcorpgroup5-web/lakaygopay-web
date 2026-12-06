@@ -5,7 +5,7 @@ const readRoles = ["super_admin", "finance_admin", "accountant", "auditor"];
 const writeRoles = ["super_admin", "finance_admin"];
 
 export async function onRequestGet({ request, env }) {
-  const access = await requireAdminRoles(request, env, readRoles, { requireFreshMfa: true });
+  const access = await requireAdminRoles(request, env, readRoles);
   if (access.error) return access.error;
   try {
     const result = await callRpc(env, "admin_list_reconciliation_runs", { p_limit: 30 });

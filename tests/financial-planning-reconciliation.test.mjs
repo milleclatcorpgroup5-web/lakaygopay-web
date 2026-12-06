@@ -47,7 +47,10 @@ test("reconciliation is read-only against the ledger and checks double-entry equ
   assert.match(migration, /e\.currency is distinct from t\.currency/i);
   assert.match(migration, /t\.status='posted'/i);
   assert.match(migration, /a\.id is null or a\.currency is distinct from b\.currency/i);
-  assert.match(reconciliation, /requireFreshMfa:\s*true/);
+  const getHandler = reconciliation.split("export async function onRequestGet")[1].split("export async function onRequestPost")[0];
+  const postHandler = reconciliation.split("export async function onRequestPost")[1];
+  assert.doesNotMatch(getHandler, /requireFreshMfa/);
+  assert.match(postHandler, /requireFreshMfa:\s*true/);
   assert.match(reconciliation, /admin_run_financial_reconciliation/);
 });
 
