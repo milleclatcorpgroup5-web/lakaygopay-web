@@ -45,13 +45,16 @@ export async function onRequestGet({ request, env }) {
   try {
     const auth = await requireUser(request, env);
     if (auth.error) return auth.error;
-    const [rows, entries] = await Promise.all([
+    const [rows, entries, balances, savingsTransactions] = await Promise.all([
       db(request, env, "GET", `lg_savings_plans?select=${FIELDS}&user_id=eq.${encodeURIComponent(auth.user.id)}&order=created_at.desc`),
-      db(request, env, "GET", `lg_savings_contributions?select=id,plan_id,amount,currency,contribution_date,note,verification_status,created_at&user_id=eq.${encodeURIComponent(auth.user.id)}&order=contribution_date.desc,created_at.desc`)
+      db(request, env, "GET", `lg_savings_contributions?select=id,plan_id,amount,currency,contribution_date,note,verification_status,ledger_transaction_id,created_at&user_id=eq.${encodeURIComponent(auth.user.id)}&verification_status=eq.posted&order=contribution_date.desc,created_at.desc`)
+      db(request, env, "GET", `lg_savings_plan_balances?select=plan_id,balance,reserved_amount,currency&user_id=eq.${encodeURIComponent(auth.user.id)}`),
+      db(request, env, "GET", `lg_savings_transactions?select=id,plan_id,operation_type,amount,fee_amount,net_amount,currency,status,created_at&user_id=eq.${encodeURIComponent(auth.user.id)}&order=created_at.desc&limit=100`)
     ]);
     const totals = new Map();
     (entries || []).forEach(entry => totals.set(entry.plan_id, (totals.get(entry.plan_id) || 0) + Number(entry.amount || 0)));
-    return json({ ok: true, plans: (rows || []).map(plan => ({ ...plan, reported_total: Number((totals.get(plan.id) || 0).toFixed(2)) })), contributions: entries || [] });
+    const balanceMap = new Map((balances || []).map(item => [item.plan_id, item]));
+    return json({ ok: true, plans: (rows || []).map(plan => ({ ...plan, posted_total: Number((totals.get(plan.id) || 0).toFixed(2)), balance: Number(balanceMap.get(plan.id)?.balance || 0), reserved_amount: Number(balanceMap.get(plan.id)?.reserved_amount || 0) })), contributions: entries || [], transactions: savingsTransactions || [] });
   } catch (error) { return fail(error); }
 }
 
