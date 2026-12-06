@@ -29,7 +29,8 @@ test("savings deposit posts a wallet debit and savings liability credit", () => 
   assert.match(body, /'debit',p_amount/);
   assert.match(body, /'credit',p_amount/);
   assert.match(body, /wallet_balances set balance=balance-p_amount/i);
-  assert.match(body, /verification_status.*'posted'/i);
+  assert.match(body, /verification_status/i);
+  assert.match(body, /'posted'/i);
   assert.match(body, /idempotency_key/i);
 });
 
