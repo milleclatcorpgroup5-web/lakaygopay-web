@@ -30,7 +30,7 @@ begin
   end if;
   select s.monthly_spending_limit into v_family_limit from public.lg_family_spaces s where s.id=p_family_space_id and s.owner_user_id=v_actor and s.status='active' for update;
   if not found then raise exception 'FAMILY_FORBIDDEN'; end if;
-  if v_email !~ '^[^@[:space:]]+@[^@[:space:]]+\\.[^@[:space:]]+$' or pg_catalog.length(v_email)>254 then raise exception 'INVALID_EMAIL'; end if;
+  if v_email !~ '^[^@[:space:]]+@[^@[:space:]]+[.][^@[:space:]]+$' or pg_catalog.length(v_email)>254 then raise exception 'INVALID_EMAIL'; end if;
   if p_role is null or p_role not in ('member','guardian','teen') or p_token_hash is null or p_token_hash !~ '^[a-f0-9]{64}$'
      or p_daily_limit is null or p_monthly_limit is null
      or p_daily_limit::text in ('NaN','Infinity','-Infinity') or p_monthly_limit::text in ('NaN','Infinity','-Infinity')
