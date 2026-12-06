@@ -26,7 +26,7 @@ async function readOptionalRows(url, secretKey, resource) {
   try {
     return await readRows(url, secretKey, resource);
   } catch (error) {
-    if (["42P01", "PGRST205", "PGRST204"].includes(error?.databaseCode)) return [];
+    if (["42P01", "PGRST205"].includes(error?.databaseCode)) return [];
     throw error;
   }
 }
