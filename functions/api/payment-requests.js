@@ -15,7 +15,7 @@ export async function onRequestPost({ request, env }) {
       return json({ error: "INVALID_AMOUNT" }, 400);
     }
     const currency = String(body?.currency || "HTG").trim().toUpperCase();
-    if (!["HTG", "USD", "EUR"].includes(currency)) {
+    if (!["HTG", "USD", "EUR", "DOP"].includes(currency)) {
       return json({ error: "INVALID_CURRENCY" }, 400);
     }
     const expires = Number(body?.expires_in_minutes ?? 1440);
