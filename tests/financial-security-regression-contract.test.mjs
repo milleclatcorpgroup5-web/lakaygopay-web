@@ -56,7 +56,7 @@ test("merchant QR payment is serialized, expires atomically and stores unique id
   assert.match(merchantSql, /v_request\.status\s*=\s*'paid'/i);
   assert.match(merchantSql, /order by wb\.wallet_id\s+for update/i);
   assert.match(merchantSql, /where id\s*=\s*v_request\.id\s+and status\s*=\s*'pending'/i);
-  assert.match(merchantSql, /unique\s*\(payer_user_id,\s*idempotency_key\)/i);
+  assert.match(merchantSql, /(?:primary key|unique)\s*\(payer_user_id,\s*idempotency_key\)/i);
   assert.match(merchantPayRoute, /assertTransactionPin[\s\S]*pay_merchant_qr_request_server_authorized/i);
 });
 
