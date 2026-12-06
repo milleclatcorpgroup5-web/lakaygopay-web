@@ -56,10 +56,11 @@ function response(data, status = 200) {
 function request(path, options = {}) {
   const key = options.key || "transfer-test-key-01";
   const body = {
-    sender_wallet_id: SENDER_WALLET,
+    sender_wallet_id: options.senderWalletId || SENDER_WALLET,
     recipient_wallet_id: RECIPIENT_WALLET,
     amount: "12.50",
     note: "  tès  ",
+    ...(options.extraBody || {}),
   };
   if (Object.prototype.hasOwnProperty.call(options, "pin")) {
     if (options.pin !== undefined) body.pin = options.pin;
@@ -77,7 +78,7 @@ function request(path, options = {}) {
   });
 }
 
-function installFetch({ validPinHash = pinHash } = {}) {
+function installFetch({ validPinHash = pinHash, lockedUntil = null, attemptResult = null, onTransferRpc = null } = {}) {
   const calls = [];
   globalThis.fetch = async (url, init = {}) => {
     const target = String(url);
@@ -93,7 +94,7 @@ function installFetch({ validPinHash = pinHash } = {}) {
       assert.equal(headers.get("authorization"), "Bearer " + ENV.SUPABASE_SECRET_KEY);
       return response([{ account_status: "active" }]);
     }
-    if (target.includes("/rest/v1/wallets?id=eq." + SENDER_WALLET)) {
+    if (target.includes("/rest/v1/wallets?id=eq.")) {
       assert.equal(headers.get("authorization"), "Bearer " + ENV.SUPABASE_SECRET_KEY);
       return response([{ merchant_id: null }]);
     }
@@ -103,7 +104,7 @@ function installFetch({ validPinHash = pinHash } = {}) {
         pin_hash: validPinHash,
         pin_salt: PIN_SALT,
         pin_iterations: ITERATIONS,
-        locked_until: null,
+        locked_until: lockedUntil,
       }]);
     }
     if (target.endsWith("/rest/v1/rpc/record_customer_pin_attempt")) {
@@ -111,7 +112,10 @@ function installFetch({ validPinHash = pinHash } = {}) {
       const payload = JSON.parse(init.body);
       assert.equal(payload.p_user_id, USER_ID);
       calls.at(-1).payload = payload;
-      return response([{ is_locked: false, locked_until: null, failed_attempts: payload.p_success ? 0 : 1 }]);
+      const result = typeof attemptResult === "function"
+        ? attemptResult(payload)
+        : (attemptResult || { is_locked: false, locked_until: null, failed_attempts: payload.p_success ? 0 : 1 });
+      return response([result]);
     }
     if (target.endsWith("/rest/v1/rpc/transfer_funds_server_authorized")) {
       // Critical regression check: money movement is invoked only through the
@@ -120,6 +124,7 @@ function installFetch({ validPinHash = pinHash } = {}) {
       assert.equal(headers.get("apikey"), ENV.SUPABASE_SECRET_KEY);
       const payload = JSON.parse(init.body);
       calls.at(-1).payload = payload;
+      if (onTransferRpc) return onTransferRpc(payload, calls);
       return response([TRANSFER_ROW]);
     }
     if (target.endsWith("/rest/v1/rpc/post_wallet_transfer")) {
@@ -189,4 +194,111 @@ test("legacy /api/transfets path cannot bypass the mandatory PIN", async () => {
   assert.equal(result.status, 400);
   assert.deepEqual(await result.json(), { error: "PIN_MUST_BE_4_DIGITS" });
   assert.equal(calls.some((item) => item.url.endsWith("/transfer_funds_server_authorized")), false);
+});
+
+
+test("PIN lock blocks a correct PIN and prevents the transfer RPC", async () => {
+  pinHash = pinHash || await hashPin(PIN);
+  const calls = installFetch({ lockedUntil: new Date(Date.now() + 15 * 60 * 1000).toISOString() });
+  const result = await postTransfer({ request: request("/api/transfers"), env: ENV });
+  assert.equal(result.status, 423);
+  assert.deepEqual(await result.json(), { error: "PIN_TEMPORARILY_LOCKED" });
+  assert.equal(calls.some((item) => item.url.endsWith("/transfer_funds_server_authorized")), false);
+});
+
+test("third failed PIN attempt activates the lock and cannot post a transfer", async () => {
+  pinHash = pinHash || await hashPin(PIN);
+  const calls = installFetch({
+    attemptResult: { is_locked: true, locked_until: new Date(Date.now() + 15 * 60 * 1000).toISOString(), failed_attempts: 3 },
+  });
+  const result = await postTransfer({ request: request("/api/transfers", { pin: "0000" }), env: ENV });
+  assert.equal(result.status, 423);
+  assert.deepEqual(await result.json(), { error: "PIN_TEMPORARILY_LOCKED" });
+  assert.equal(calls.some((item) => item.url.endsWith("/transfer_funds_server_authorized")), false);
+});
+
+test("network response loss returns 503 and a same-key retry receives the idempotent result", async () => {
+  pinHash = pinHash || await hashPin(PIN);
+  let rpcCalls = 0;
+  let committed = false;
+  const calls = installFetch({
+    onTransferRpc: async () => {
+      rpcCalls += 1;
+      if (rpcCalls === 1) {
+        // Model a commit that succeeded in Postgres but whose HTTP response was lost.
+        committed = true;
+        throw new TypeError("simulated connection reset after commit");
+      }
+      assert.equal(committed, true);
+      return response([{ ...TRANSFER_ROW, idempotent_replay: true }]);
+    },
+  });
+  const first = await postTransfer({ request: request("/api/transfers", { key: "retry-after-network-01" }), env: ENV });
+  assert.equal(first.status, 503);
+  assert.deepEqual(await first.json(), { error: "BACKEND_OPERATION_UNAVAILABLE" });
+
+  const retry = await postTransfer({ request: request("/api/transfers", { key: "retry-after-network-01" }), env: ENV });
+  assert.equal(retry.status, 200);
+  const body = await retry.json();
+  assert.equal(body.transfer.transfer_id, TRANSFER_ROW.transfer_id);
+  assert.equal(body.transfer.idempotent_replay, true);
+  assert.equal(rpcCalls, 2);
+  const rpcKeys = calls.filter((item) => item.url.endsWith("/transfer_funds_server_authorized"))
+    .map((item) => item.payload.p_idempotency_key);
+  assert.deepEqual(rpcKeys, ["retry-after-network-01", "retry-after-network-01"]);
+});
+
+test("simultaneous same-key requests resolve to one committed transfer", async () => {
+  pinHash = pinHash || await hashPin(PIN);
+  let rpcCalls = 0;
+  let commitCount = 0;
+  let sharedCommit;
+  const calls = installFetch({
+    onTransferRpc: async () => {
+      rpcCalls += 1;
+      if (!sharedCommit) {
+        sharedCommit = new Promise((resolve) => {
+          setTimeout(() => {
+            commitCount += 1;
+            resolve(TRANSFER_ROW);
+          }, 15);
+        });
+        return response([await sharedCommit]);
+      }
+      const row = await sharedCommit;
+      return response([{ ...row, idempotent_replay: true }]);
+    },
+  });
+  const req = () => postTransfer({ request: request("/api/transfers", { key: "parallel-transfer-0001" }), env: ENV });
+  const results = await Promise.all([req(), req()]);
+  const bodies = await Promise.all(results.map((item) => item.json()));
+  assert.deepEqual(results.map((item) => item.status), [200, 200]);
+  assert.equal(rpcCalls, 2);
+  assert.equal(commitCount, 1);
+  assert.equal(bodies[0].transfer.transfer_id, bodies[1].transfer.transfer_id);
+  assert.deepEqual(bodies.map((item) => item.transfer.idempotent_replay).sort(), [false, true]);
+});
+
+test("another user's wallet cannot be spent by spoofing the actor in the request body", async () => {
+  pinHash = pinHash || await hashPin(PIN);
+  const otherWallet = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
+  const otherUser = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb";
+  const calls = installFetch({
+    onTransferRpc: async (payload) => {
+      assert.equal(payload.p_actor_user_id, USER_ID, "actor must come from the verified JWT, not request JSON");
+      assert.equal(payload.p_sender_wallet_id, otherWallet);
+      assert.notEqual(payload.p_actor_user_id, otherUser);
+      return response({ message: "SENDER_WALLET_FORBIDDEN" }, 400);
+    },
+  });
+  const result = await postTransfer({
+    request: request("/api/transfers", {
+      senderWalletId: otherWallet,
+      extraBody: { actor_user_id: otherUser, p_actor_user_id: otherUser },
+    }),
+    env: ENV,
+  });
+  assert.equal(result.status, 400);
+  assert.deepEqual(await result.json(), { error: "SENDER_WALLET_FORBIDDEN" });
+  assert.equal(calls.some((item) => item.url.endsWith("/transfer_funds_server_authorized")), true);
 });
