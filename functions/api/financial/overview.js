@@ -9,7 +9,10 @@ function adviceFor(currency, income, expense, budgetTotal, overspend, trackedDay
   }
   const savingsRate = income > 0 ? (income - expense) / income : null;
   let score = 100;
-  if (income > 0 && expense > income) {
+  if (income <= 0 && expense > 0) {
+    score -= 20;
+    suggestions.push("Ou anrejistre depans, men pa gen revni pou peryòd la. Ajoute revni ki manke yo pou analiz la pa bay yon foto twonpe.");
+  } else if (income > 0 && expense > income) {
     score -= 35;
     suggestions.push("Depans yo depase revni ki anrejistre yo. Revize depans ki pa esansyèl yo an premye.");
   } else if (savingsRate != null && savingsRate < 0.1) {
@@ -43,7 +46,7 @@ export async function onRequestGet({ request, env }) {
     const [entries, budgets] = await Promise.all([
       callUserRest(env, auth.accessToken,
         "lg_financial_entries?select=entry_type,amount,currency,category,occurred_on&user_id=eq." +
-        encodeURIComponent(auth.user.id) + "&occurred_on=gte." + start + "&occurred_on=lte." + end + "&limit=2000"),
+        encodeURIComponent(auth.user.id) + "&and=(occurred_on.gte." + start + ",occurred_on.lte." + end + ")&limit=2000"),
       callUserRest(env, auth.accessToken,
         "lg_financial_budgets?select=category,amount,currency,period_start,period_end&user_id=eq." +
         encodeURIComponent(auth.user.id) + "&period_start=lte." + end + "&period_end=gte." + start + "&limit=500")
