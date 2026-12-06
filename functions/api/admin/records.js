@@ -20,7 +20,7 @@ const RESOURCE_BY_TYPE = {
   },
   withdrawals: {
     roles: ["admin","finance_admin","risk_admin"],
-    resource: "withdrawal_requests?select=id,requested_by,amount,currency,destination_type,status,created_at,updated_at&order=created_at.desc&limit=75"
+    resource: "withdrawal_requests?select=id,requested_by_user_id,amount,currency,destination_type,status,created_at,updated_at&order=created_at.desc&limit=75"
   },
   audit: {
     roles: ["admin","risk_admin","auditor","accountant"],
