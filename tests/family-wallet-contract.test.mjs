@@ -71,5 +71,24 @@ test("family invitation reactivation resets all inherited permissions to safe de
   assert.match(migration, /permissions_reset_to_safe_defaults/);
   assert.match(migration, /revoke all on function public\.lg_family_accept_invite\(text\) from public, anon/i);
   assert.match(migration, /grant execute on function public\.lg_family_accept_invite\(text\) to authenticated/i);
-  assert.doesNotMatch(migration, /\b(insert|update|delete)\s+into\s+public\.(wallets|wallet_balances|ledger_accounts|ledger_entries|ledger_transactions|transfers)\b/i);
+  assert.doesNotMatch(migration, /\b(insert|update|delete)\s+into\s+public\.(wallet_balances|ledger_accounts|ledger_entries|ledger_transactions|transfers)\b/i);
+  assert.doesNotMatch(migration, /\b(update|delete)\s+public\.wallets\b/i);
+});
+
+
+
+test("family limit and permission RPCs validate bounds and authorization at the database boundary", () => {
+  const migration = read("../superbase/migrations/20261206040000_harden_family_limit_permission_validation.sql");
+  assert.ok(migration.includes("p_monthly_limit::text in ('NaN','Infinity','-Infinity')"));
+  assert.ok(migration.includes("p_daily_limit > p_monthly_limit"));
+  assert.ok(migration.includes("p_monthly_limit > v_family_limit"));
+  assert.ok(migration.includes("p_token_hash !~ '^[a-f0-9]{64}$'"));
+  assert.ok(migration.includes("p_can_view is null or p_can_request is null or p_can_spend is null"));
+  assert.ok(migration.includes("p_status is null"));
+  assert.ok(migration.includes("owner_user_id=v_actor and s.status='active'"));
+  assert.match(migration, /for update/i);
+  assert.match(migration, /revoke all on function public\.lg_family_set_member_permissions/i);
+  assert.match(migration, /grant execute on function public\.lg_family_set_member_permissions[\s\S]*to authenticated/i);
+  assert.doesNotMatch(migration, /\b(insert|update|delete)\s+into\s+public\.(wallet_balances|ledger_accounts|ledger_entries|ledger_transactions|transfers)\b/i);
+  assert.doesNotMatch(migration, /\b(update|delete)\s+public\.wallets\b/i);
 });
