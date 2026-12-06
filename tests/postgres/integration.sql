@@ -3,6 +3,8 @@ do $test$
 declare
   v_user uuid:='00000000-0000-4000-8000-000000000001';
   v_wallet uuid; v_plan uuid; v_account uuid; v_result jsonb;
+  v_family uuid; v_other_user uuid:='00000000-0000-4000-8000-000000000002';
+  v_receive_token uuid:='00000000-0000-4000-8000-000000000099';
   v_balance numeric; v_reserved numeric; v_ticket uuid; v_queue uuid; v_case uuid;
   v_fee numeric; v_status text; v_blocked boolean:=false;
 begin
@@ -35,8 +37,33 @@ begin
   begin perform public.lg_family_set_member_permissions(null,null,true,true,true,10,20,'active');
   exception when others then v_blocked:=(sqlerrm='ACCOUNT_NOT_ACTIVE'); end;
   if not v_blocked then raise exception 'FAMILY_MEMBER_ACTIVE_ACCOUNT_GUARD_FAILED'; end if;
-  update public.profiles set account_status='active' where id=v_user;
-  perform public.lg_family_create('Active family','HTG',1000);
+
+  -- Personal receive details must reject an inactive actor before locking or expiring the QR.
+  insert into public.personal_receive_requests(recipient_user_id,public_token,status,expires_at,amount,currency)
+    values(v_user,v_receive_token,'pending',now()+interval '30 minutes',25,'HTG');
+  v_blocked:=false;
+  begin perform public.get_personal_receive_request_details(v_receive_token);
+  exception when others then v_blocked:=(sqlerrm='ACCOUNT_NOT_ACTIVE'); end;
+  if not v_blocked then raise exception 'PERSONAL_RECEIVE_ACTIVE_ACCOUNT_GUARD_FAILED'; end if;
+
+  update public.profiles set account_status='active',full_name='Integration User',phone='+50937001234' where id=v_user;
+  select public.lg_family_create('Active family','HTG',1000) into v_family;
+  if public.lg_family_get_overview()->'spaces' is null then
+    raise exception 'ACTIVE_FAMILY_OVERVIEW_FAILED';
+  end if;
+  v_result:=public.get_personal_receive_request_details(v_receive_token);
+  if v_result->>'request_id' is null then raise exception 'ACTIVE_PERSONAL_RECEIVE_LOOKUP_FAILED'; end if;
+
+  -- A different authenticated user cannot invite into or manage another owner's family.
+  insert into auth.users(id) values(v_other_user);
+  insert into public.profiles(id,account_status) values(v_other_user,'active');
+  perform set_config('request.jwt.claim.sub',v_other_user::text,false);
+  v_blocked:=false;
+  begin
+    perform public.lg_family_invite(v_family,'unauthorized@example.com','member',10,20,repeat('b',64));
+  exception when others then v_blocked:=(sqlerrm='FAMILY_FORBIDDEN'); end;
+  if not v_blocked then raise exception 'FAMILY_NON_OWNER_INVITE_NOT_BLOCKED'; end if;
+  perform set_config('request.jwt.claim.sub',v_user::text,false);
 
   perform set_config('request.jwt.claim.role','service_role',false);
   insert into public.wallets(owner_user_id,currency,status)
