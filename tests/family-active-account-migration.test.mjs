@@ -28,7 +28,10 @@ test('all five family SECURITY DEFINER RPCs enforce active account status', () =
   }
 });
 
-test('migration does not alter grants, RLS, wallets, or ledger schema', () => {
+test('migration preserves grants and RLS and does not write financial balances or ledger rows', () => {
   assert.doesNotMatch(sql, /\b(GRANT|REVOKE|ENABLE ROW LEVEL SECURITY|DISABLE ROW LEVEL SECURITY|CREATE POLICY|DROP POLICY)\b/i);
-  assert.doesNotMatch(sql, /\b(INSERT INTO public\.(wallets|wallet_balances|transactions|ledger)|UPDATE public\.(wallets|wallet_balances|transactions|ledger)|DELETE FROM public\.(wallets|wallet_balances|transactions|ledger))\b/i);
+  assert.doesNotMatch(sql, /\b(INSERT INTO|UPDATE|DELETE FROM)\s+public\.(wallet_balances|transactions|ledger)\b/i);
+  assert.doesNotMatch(sql, /\b(UPDATE|DELETE FROM)\s+public\.wallets\b/i);
+  // lg_family_create retains its pre-existing family-wallet creation behavior.
+  assert.match(sql, /insert into public\.wallets\(owner_user_id,merchant_id,family_space_id,currency,status\)/i);
 });
