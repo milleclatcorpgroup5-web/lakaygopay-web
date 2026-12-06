@@ -219,6 +219,44 @@ begin
 end;
 $fn$;
 
+create or replace function public.admin_savings_overview()
+returns jsonb language plpgsql security definer set search_path=''
+as $fn$
+declare v_settings jsonb; v_metrics jsonb; v_audit jsonb;
+begin
+  if auth.role() is distinct from 'service_role' then raise exception 'SERVER_AUTHORIZATION_REQUIRED'; end if;
+  select jsonb_build_object(
+    'savings_enabled',s.savings_enabled,
+    'allow_self_reported_entries',s.allow_self_reported_entries,
+    'goal_withdrawal_fee_percent',s.goal_withdrawal_fee_percent,
+    'goal_emergency_fee_percent',s.goal_emergency_fee_percent,
+    'free_withdrawal_fee_percent',s.free_withdrawal_fee_percent,
+    'emergency_withdrawals_enabled',s.emergency_withdrawals_enabled,
+    'updated_at',s.updated_at,'updated_by',s.updated_by
+  ) into v_settings
+  from public.lg_savings_admin_settings s where s.singleton=true;
+  select jsonb_build_object(
+    'plans_total',(select count(*) from public.lg_savings_plans),
+    'plans_active',(select count(*) from public.lg_savings_plans where status='active'),
+    'users_total',(select count(distinct user_id) from public.lg_savings_plans),
+    'contributions_total',(select count(*) from public.lg_savings_contributions where verification_status='posted'),
+    'open_withdrawal_reservations',(select count(*) from public.lg_savings_withdrawal_reservations where status='reserved'),
+    'expired_withdrawal_reservations',(select count(*) from public.lg_savings_withdrawal_reservations where status='expired'),
+    'balances_by_currency',coalesce((
+      select jsonb_object_agg(x.currency,x.total_balance)
+      from (select currency,sum(balance) total_balance from public.lg_savings_plan_balances group by currency) x
+    ),'{}'::jsonb)
+  ) into v_metrics;
+  select coalesce(jsonb_agg(jsonb_build_object(
+    'id',a.id,'actor_user_id',a.actor_user_id,'previous_settings',a.previous_settings,
+    'new_settings',a.new_settings,'created_at',a.created_at
+  ) order by a.created_at desc),'[]'::jsonb)
+  into v_audit from (select * from public.lg_savings_admin_audit order by created_at desc limit 20) a;
+  return jsonb_build_object('settings',coalesce(v_settings,'{}'::jsonb),
+    'metrics',v_metrics,'recent_changes',v_audit);
+end;
+$fn$;
+
 create or replace function public.admin_update_savings_fee_settings(
   p_goal_withdrawal_fee_percent numeric,
   p_goal_emergency_fee_percent numeric,
