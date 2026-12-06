@@ -182,6 +182,8 @@ begin
     or p_document_object_key is null
     or p_document_object_key not like p_actor_user_id::text||'/%'
     or p_document_object_key like '%..%' or p_document_object_key like '%://%'
+    or not exists(select 1 from storage.objects o
+      where o.bucket_id='lg-kyc-private' and o.name=p_document_object_key)
   then raise exception 'INVALID_KYC_SUBMISSION'; end if;
   select status into v_status from public.lg_kyc_profiles where user_id=p_actor_user_id for update;
   if v_status in ('verified','under_review') then raise exception 'KYC_SUBMISSION_NOT_EDITABLE'; end if;
