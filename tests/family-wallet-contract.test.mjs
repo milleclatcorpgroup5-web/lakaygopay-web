@@ -59,3 +59,17 @@ test("family wallet is a dedicated responsive customer workspace screen", () => 
   assert.match(styles, /data-lgp-screen-panel="family"/);
   assert.match(styles, /overflow-x:auto/);
 });
+
+test("family invitation reactivation resets all inherited permissions to safe defaults", () => {
+  const migration = read("../superbase/migrations/20261206030000_harden_family_invitation_reactivation.sql");
+  assert.match(migration, /auth\.uid\(\)/);
+  assert.match(migration, /account_status\s*=\s*'active'/);
+  assert.match(migration, /p_token_hash\s+!~\s+'\^\[a-f0-9\]\{64\}\$'/);
+  assert.match(migration, /can_view_activity\s*=\s*false/);
+  assert.match(migration, /can_request_payment\s*=\s*true/);
+  assert.match(migration, /can_spend\s*=\s*false/);
+  assert.match(migration, /permissions_reset_to_safe_defaults/);
+  assert.match(migration, /revoke all on function public\.lg_family_accept_invite\(text\) from public, anon/i);
+  assert.match(migration, /grant execute on function public\.lg_family_accept_invite\(text\) to authenticated/i);
+  assert.doesNotMatch(migration, /\b(insert|update|delete)\s+into\s+public\.(wallets|wallet_balances|ledger_accounts|ledger_entries|ledger_transactions|transfers)\b/i);
+});
