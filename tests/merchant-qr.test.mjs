@@ -355,3 +355,24 @@ test("payment history includes payer and merchant-side QR receipts from the new 
   assert.equal(merchantReceipt.amount, "35.50");
   assert.equal(merchantReceipt.merchant_id, ownedMerchantId);
 });
+
+test("payment history fails closed on legacy column/schema-cache errors instead of hiding payment rows", async () => {
+  globalThis.fetch = async (url) => {
+    const target = new URL(String(url));
+    if (target.pathname.endsWith("/auth/v1/user")) return response({ id: USER_ID });
+    if (target.pathname.endsWith("/rest/v1/profiles")) return response([{ account_status: "active" }]);
+    if (target.pathname.endsWith("/rest/v1/merchants")) return response([]);
+    if (target.pathname.endsWith("/rest/v1/merchant_payment_records")) {
+      return response({ code: "PGRST204", message: "column not found in schema cache" }, 400);
+    }
+    if (target.pathname.endsWith("/rest/v1/merchant_qr_requests")) return response([]);
+    throw new Error("Unexpected payment-history schema-drift fetch: " + target);
+  };
+
+  const req = new Request("https://lakaygopay.test/api/payments", {
+    headers: { authorization: "Bearer " + USER_JWT },
+  });
+  const result = await getPaymentHistory({ request: req, env: ENV });
+  assert.equal(result.status, 400);
+  assert.deepEqual(await result.json(), { error: "USER_DATA_READ_FAILED" });
+});
