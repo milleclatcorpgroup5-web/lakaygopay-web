@@ -2202,73 +2202,6 @@ function wireFamilyWallet() {
  });
 }
 
-function renderFinancialWorkspace(overview,entries,budgets){
- const cards=$("#financialOverviewCards"),coaching=$("#financialCoachingList");
- if(cards){cards.replaceChildren();(overview.currency_summaries||[]).forEach(item=>{
-  const card=document.createElement("article");card.className="treasury-card";
-  const title=document.createElement("span");title.textContent=item.currency+" · Rezime mwa a";
-  const net=document.createElement("strong");net.textContent=formatMoney(item.net_cash_flow,item.currency)+" "+item.currency;
-  const detail=document.createElement("small");detail.textContent="Revni: "+formatMoney(item.income,item.currency)+" · Depans: "+formatMoney(item.expenses,item.currency);
-  const score=document.createElement("small");score.textContent=item.score==null?"Nòt: done poko sifi":"Endikatè finansye: "+item.score+"/100";
-  card.append(title,net,detail,score);cards.append(card);
- });}
- if(coaching){coaching.replaceChildren();const suggestions=(overview.currency_summaries||[]).flatMap(item=>(item.suggestions||[]).map(text=>({currency:item.currency,text})));
-  if(!suggestions.length){const empty=document.createElement("p");empty.className="muted small";empty.textContent="Ajoute kèk revni, depans oswa bidjè pou resevwa analiz.";coaching.append(empty);}
-  suggestions.forEach(item=>{const row=document.createElement("p");row.textContent=item.currency+": "+item.text;coaching.append(row);});
- }
- const entryList=$("#financialEntriesList");if(entryList){entryList.replaceChildren();(entries||[]).slice(0,20).forEach(item=>{
-  const row=document.createElement("article");row.className="health-row";
-  const title=document.createElement("strong");title.textContent=(item.entry_type==="income"?"Revni · ":"Depans · ")+item.category;
-  const detail=document.createElement("small");detail.textContent=formatMoney(item.amount,item.currency)+" "+item.currency+" · "+item.occurred_on;
-  row.append(title,detail);entryList.append(row);
- });if(!(entries||[]).length){const empty=document.createElement("p");empty.className="muted small";empty.textContent="Pa gen revni oswa depans anrejistre.";entryList.append(empty);}}
- const budgetList=$("#financialBudgetsList");if(budgetList){budgetList.replaceChildren();(budgets||[]).forEach(item=>{
-  const row=document.createElement("article");row.className="health-row";
-  const title=document.createElement("strong");title.textContent=item.category+" · "+formatMoney(item.amount,item.currency)+" "+item.currency;
-  const detail=document.createElement("small");detail.textContent=item.period_start+" → "+item.period_end;
-  row.append(title,detail);budgetList.append(row);
- });if(!(budgets||[]).length){const empty=document.createElement("p");empty.className="muted small";empty.textContent="Pa gen bidjè anrejistre.";budgetList.append(empty);}}
-}
-
-async function loadFinancialWorkspace(){
- try{
-  const [overview,entries,budgets]=await Promise.all([api("/api/financial/overview"),api("/api/financial/entries"),api("/api/financial/budgets")]);
-  renderFinancialWorkspace(overview,entries.entries||[],budgets.budgets||[]);
-  message("#financialOverviewNotice","Analiz la separe HTG, USD, EUR ak DOP. Li baze sou antre ou te anrejistre yo.","success");
- }catch(error){message("#financialOverviewNotice",translateError(error.code||error.message),"error");}
-}
-
-function wireFinancialWorkspace(){
- const now=new Date(),start=new Date(now.getFullYear(),now.getMonth(),1),end=new Date(now.getFullYear(),now.getMonth()+1,0);
- const dateValue=(date)=>date.getFullYear()+"-"+String(date.getMonth()+1).padStart(2,"0")+"-"+String(date.getDate()).padStart(2,"0");
- $("#financialEntryDate").value=dateValue(now);$("#financialBudgetStart").value=dateValue(start);$("#financialBudgetEnd").value=dateValue(end);
- $("#financialEntryForm").addEventListener("submit",async function(event){
-  event.preventDefault();const button=$("#financialEntrySubmit");button.disabled=true;
-  try{
-   await api("/api/financial/entries",{method:"POST",body:{entry_type:$("#financialEntryType").value,amount:$("#financialEntryAmount").value,currency:$("#financialEntryCurrency").value,category:$("#financialEntryCategory").value.trim(),note:$("#financialEntryNote").value.trim()||null,occurred_on:$("#financialEntryDate").value}});
-   this.reset();$("#financialEntryDate").value=dateValue(new Date());
-   message("#financialEntryNotice","Antre finansye a anrejistre. Li pa deplase lajan nan bous ou.","success");await loadFinancialWorkspace();
-  }catch(error){message("#financialEntryNotice",translateError(error.code||error.message),"error");}finally{button.disabled=false;}
- });
- $("#financialBudgetForm").addEventListener("submit",async function(event){
-  event.preventDefault();const button=$("#financialBudgetSubmit");button.disabled=true;
-  try{
-   await api("/api/financial/budgets",{method:"POST",body:{category:$("#financialBudgetCategory").value.trim(),amount:$("#financialBudgetAmount").value,currency:$("#financialBudgetCurrency").value,period_start:$("#financialBudgetStart").value,period_end:$("#financialBudgetEnd").value}});
-   this.reset();$("#financialBudgetStart").value=dateValue(start);$("#financialBudgetEnd").value=dateValue(end);
-   message("#financialBudgetNotice","Bidjè a sove. Li sèvi pou swiv depans, li pa rezève lajan.","success");await loadFinancialWorkspace();
-  }catch(error){message("#financialBudgetNotice",translateError(error.code||error.message),"error");}finally{button.disabled=false;}
- });
- $("#financialExportButton").addEventListener("click",async function(){
-  const button=this;button.disabled=true;
-  try{
-   const session=await sessionNow();if(!session?.access_token)throw new Error("AUTH_REQUIRED");
-   const response=await fetch("/api/financial/export",{headers:{authorization:"Bearer "+session.access_token,accept:"text/csv"},cache:"no-store"});
-   if(!response.ok){const data=await response.json().catch(()=>({}));throw Object.assign(new Error(data.error||"FINANCIAL_EXPORT_UNAVAILABLE"),{code:data.error});}
-   const objectUrl=URL.createObjectURL(await response.blob()),link=document.createElement("a");link.href=objectUrl;link.download="lakaygopay-financial-plan.csv";document.body.append(link);link.click();link.remove();URL.revokeObjectURL(objectUrl);
-   message("#financialOverviewNotice","Rapò finansye CSV a telechaje.","success");
-  }catch(error){message("#financialOverviewNotice",translateError(error.code||error.message),"error");}finally{button.disabled=false;}
- });
-}
 function wireActions() {
   $("#savingsUnlockForm").addEventListener("submit", async function (event) {
     event.preventDefault();
@@ -2605,6 +2538,73 @@ function wireInstallButton() {
   });
 }
 
+function renderFinancialWorkspace(overview,entries,budgets){
+ const cards=$("#financialOverviewCards"),coaching=$("#financialCoachingList");
+ if(cards){cards.replaceChildren();(overview.currency_summaries||[]).forEach(item=>{
+  const card=document.createElement("article");card.className="treasury-card";
+  const title=document.createElement("span");title.textContent=item.currency+" · Rezime mwa a";
+  const net=document.createElement("strong");net.textContent=formatMoney(item.net_cash_flow,item.currency)+" "+item.currency;
+  const detail=document.createElement("small");detail.textContent="Revni: "+formatMoney(item.income,item.currency)+" · Depans: "+formatMoney(item.expenses,item.currency);
+  const score=document.createElement("small");score.textContent=item.score==null?"Nòt: done poko sifi":"Endikatè finansye: "+item.score+"/100";
+  card.append(title,net,detail,score);cards.append(card);
+ });}
+ if(coaching){coaching.replaceChildren();const suggestions=(overview.currency_summaries||[]).flatMap(item=>(item.suggestions||[]).map(text=>({currency:item.currency,text})));
+  if(!suggestions.length){const empty=document.createElement("p");empty.className="muted small";empty.textContent="Ajoute kèk revni, depans oswa bidjè pou resevwa analiz.";coaching.append(empty);}
+  suggestions.forEach(item=>{const row=document.createElement("p");row.textContent=item.currency+": "+item.text;coaching.append(row);});
+ }
+ const entryList=$("#financialEntriesList");if(entryList){entryList.replaceChildren();(entries||[]).slice(0,20).forEach(item=>{
+  const row=document.createElement("article");row.className="health-row";
+  const title=document.createElement("strong");title.textContent=(item.entry_type==="income"?"Revni · ":"Depans · ")+item.category;
+  const detail=document.createElement("small");detail.textContent=formatMoney(item.amount,item.currency)+" "+item.currency+" · "+item.occurred_on;
+  row.append(title,detail);entryList.append(row);
+ });if(!(entries||[]).length){const empty=document.createElement("p");empty.className="muted small";empty.textContent="Pa gen revni oswa depans anrejistre.";entryList.append(empty);}}
+ const budgetList=$("#financialBudgetsList");if(budgetList){budgetList.replaceChildren();(budgets||[]).forEach(item=>{
+  const row=document.createElement("article");row.className="health-row";
+  const title=document.createElement("strong");title.textContent=item.category+" · "+formatMoney(item.amount,item.currency)+" "+item.currency;
+  const detail=document.createElement("small");detail.textContent=item.period_start+" → "+item.period_end;
+  row.append(title,detail);budgetList.append(row);
+ });if(!(budgets||[]).length){const empty=document.createElement("p");empty.className="muted small";empty.textContent="Pa gen bidjè anrejistre.";budgetList.append(empty);}}
+}
+
+async function loadFinancialWorkspace(){
+ try{
+  const [overview,entries,budgets]=await Promise.all([api("/api/financial/overview"),api("/api/financial/entries"),api("/api/financial/budgets")]);
+  renderFinancialWorkspace(overview,entries.entries||[],budgets.budgets||[]);
+  message("#financialOverviewNotice","Analiz la separe HTG, USD, EUR ak DOP. Li baze sou antre ou te anrejistre yo.","success");
+ }catch(error){message("#financialOverviewNotice",translateError(error.code||error.message),"error");}
+}
+
+function wireFinancialWorkspace(){
+ const now=new Date(),start=new Date(now.getFullYear(),now.getMonth(),1),end=new Date(now.getFullYear(),now.getMonth()+1,0);
+ const dateValue=(date)=>date.getFullYear()+"-"+String(date.getMonth()+1).padStart(2,"0")+"-"+String(date.getDate()).padStart(2,"0");
+ $("#financialEntryDate").value=dateValue(now);$("#financialBudgetStart").value=dateValue(start);$("#financialBudgetEnd").value=dateValue(end);
+ $("#financialEntryForm").addEventListener("submit",async function(event){
+  event.preventDefault();const button=$("#financialEntrySubmit");button.disabled=true;
+  try{
+   await api("/api/financial/entries",{method:"POST",body:{entry_type:$("#financialEntryType").value,amount:$("#financialEntryAmount").value,currency:$("#financialEntryCurrency").value,category:$("#financialEntryCategory").value.trim(),note:$("#financialEntryNote").value.trim()||null,occurred_on:$("#financialEntryDate").value}});
+   this.reset();$("#financialEntryDate").value=dateValue(new Date());
+   message("#financialEntryNotice","Antre finansye a anrejistre. Li pa deplase lajan nan bous ou.","success");await loadFinancialWorkspace();
+  }catch(error){message("#financialEntryNotice",translateError(error.code||error.message),"error");}finally{button.disabled=false;}
+ });
+ $("#financialBudgetForm").addEventListener("submit",async function(event){
+  event.preventDefault();const button=$("#financialBudgetSubmit");button.disabled=true;
+  try{
+   await api("/api/financial/budgets",{method:"POST",body:{category:$("#financialBudgetCategory").value.trim(),amount:$("#financialBudgetAmount").value,currency:$("#financialBudgetCurrency").value,period_start:$("#financialBudgetStart").value,period_end:$("#financialBudgetEnd").value}});
+   this.reset();$("#financialBudgetStart").value=dateValue(start);$("#financialBudgetEnd").value=dateValue(end);
+   message("#financialBudgetNotice","Bidjè a sove. Li sèvi pou swiv depans, li pa rezève lajan.","success");await loadFinancialWorkspace();
+  }catch(error){message("#financialBudgetNotice",translateError(error.code||error.message),"error");}finally{button.disabled=false;}
+ });
+ $("#financialExportButton").addEventListener("click",async function(){
+  const button=this;button.disabled=true;
+  try{
+   const session=await sessionNow();if(!session?.access_token)throw new Error("AUTH_REQUIRED");
+   const response=await fetch("/api/financial/export",{headers:{authorization:"Bearer "+session.access_token,accept:"text/csv"},cache:"no-store"});
+   if(!response.ok){const data=await response.json().catch(()=>({}));throw Object.assign(new Error(data.error||"FINANCIAL_EXPORT_UNAVAILABLE"),{code:data.error});}
+   const objectUrl=URL.createObjectURL(await response.blob()),link=document.createElement("a");link.href=objectUrl;link.download="lakaygopay-financial-plan.csv";document.body.append(link);link.click();link.remove();URL.revokeObjectURL(objectUrl);
+   message("#financialOverviewNotice","Rapò finansye CSV a telechaje.","success");
+  }catch(error){message("#financialOverviewNotice",translateError(error.code||error.message),"error");}finally{button.disabled=false;}
+ });
+}
 async function init() {
   buildRoleWorkspaces();
   wireInstallButton();
