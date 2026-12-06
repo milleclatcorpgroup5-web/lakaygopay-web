@@ -46,3 +46,14 @@ test("posted ledger transactions enter a private AML screening queue", () => {
   assert.match(migration, /admin_aml_review_case/);
   assert.match(adminAmlApi, /requireFreshMfa:\s*true/);
 });
+
+test("Admin console exposes support and KYC/AML review workspaces", () => {
+  const html = read("../public/admin/index.html");
+  const js = read("../public/admin/admin.js");
+  assert.match(html, /adminSupportPanel/);
+  assert.match(html, /adminCompliancePanel/);
+  assert.match(js, /\/api\/admin\/support-tickets/);
+  assert.match(js, /\/api\/admin\/kyc/);
+  assert.match(js, /\/api\/admin\/aml-cases/);
+  assert.match(js, /requireMfaForAdminAction\(\)/);
+});
