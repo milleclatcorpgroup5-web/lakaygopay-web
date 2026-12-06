@@ -2277,6 +2277,35 @@ function wireActions() {
     }catch(error){message("#savingsWithdrawalNotice",translateError(error.code||error.message),"error");}
     finally{button.disabled=false;}
   });
+  $("#savingsExportButton")?.addEventListener("click", async function () {
+    const button = this;
+    button.disabled = true;
+    try {
+      const session = await sessionNow();
+      if (!session?.access_token) throw new Error("AUTH_REQUIRED");
+      const response = await fetch("/api/savings/export", {
+        headers: { authorization: "Bearer " + session.access_token, accept: "text/csv" }
+      });
+      if (!response.ok) {
+        const data = await response.json().catch(() => ({}));
+        throw Object.assign(new Error(data.error || "SAVINGS_EXPORT_UNAVAILABLE"), { code: data.error });
+      }
+      const blob = await response.blob();
+      const objectUrl = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = objectUrl;
+      link.download = "lakaygopay-savings-ledger.csv";
+      document.body.append(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(objectUrl);
+      message("#savingsWithdrawalNotice", "Rapò ekonomi an telechaje.", "success");
+    } catch (error) {
+      message("#savingsWithdrawalNotice", translateError(error.code || error.message), "error");
+    } finally {
+      button.disabled = false;
+    }
+  });
   $("#agentPinSetupForm").addEventListener("submit", async function (event) {
     event.preventDefault();
     const pin = $("#agentPinNew").value;
