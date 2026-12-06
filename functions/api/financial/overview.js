@@ -1,4 +1,4 @@
-import { json, requireUser, callUserRest, fail } from "../_shared/superbase.js";
+import { json, requireUser, callUserRest, fail } from "../../_shared/superbase.js";
 
 const round2 = (value) => Math.round((value + Number.EPSILON) * 100) / 100;
 
