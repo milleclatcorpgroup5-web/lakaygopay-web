@@ -1,4 +1,4 @@
-import { json, readJson, callRpc } from "../../../_shared/superbase.js";
+import { json, readJson, callRpc } from "../../_shared/superbase.js";
 import { requireAdminRoles } from "../../../_shared/security.js";
 
 const roles = ["super_admin", "finance_admin"];
