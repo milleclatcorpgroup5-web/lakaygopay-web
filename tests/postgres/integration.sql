@@ -38,6 +38,34 @@ begin
   exception when others then v_blocked:=(sqlerrm='ACCOUNT_NOT_ACTIVE'); end;
   if not v_blocked then raise exception 'FAMILY_MEMBER_ACTIVE_ACCOUNT_GUARD_FAILED'; end if;
 
+  -- Exercise every active-account guard with a real authenticated identity.
+  v_blocked:=false;
+  begin perform public.lg_family_get_overview();
+  exception when others then v_blocked:=(sqlerrm='ACCOUNT_NOT_ACTIVE'); end;
+  if not v_blocked then raise exception 'FAMILY_OVERVIEW_ACTIVE_ACCOUNT_GUARD_FAILED'; end if;
+
+  v_blocked:=false;
+  begin perform public.lg_family_create('Inactive family','HTG',1000);
+  exception when others then v_blocked:=(sqlerrm='ACCOUNT_NOT_ACTIVE'); end;
+  if not v_blocked then raise exception 'FAMILY_CREATE_ACTIVE_ACCOUNT_GUARD_FAILED'; end if;
+
+  v_blocked:=false;
+  begin
+    perform public.lg_family_invite(
+      '00000000-0000-4000-8000-000000000099'::uuid,
+      'inactive@example.com','member',10,20,repeat('a',64)
+    );
+  exception when others then v_blocked:=(sqlerrm='ACCOUNT_NOT_ACTIVE'); end;
+  if not v_blocked then raise exception 'FAMILY_INVITE_ACTIVE_ACCOUNT_GUARD_FAILED'; end if;
+
+  v_blocked:=false;
+  begin
+    perform public.lg_family_set_limit(
+      '00000000-0000-4000-8000-000000000099'::uuid,100
+    );
+  exception when others then v_blocked:=(sqlerrm='ACCOUNT_NOT_ACTIVE'); end;
+  if not v_blocked then raise exception 'FAMILY_SET_LIMIT_ACTIVE_ACCOUNT_GUARD_FAILED'; end if;
+
   -- Personal receive details must reject an inactive actor before locking or expiring the QR.
   insert into public.personal_receive_requests(recipient_user_id,public_token,status,expires_at,amount,currency)
     values(v_user,v_receive_token,'pending',now()+interval '30 minutes',25,'HTG');
