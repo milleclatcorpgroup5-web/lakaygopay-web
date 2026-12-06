@@ -31,7 +31,7 @@ export async function onRequestGet({ request, env }) {
     // Do not infer treasury/revenue from customer wallet balances.
     // Dedicated platform_revenue system wallets are not present in the
     // confirmed Production schema, so the treasury must remain unconfigured.
-    const currencies = ["HTG", "USD", "EUR"];
+    const currencies = ["HTG", "USD", "EUR", "DOP"];
     const accounts = Object.fromEntries(currencies.map((currency) => [currency, null]));
 
     return json({
@@ -49,7 +49,7 @@ export async function onRequestGet({ request, env }) {
         source: "immutable_internal_ledger",
         read_only: true,
         automatic_fee_posting_active: false,
-        note: "HTG, USD ak EUR se ledger separe. Pa gen konvèsyon FX, transfè ant deviz oswa règleman ekstèn. Balans USD/EUR pa pwouve gen lajan ekstèn ki disponib. Motè frè a pa poste revni otomatik."
+        note: "HTG, USD, EUR ak DOP se ledger separe. Pa gen konvèsyon FX, transfè ant deviz oswa règleman ekstèn. Balans bous pa pwouve gen lajan ekstèn ki disponib. Motè frè a pa poste revni otomatik; frè DOP poko aktive."
       },
       roles: access.roles,
       generated_at: new Date().toISOString()

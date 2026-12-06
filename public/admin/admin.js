@@ -72,7 +72,7 @@ function explainError(code) {
     MAKER_CANNOT_APPROVE_OWN_FEE_PROPOSAL: "Moun ki pwopoze tarif la pa kapab apwouve pwòp pwopozisyon li.",
     FEE_PROPOSALS_UNAVAILABLE: "Istwa pwopozisyon tarif yo pa disponib; verifye migrasyon Admin Control Center la.",
     FEE_SERVICE_INVALID: "Sèvis pou tarif sa a pa valab.",
-    FEE_CURRENCY_INVALID: "Deviz tarif la dwe HTG, USD oswa EUR.",
+    FEE_CURRENCY_INVALID: "Tarif yo disponib sèlman pou HTG, USD ak EUR; frè DOP poko aktive.",
     FEE_KIND_INVALID: "Chwazi yon frè fiks oswa yon pousantaj.",
     FEE_VALUE_INVALID: "Valè frè a dwe pozitif epi li dwe gen jiska 6 desimal.",
     FEE_PERCENTAGE_TOO_HIGH: "Pousantaj frè a pa kapab depase 100%.",
