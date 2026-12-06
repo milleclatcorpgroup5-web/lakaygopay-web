@@ -57,3 +57,21 @@ test("Admin console exposes support and KYC/AML review workspaces", () => {
   assert.match(js, /\/api\/admin\/aml-cases/);
   assert.match(js, /requireMfaForAdminAction\(\)/);
 });
+
+test("customer app includes support ticket and private KYC submission flows", () => {
+  const html = read("../public/index.html");
+  const js = read("../public/app.js");
+  assert.match(html, /supportTicketForm/);
+  assert.match(html, /kycSubmissionForm/);
+  assert.match(html, /kycDocumentFile/);
+  assert.match(js, /\/api\/support\/tickets/);
+  assert.match(js, /\/api\/kyc/);
+  assert.match(js, /lg-kyc-private/);
+  assert.match(js, /loadSupportTickets\(\)/);
+  assert.match(js, /loadKycProfile\(\)/);
+});
+
+test("support Admin authorization uses the repository's support_agent role", () => {
+  assert.match(adminSupportApi, /support_agent/);
+  assert.doesNotMatch(adminSupportApi, /support_admin/);
+});
