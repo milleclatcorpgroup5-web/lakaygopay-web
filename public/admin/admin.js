@@ -310,6 +310,10 @@ async function loadOverview(session) {
   const canSeeActions = isSuper || ["admin","risk_admin","finance_admin","accountant","auditor"].some((role) => roleSet.has(role));
   const canSeeFinance = isSuper || ["finance_admin","accountant","auditor"].some((role) => roleSet.has(role));
   $("#runReconciliationButton").hidden = !(isSuper || roleSet.has("finance_admin"));
+  const canManageSupport = isSuper || roleSet.has("support_agent");
+  const canManageCompliance = isSuper || roleSet.has("risk_admin");
+  $("#adminSupportPanel").hidden = !canManageSupport;
+  $("#adminCompliancePanel").hidden = !canManageCompliance;
   const canSeeSecretariat = isSuper || roleSet.has("secretary");
   const canSeeSystemHealth = isSuper || roleSet.has("admin");
   const canSeeLogs = isSuper || ["admin", "risk_admin", "auditor"].some((role) => roleSet.has(role));
@@ -2773,6 +2777,61 @@ async function boot() {
       result.status==="clean"?"success":"error");
     await loadReconciliationHistory(session);
    }catch(error){setNotice("#reconciliationNotice",explainError(error.code||error.message),"error");}
+   finally{button.disabled=false;}
+  });
+
+  $("#adminSupportRefresh")?.addEventListener("click",async()=>{const session=await currentSession();if(session)await loadAdminSupport(session);});
+  $("#adminSupportStatus")?.addEventListener("change",async()=>{const session=await currentSession();if(session)await loadAdminSupport(session);});
+  $("#adminSupportTickets")?.addEventListener("submit",async(event)=>{
+   const form=event.target.closest("form[data-support-ticket-id]");if(!form)return;event.preventDefault();
+   const button=form.querySelector("button[type=submit]");button.disabled=true;
+   try{
+    const session=await requireMfaForAdminAction();if(!session)return;
+    await adminRequest("/api/admin/support-tickets",session,{
+     ticket_id:form.dataset.supportTicketId,message:form.querySelector("textarea").value,
+     status:form.querySelector("select").value,internal:form.querySelector('input[type="checkbox"]').checked
+    },"PATCH");
+    setNotice("#adminSupportNotice","Repons lan anrejistre avèk tras audit.","success");await loadAdminSupport(session);
+   }catch(error){setNotice("#adminSupportNotice",explainError(error.code||error.message),"error");}
+   finally{button.disabled=false;}
+  });
+  $("#adminComplianceRefresh")?.addEventListener("click",async()=>{const session=await currentSession();if(session)await loadAdminCompliance(session);});
+  $("#adminKycProfiles")?.addEventListener("submit",async(event)=>{
+   const form=event.target.closest("form[data-kyc-user-id]");if(!form)return;event.preventDefault();
+   const button=form.querySelector("button[type=submit]");button.disabled=true;
+   try{
+    const session=await requireMfaForAdminAction();if(!session)return;
+    await adminRequest("/api/admin/kyc",session,{
+     user_id:form.dataset.kycUserId,decision:form.querySelector("select").value,review_note:form.querySelector("textarea").value
+    },"PATCH");
+    setNotice("#adminComplianceNotice","Desizyon KYC la anrejistre.","success");await loadAdminCompliance(session);
+   }catch(error){setNotice("#adminComplianceNotice",explainError(error.code||error.message),"error");}
+   finally{button.disabled=false;}
+  });
+  $("#adminAmlQueue")?.addEventListener("submit",async(event)=>{
+   const form=event.target.closest("form[data-aml-queue-id]");if(!form)return;event.preventDefault();
+   const button=form.querySelector("button[type=submit]");button.disabled=true;
+   try{
+    const session=await requireMfaForAdminAction();if(!session)return;
+    await adminRequest("/api/admin/aml-cases",session,{
+     queue_id:form.dataset.amlQueueId,reason_code:form.querySelector("input").value.trim().toUpperCase(),
+     severity:form.querySelector("select").value,metadata:{review_source:"admin_console"}
+    },"POST");
+    setNotice("#adminComplianceNotice","Dosye AML kreye.","success");await loadAdminCompliance(session);
+   }catch(error){setNotice("#adminComplianceNotice",explainError(error.code||error.message),"error");}
+   finally{button.disabled=false;}
+  });
+  $("#adminAmlCases")?.addEventListener("submit",async(event)=>{
+   const form=event.target.closest("form[data-aml-case-id]");if(!form)return;event.preventDefault();
+   const button=form.querySelector("button[type=submit]");button.disabled=true;
+   try{
+    const session=await requireMfaForAdminAction();if(!session)return;
+    await adminRequest("/api/admin/aml-cases",session,{
+     case_id:form.dataset.amlCaseId,status:form.querySelector("select").value,
+     resolution_note:form.querySelector("textarea").value
+    },"PATCH");
+    setNotice("#adminComplianceNotice","Dosye AML la mete ajou.","success");await loadAdminCompliance(session);
+   }catch(error){setNotice("#adminComplianceNotice",explainError(error.code||error.message),"error");}
    finally{button.disabled=false;}
   });
 
