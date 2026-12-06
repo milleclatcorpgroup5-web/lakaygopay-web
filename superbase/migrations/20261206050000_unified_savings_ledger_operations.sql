@@ -41,6 +41,15 @@ alter table public.lg_savings_contributions
   add constraint lg_savings_contributions_verification_status_check
   check (verification_status in ('self_reported','posted','reversed'));
 
+-- The client may manage plan status only; it cannot redirect the pocket ledger account
+-- or alter ownership/currency. Contribution rows are written only by server RPCs.
+revoke update on public.lg_savings_plans from authenticated;
+grant update(status) on public.lg_savings_plans to authenticated;
+revoke insert,update,delete on public.lg_savings_contributions from authenticated;
+grant select on public.lg_savings_contributions to authenticated;
+drop policy if exists lg_savings_contributions_insert_own on public.lg_savings_contributions;
+grant select,insert,update,delete on public.lg_savings_contributions to service_role;
+
 create unique index if not exists lg_savings_contributions_idempotency_uidx
   on public.lg_savings_contributions(user_id,idempotency_key)
   where idempotency_key is not null;
