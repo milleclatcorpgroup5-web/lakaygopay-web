@@ -122,6 +122,14 @@ begin
 
   new.ledger_account_id:=v_account_id;
 
+  return new;
+end;
+$fn$;
+
+create or replace function public.lg_savings_initialize_plan_balance()
+returns trigger language plpgsql security definer set search_path=''
+as $fn$
+begin
   insert into public.lg_savings_plan_balances(plan_id,user_id,currency,balance,reserved_amount)
   values(new.id,new.user_id,new.currency,0,0)
   on conflict(plan_id) do nothing;
@@ -133,6 +141,11 @@ drop trigger if exists lg_savings_plan_account_before_insert on public.lg_saving
 create trigger lg_savings_plan_account_before_insert
 before insert on public.lg_savings_plans
 for each row execute function public.lg_savings_provision_plan_account();
+
+drop trigger if exists lg_savings_plan_balance_after_insert on public.lg_savings_plans;
+create trigger lg_savings_plan_balance_after_insert
+after insert on public.lg_savings_plans
+for each row execute function public.lg_savings_initialize_plan_balance();
 
 -- Backfill only account metadata and zero balances; never credit historical declarations.
 do $backfill$
