@@ -127,57 +127,78 @@ begin
 
   select count(*) into v_unbalanced_count
   from (
-    select t.id,t.currency,
-      coalesce(sum(e.amount) filter(where e.direction='debit'),0) debit_total,
-      coalesce(sum(e.amount) filter(where e.direction='credit'),0) credit_total
+    select t.id,t.currency,count(e.id) entry_count,
+      count(e.id) filter(where e.currency is distinct from t.currency) currency_mismatch_count,
+      coalesce(sum(e.amount) filter(where e.direction='debit' and e.currency=t.currency),0) debit_total,
+      coalesce(sum(e.amount) filter(where e.direction='credit' and e.currency=t.currency),0) credit_total
     from public.ledger_transactions t
     left join public.ledger_entries e on e.transaction_id=t.id
     where t.status='posted'
     group by t.id,t.currency
-    having coalesce(sum(e.amount) filter(where e.direction='debit'),0)
-      <> coalesce(sum(e.amount) filter(where e.direction='credit'),0)
+    having count(e.id)<2
+      or count(e.id) filter(where e.currency is distinct from t.currency)>0
+      or coalesce(sum(e.amount) filter(where e.direction='debit' and e.currency=t.currency),0)
+        <> coalesce(sum(e.amount) filter(where e.direction='credit' and e.currency=t.currency),0)
+      or coalesce(sum(e.amount) filter(where e.direction='debit' and e.currency=t.currency),0)<=0
+      or coalesce(sum(e.amount) filter(where e.direction='credit' and e.currency=t.currency),0)<=0
   ) x;
   select coalesce(jsonb_agg(to_jsonb(x)),'[]'::jsonb) into v_unbalanced
   from (
-    select t.id as ledger_transaction_id,t.currency,
-      coalesce(sum(e.amount) filter(where e.direction='debit'),0) debit_total,
-      coalesce(sum(e.amount) filter(where e.direction='credit'),0) credit_total
+    select t.id as ledger_transaction_id,t.currency,count(e.id) entry_count,
+      count(e.id) filter(where e.currency is distinct from t.currency) currency_mismatch_count,
+      coalesce(sum(e.amount) filter(where e.direction='debit' and e.currency=t.currency),0) debit_total,
+      coalesce(sum(e.amount) filter(where e.direction='credit' and e.currency=t.currency),0) credit_total
     from public.ledger_transactions t
     left join public.ledger_entries e on e.transaction_id=t.id
     where t.status='posted'
     group by t.id,t.currency
-    having coalesce(sum(e.amount) filter(where e.direction='debit'),0)
-      <> coalesce(sum(e.amount) filter(where e.direction='credit'),0)
+    having count(e.id)<2
+      or count(e.id) filter(where e.currency is distinct from t.currency)>0
+      or coalesce(sum(e.amount) filter(where e.direction='debit' and e.currency=t.currency),0)
+        <> coalesce(sum(e.amount) filter(where e.direction='credit' and e.currency=t.currency),0)
+      or coalesce(sum(e.amount) filter(where e.direction='debit' and e.currency=t.currency),0)<=0
+      or coalesce(sum(e.amount) filter(where e.direction='credit' and e.currency=t.currency),0)<=0
     order by t.created_at desc limit 100
   ) x;
 
   select count(*) into v_savings_mismatch_count
   from (
-    select b.plan_id,b.balance,
-      coalesce(sum(e.amount) filter(where e.direction='credit'),0)
-      - coalesce(sum(e.amount) filter(where e.direction='debit'),0) ledger_balance
+    select b.plan_id,b.currency,b.balance,a.id as ledger_account_id,a.currency as ledger_account_currency,
+      coalesce(lt.credit_total,0)-coalesce(lt.debit_total,0) as ledger_balance
     from public.lg_savings_plan_balances b
     join public.lg_savings_plans p on p.id=b.plan_id
-    join public.ledger_accounts a on a.id=p.ledger_account_id
-    left join public.ledger_entries e on e.account_id=a.id
-    group by b.plan_id,b.balance
-    having b.balance <>
-      coalesce(sum(e.amount) filter(where e.direction='credit'),0)
-      - coalesce(sum(e.amount) filter(where e.direction='debit'),0)
+    left join public.ledger_accounts a on a.id=p.ledger_account_id
+    left join (
+      select e.account_id,e.currency,
+        coalesce(sum(e.amount) filter(where e.direction='credit'),0) as credit_total,
+        coalesce(sum(e.amount) filter(where e.direction='debit'),0) as debit_total
+      from public.ledger_entries e
+      join public.ledger_transactions t
+        on t.id=e.transaction_id and t.status='posted' and t.currency=e.currency
+      group by e.account_id,e.currency
+    ) lt on lt.account_id=a.id and lt.currency=b.currency
+    where a.id is null or a.currency is distinct from b.currency
+      or b.balance<>coalesce(lt.credit_total,0)-coalesce(lt.debit_total,0)
   ) x;
   select coalesce(jsonb_agg(to_jsonb(x)),'[]'::jsonb) into v_savings_mismatches
   from (
-    select b.plan_id,b.currency,b.balance,
-      coalesce(sum(e.amount) filter(where e.direction='credit'),0)
-      - coalesce(sum(e.amount) filter(where e.direction='debit'),0) ledger_balance
+    select b.plan_id,b.currency,b.balance,a.id as ledger_account_id,
+      a.currency as ledger_account_currency,
+      coalesce(lt.credit_total,0)-coalesce(lt.debit_total,0) as ledger_balance
     from public.lg_savings_plan_balances b
     join public.lg_savings_plans p on p.id=b.plan_id
-    join public.ledger_accounts a on a.id=p.ledger_account_id
-    left join public.ledger_entries e on e.account_id=a.id
-    group by b.plan_id,b.currency,b.balance
-    having b.balance <>
-      coalesce(sum(e.amount) filter(where e.direction='credit'),0)
-      - coalesce(sum(e.amount) filter(where e.direction='debit'),0)
+    left join public.ledger_accounts a on a.id=p.ledger_account_id
+    left join (
+      select e.account_id,e.currency,
+        coalesce(sum(e.amount) filter(where e.direction='credit'),0) as credit_total,
+        coalesce(sum(e.amount) filter(where e.direction='debit'),0) as debit_total
+      from public.ledger_entries e
+      join public.ledger_transactions t
+        on t.id=e.transaction_id and t.status='posted' and t.currency=e.currency
+      group by e.account_id,e.currency
+    ) lt on lt.account_id=a.id and lt.currency=b.currency
+    where a.id is null or a.currency is distinct from b.currency
+      or b.balance<>coalesce(lt.credit_total,0)-coalesce(lt.debit_total,0)
     order by b.plan_id limit 100
   ) x;
 

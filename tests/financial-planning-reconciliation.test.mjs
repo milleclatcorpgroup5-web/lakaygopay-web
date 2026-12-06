@@ -23,6 +23,8 @@ test("financial overview computes separate currency summaries and coaching", () 
   assert.match(overview, /currency_summaries/);
   assert.match(overview, /savings_rate_percent/);
   assert.match(overview, /budget_overspend/);
+  assert.match(overview, /row\.occurred_on >= budget\.period_start/);
+  assert.match(overview, /row\.occurred_on <= budget\.period_end/);
   assert.match(overview, /HTG.*USD.*EUR.*DOP/);
 });
 
@@ -38,6 +40,10 @@ test("reconciliation is read-only against the ledger and checks double-entry equ
   assert.match(migration, /savings_pocket_ledger_mismatches/);
   assert.match(migration, /sum\(e\.amount\) filter\(where e\.direction='debit'\)/i);
   assert.match(migration, /sum\(e\.amount\) filter\(where e\.direction='credit'\)/i);
+  assert.match(migration, /count\(e\.id\)<2/i);
+  assert.match(migration, /e\.currency is distinct from t\.currency/i);
+  assert.match(migration, /t\.status='posted'/i);
+  assert.match(migration, /a\.id is null or a\.currency is distinct from b\.currency/i);
   assert.match(reconciliation, /requireFreshMfa:\s*true/);
   assert.match(reconciliation, /admin_run_financial_reconciliation/);
 });
