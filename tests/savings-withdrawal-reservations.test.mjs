@@ -67,3 +67,13 @@ test("Admin savings overview exposes current fee and reservation controls", () =
   assert.match(migration, /emergency_withdrawals_enabled/i);
   assert.match(migration, /open_withdrawal_reservations/i);
 });
+
+test("confirmation uses the reservation fee quote and consistent row-lock order", () => {
+  const start = migration.indexOf("create or replace function public.lg_savings_confirm_withdrawal_reservation");
+  const next = migration.indexOf("create or replace function public.lg_savings_cancel_withdrawal_reservation", start);
+  const body = migration.slice(start, next);
+  assert.ok(body.indexOf("public.lg_savings_plans") < body.indexOf("public.lg_savings_plan_balances"));
+  assert.match(body, /SAVINGS_FEE_POLICY_CHANGED/);
+  assert.match(body, /v_res\.fee_amount/);
+  assert.match(body, /v_res\.net_amount/);
+});
