@@ -1947,7 +1947,7 @@ const RECORD_COLUMNS = {
     ["id","ID tranzaksyon"],["transaction_type","Kalite"],["status","Estati"],["entries","Ekriti debit/kredi"],["created_at","Dat"]
   ],
   withdrawals: [
-    ["amount","Montan"],["currency","Lajan"],["destination_type","Destinasyon"],["status","Estati"],["requested_by","Mande pa"],["created_at","Dat"]
+    ["amount","Montan"],["currency","Lajan"],["destination_type","Destinasyon"],["status","Estati"],["requested_by_user_id","Mande pa"],["created_at","Dat"]
   ],
   agents: [
     ["department","Depatman"],["commune","Komin"],["status","Estati"],["applicant_user_id","ID aplikan"],["created_at","Dat"]

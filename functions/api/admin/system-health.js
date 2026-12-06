@@ -23,7 +23,6 @@ const TABLE_CHECKS = [
   { id: "withdrawals", label: "Demann retrè", resource: "withdrawal_requests?select=id&limit=0" },
   { id: "audit_logs", label: "Jounal audit", resource: "audit_logs?select=id&limit=0" },
   { id: "system_logs", label: "Jounal teknik Logs Live", resource: "system_logs?select=id,created_at,event_code&limit=0" },
-  { id: "treasury_revenue_wallets", label: "Bous revni antrepriz HTG/USD/EUR", expectCurrencies: ["HTG","USD","EUR"], optional: true, resource: "wallet_balances?select=wallet_id,currency,balance,system_account_code&is_system=eq.true&system_account_code=eq.platform_revenue&limit=3" },
   { id: "secretariat_access", label: "Otorizasyon sekretarya prive", resource: "admin_secretariat_access?select=id,owner_user_id,assistant_user_id,active&limit=0" },
   { id: "secretariat_items", label: "Depo ajanda ak travay pèsonèl", resource: "admin_secretariat_items?select=id,owner_user_id,item_type,status&limit=0" },
   { id: "fee_proposals", label: "Istwa pwopozisyon tarif", resource: "platform_fee_proposals?select=id,service_code,currency,version,status&limit=0" },
@@ -178,6 +177,7 @@ export async function onRequestGet({ request, env }) {
       { id: "backend", label: "Konfigirasyon backend", status: "ok", stage: "CLOUDFLARE_ENV", diagnostic: "REQUIRED_BINDINGS_PRESENT" },
       authCheck,
       ...tableChecks,
+      { id: "treasury_revenue_wallets", label: "Bous revni antrepriz HTG/USD/EUR", status: "disabled", stage: "PRODUCTION_SCHEMA", diagnostic: "REVENUE_ACCOUNTS_NOT_CONFIGURED; customer wallet balances are not treasury" },
       { id: "admin_pin_session", label: "PIN Admin / sesyon aktyèl", status: "ok", stage: "ADMIN_PIN_SESSION", diagnostic: "PIN_HASH_VERIFIED_FOR_CURRENT_SESSION" },
       {
         id: "real_payments",
