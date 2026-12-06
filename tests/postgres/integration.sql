@@ -52,6 +52,31 @@ begin
     select reserved_amount into v_reserved from public.lg_savings_plan_balances where plan_id=v_plan;
     if v_reserved<>0 then raise exception 'RESERVATION_CANCEL_RELEASE_FAILED'; end if;
 
+    -- A changed fee policy must not silently alter an already-confirmed quote.
+    perform public.admin_update_savings_fee_settings(1,1,1,false,v_user);
+    v_result:=public.lg_savings_reserve_withdrawal(v_user,v_plan,v_wallet,10,'integration-reserve-quote-0001',false);
+    select (v_result->>'reservation_id')::uuid into v_ticket;
+    if (v_result->>'fee_amount')::numeric<>0.10 then raise exception 'RESERVATION_FEE_QUOTE_FAILED'; end if;
+    perform public.admin_update_savings_fee_settings(1,1,2,false,v_user);
+    v_blocked:=false;
+    begin
+      perform public.lg_savings_confirm_withdrawal_reservation(v_user,v_ticket);
+    exception when others then
+      v_blocked:=(sqlerrm='SAVINGS_FEE_POLICY_CHANGED');
+    end;
+    if not v_blocked then raise exception 'RESERVATION_FEE_CHANGE_NOT_BLOCKED'; end if;
+    perform public.lg_savings_cancel_withdrawal_reservation(v_user,v_ticket);
+    perform public.admin_update_savings_fee_settings(1,1,0,false,v_user);
+
+    -- A successful confirmation posts the withdrawal to the wallet ledger.
+    v_result:=public.lg_savings_reserve_withdrawal(v_user,v_plan,v_wallet,10,'integration-reserve-confirm-0001',false);
+    select (v_result->>'reservation_id')::uuid into v_ticket;
+    perform public.lg_savings_confirm_withdrawal_reservation(v_user,v_ticket);
+    select balance into v_balance from public.lg_savings_plan_balances where plan_id=v_plan;
+    if v_balance<>90 then raise exception 'RESERVATION_CONFIRM_SAVINGS_DEBIT_FAILED'; end if;
+    select balance into v_balance from public.wallet_balances where wallet_id=v_wallet;
+    if v_balance<>910 then raise exception 'RESERVATION_CONFIRM_WALLET_CREDIT_FAILED'; end if;
+
     v_result:=public.lg_savings_reserve_withdrawal(v_user,v_plan,v_wallet,5,'integration-reserve-0002',false);
     select (v_result->>'reservation_id')::uuid into v_ticket;
     update public.lg_savings_withdrawal_reservations set expires_at=now()-interval '1 second' where id=v_ticket;
