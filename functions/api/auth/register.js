@@ -38,6 +38,20 @@ export async function onRequestPost({ request, env }) {
       return json({ error: "PASSWORD_MUST_BE_8_TO_128_CHARACTERS" }, 400);
     }
 
+    const location = body?.location;
+    if (!location || !Number.isFinite(location.latitude) || !Number.isFinite(location.longitude) ||
+        location.latitude < -90 || location.latitude > 90 ||
+        location.longitude < -180 || location.longitude > 180 ||
+        !Number.isFinite(location.accuracy_m) || location.accuracy_m < 0 || location.accuracy_m > 100000) {
+      return json({ error: "VALID_LOCATION_REQUIRED" }, 400);
+    }
+    const safeLocation = {
+      latitude: Number(location.latitude.toFixed(6)),
+      longitude: Number(location.longitude.toFixed(6)),
+      accuracy_m: Math.round(location.accuracy_m),
+      captured_at: new Date().toISOString()
+    };
+
     let metadata;
     if (accountType === "personal") {
       const firstName = String(body?.first_name || "").trim();
@@ -57,21 +71,34 @@ export async function onRequestPost({ request, env }) {
         full_name: `${firstName} ${lastName}`,
         phone,
         date_of_birth: dob,
+        signup_location: safeLocation,
       };
     } else if (accountType === "merchant") {
       const businessName = String(body?.business_name || "").trim();
       const businessPhone = String(body?.business_phone || "").trim();
+      const responsibleName = String(body?.responsible_name || "").trim();
+      const responsiblePhone = String(body?.responsible_phone || "").trim();
+      const businessType = String(body?.business_type || "other");
       if (businessName.length < 2 || businessName.length > 120) {
         return json({ error: "VALID_BUSINESS_NAME_REQUIRED" }, 400);
       }
       if (!validPhone(businessPhone)) return json({ error: "VALID_BUSINESS_PHONE_REQUIRED" }, 400);
+      if (responsibleName.length < 2 || responsibleName.length > 120) return json({ error: "VALID_RESPONSIBLE_NAME_REQUIRED" }, 400);
+      if (!validPhone(responsiblePhone)) return json({ error: "VALID_RESPONSIBLE_PHONE_REQUIRED" }, 400);
+      if (!["sole_proprietor", "company", "cooperative", "nonprofit", "other"].includes(businessType)) {
+        return json({ error: "INVALID_BUSINESS_TYPE" }, 400);
+      }
 
       metadata = {
         account_type: "merchant",
         business_name: businessName,
-        full_name: businessName,
+        business_type: businessType,
+        responsible_name: responsibleName,
+        responsible_phone: responsiblePhone,
+        full_name: responsibleName,
         business_phone: businessPhone,
-        phone: businessPhone,
+        phone: responsiblePhone,
+        signup_location: safeLocation,
       };
     } else {
       return json({ error: "INVALID_ACCOUNT_TYPE" }, 400);

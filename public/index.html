@@ -74,6 +74,9 @@
         </label>
         <p class="field-hint">Ou dwe gen omwen 18 an pou kreye yon kont pèsonèl.</p>
         <label>Nimewo telefòn<input id="personalPhone" type="tel" autocomplete="tel" placeholder="+509 ..." required></label>
+        <div class="signup-location" aria-live="polite">
+          <span id="personalLocationStatus">Lokalizasyon GPS ap detekte otomatikman lè w ap kreye kont lan.</span>
+        </div>
         <label>Imèl<input id="personalEmail" type="email" autocomplete="email" required></label>
         <label>Modpas (omwen 8 karaktè)<input id="personalPassword" type="password" autocomplete="new-password" minlength="8" required></label>
         <label>PIN sekirite 4 chif<input id="personalPin" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="new-password" required></label>
@@ -84,7 +87,21 @@
 
       <form id="merchantForm" class="form-stack" hidden>
         <label>Non biznis la<input id="merchantName" maxlength="120" autocomplete="organization" required></label>
+        <label>Kalite biznis la
+          <select id="merchantBusinessType" required>
+            <option value="sole_proprietor">Antrepriz endividyèl</option>
+            <option value="company">Konpayi</option>
+            <option value="cooperative">Koperativ</option>
+            <option value="nonprofit">Òganizasyon san bi likratif</option>
+            <option value="other">Lòt</option>
+          </select>
+        </label>
+        <label>Non konplè responsab biznis la<input id="merchantContactName" maxlength="120" autocomplete="name" required></label>
+        <label>Telefòn responsab la<input id="merchantContactPhone" type="tel" autocomplete="tel" placeholder="+509 ..." required></label>
         <label>Telefòn biznis la<input id="merchantPhone" type="tel" autocomplete="tel" placeholder="+509 ..." required></label>
+        <div class="signup-location" aria-live="polite">
+          <span id="merchantLocationStatus">Lokalizasyon GPS biznis la ap detekte otomatikman lè w ap kreye kont lan.</span>
+        </div>
         <label>Imèl biznis la<input id="merchantEmail" type="email" autocomplete="email" required></label>
         <label>Modpas (omwen 8 karaktè)<input id="merchantPassword" type="password" autocomplete="new-password" minlength="8" required></label>
         <label>PIN sekirite 4 chif<input id="merchantPin" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="new-password" required></label>
